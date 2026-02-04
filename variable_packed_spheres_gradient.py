@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Generate a packed-sphere gradient where sphere size controls tone."""
+"""Generate randomly packed spheres where radius follows a vertical gradient."""
 
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
 from dataclasses import dataclass
 import math
 from pathlib import Path
+import random
 
 
 @dataclass(frozen=True)
@@ -28,54 +30,119 @@ def tone_to_radius(
     invert: bool,
 ) -> float:
     t = clamp(y_norm, 0.0, 1.0)
-    if invert:
+    if not invert:
         t = 1.0 - t
     return min_radius + (max_radius - min_radius) * (t**gamma)
 
 
-def build_hex_centers(
-    width: float,
-    height: float,
-    margin: float,
-    pitch: float,
-) -> list[tuple[float, float]]:
-    draw_w = width - margin * 2.0
-    draw_h = height - margin * 2.0
-    if draw_w <= 0 or draw_h <= 0:
-        raise ValueError("Margins leave no drawable area.")
+class SpatialHash:
+    def __init__(self, cell_size: float) -> None:
+        self.cell_size = cell_size
+        self.cells: dict[tuple[int, int], list[int]] = defaultdict(list)
 
-    row_step = pitch * math.sqrt(3.0) * 0.5
-    if row_step <= 0:
-        raise ValueError("--pitch must be > 0.")
+    def _cell(self, x: float, y: float) -> tuple[int, int]:
+        return (int(math.floor(x / self.cell_size)), int(math.floor(y / self.cell_size)))
 
-    rows = max(1, int(draw_h // row_step))
-    cols = max(1, int(draw_w // pitch))
-    used_h = rows * row_step
-    used_w = cols * pitch
-    x0 = margin + (draw_w - used_w) * 0.5 + pitch * 0.5
-    y0 = margin + (draw_h - used_h) * 0.5 + row_step * 0.5
+    def insert(self, index: int, sphere: Sphere) -> None:
+        self.cells[self._cell(sphere.cx, sphere.cy)].append(index)
 
-    centers: list[tuple[float, float]] = []
-    for row in range(rows):
-        cy = y0 + row * row_step
-        offset = (pitch * 0.5) if (row % 2) else 0.0
-        for col in range(cols):
-            cx = x0 + col * pitch + offset
-            if cx < margin or cx > (width - margin):
-                continue
-            centers.append((cx, cy))
-    return centers
+    def candidates(self, x: float, y: float, reach: float) -> list[int]:
+        min_x = int(math.floor((x - reach) / self.cell_size))
+        max_x = int(math.floor((x + reach) / self.cell_size))
+        min_y = int(math.floor((y - reach) / self.cell_size))
+        max_y = int(math.floor((y + reach) / self.cell_size))
+        found: list[int] = []
+        for cell_y in range(min_y, max_y + 1):
+            for cell_x in range(min_x, max_x + 1):
+                found.extend(self.cells.get((cell_x, cell_y), []))
+        return found
+
+
+def overlaps(
+    x: float,
+    y: float,
+    radius: float,
+    spheres: list[Sphere],
+    spatial_hash: SpatialHash,
+    max_radius: float,
+) -> bool:
+    reach = radius + max_radius
+    for idx in spatial_hash.candidates(x, y, reach):
+        other = spheres[idx]
+        dx = x - other.cx
+        dy = y - other.cy
+        limit = radius + other.radius
+        if dx * dx + dy * dy < limit * limit:
+            return True
+    return False
+
+
+def local_clearance(
+    x: float,
+    y: float,
+    local_max_radius: float,
+    left: float,
+    right: float,
+    top: float,
+    bottom: float,
+    spheres: list[Sphere],
+    spatial_hash: SpatialHash,
+    max_radius: float,
+) -> float:
+    clearance = min(x - left, right - x, y - top, bottom - y)
+    if clearance <= 0:
+        return clearance
+
+    reach = min(clearance, local_max_radius) + max_radius
+    for idx in spatial_hash.candidates(x, y, reach):
+        other = spheres[idx]
+        d = math.hypot(x - other.cx, y - other.cy) - other.radius
+        if d < clearance:
+            clearance = d
+            if clearance <= 0:
+                break
+    return clearance
+
+
+def try_add_sphere(
+    x: float,
+    y: float,
+    radius: float,
+    left: float,
+    right: float,
+    top: float,
+    bottom: float,
+    max_radius: float,
+    spheres: list[Sphere],
+    spatial_hash: SpatialHash,
+) -> bool:
+    if radius <= 0:
+        return False
+    if (x - radius) < left or (x + radius) > right:
+        return False
+    if (y - radius) < top or (y + radius) > bottom:
+        return False
+    if overlaps(x, y, radius, spheres, spatial_hash, max_radius):
+        return False
+
+    idx = len(spheres)
+    spheres.append(Sphere(cx=x, cy=y, radius=radius))
+    spatial_hash.insert(idx, spheres[idx])
+    return True
 
 
 def build_spheres(
     width: float,
     height: float,
     margin: float,
-    pitch: float,
     min_radius: float,
     max_radius: float,
     gamma: float,
     invert: bool,
+    levels: int,
+    attempts_per_level: int,
+    fill_attempts: int,
+    seed: int | None,
 ) -> list[Sphere]:
     if min_radius <= 0 or max_radius <= 0:
         raise ValueError("Radii must be > 0.")
@@ -83,21 +150,93 @@ def build_spheres(
         raise ValueError("--min-radius must be <= --max-radius.")
     if gamma <= 0:
         raise ValueError("--gamma must be > 0.")
+    if levels <= 0:
+        raise ValueError("--levels must be > 0.")
+    if attempts_per_level <= 0:
+        raise ValueError("--attempts-per-level must be > 0.")
+    if fill_attempts < 0:
+        raise ValueError("--fill-attempts must be >= 0.")
 
-    max_allowed = pitch * 0.5
-    if max_radius > max_allowed:
-        raise ValueError(
-            f"--max-radius ({max_radius}) must be <= pitch/2 ({max_allowed:.3f}) to avoid overlap."
+    draw_w = width - margin * 2.0
+    draw_h = height - margin * 2.0
+    if draw_w <= 0 or draw_h <= 0:
+        raise ValueError("Margins leave no drawable area.")
+
+    left = margin
+    right = width - margin
+    top = margin
+    bottom = height - margin
+
+    rng = random.Random(seed)
+    spheres: list[Sphere] = []
+    spatial_hash = SpatialHash(max_radius * 2.0)
+
+    if levels == 1:
+        radius_levels = [max_radius]
+    else:
+        radius_levels = [
+            max_radius - i * (max_radius - min_radius) / (levels - 1)
+            for i in range(levels)
+        ]
+
+    range_r = max(max_radius - min_radius, 1e-9)
+    for radius in radius_levels:
+        # Smaller radii get more attempts to fill residual pockets.
+        detail_weight = 1.0 + ((max_radius - radius) / range_r)
+        tries = int(attempts_per_level * detail_weight)
+        for _ in range(tries):
+            x = rng.uniform(left + radius, right - radius)
+            y = rng.uniform(top + radius, bottom - radius)
+            y_norm = (y - top) / draw_h
+            local_max = tone_to_radius(y_norm, min_radius, max_radius, gamma, invert)
+            if radius > local_max:
+                continue
+            try_add_sphere(
+                x=x,
+                y=y,
+                radius=radius,
+                left=left,
+                right=right,
+                top=top,
+                bottom=bottom,
+                max_radius=max_radius,
+                spheres=spheres,
+                spatial_hash=spatial_hash,
+            )
+
+    for _ in range(fill_attempts):
+        x = rng.uniform(left, right)
+        y = rng.uniform(top, bottom)
+        y_norm = (y - top) / draw_h
+        local_max = tone_to_radius(y_norm, min_radius, max_radius, gamma, invert)
+        clearance = local_clearance(
+            x=x,
+            y=y,
+            local_max_radius=local_max,
+            left=left,
+            right=right,
+            top=top,
+            bottom=bottom,
+            spheres=spheres,
+            spatial_hash=spatial_hash,
+            max_radius=max_radius,
+        )
+        radius = min(local_max, clearance)
+        if radius < min_radius:
+            continue
+        try_add_sphere(
+            x=x,
+            y=y,
+            radius=radius,
+            left=left,
+            right=right,
+            top=top,
+            bottom=bottom,
+            max_radius=max_radius,
+            spheres=spheres,
+            spatial_hash=spatial_hash,
         )
 
-    centers = build_hex_centers(width, height, margin, pitch)
-    draw_h = height - margin * 2.0
-
-    spheres: list[Sphere] = []
-    for cx, cy in centers:
-        y_norm = (cy - margin) / draw_h
-        radius = tone_to_radius(y_norm, min_radius, max_radius, gamma, invert)
-        spheres.append(Sphere(cx, cy, radius))
     return spheres
 
 
@@ -146,24 +285,47 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--width", type=float, default=1000)
     parser.add_argument("--height", type=float, default=1400)
     parser.add_argument("--margin", type=float, default=30)
-    parser.add_argument("--pitch", type=float, default=24.0, help="Center-to-center sphere spacing.")
     parser.add_argument("--min-radius", type=float, default=1.2)
-    parser.add_argument("--max-radius", type=float, default=10.0)
+    parser.add_argument("--max-radius", type=float, default=12.0)
     parser.add_argument(
         "--gamma",
         type=float,
         default=1.0,
-        help="Gradient exponent. >1 pushes darker values lower; <1 pulls them upward.",
+        help="Gradient exponent for radius profile.",
     )
     parser.add_argument(
         "--invert",
         action="store_true",
-        help="Flip gradient direction (dark at top, light at bottom).",
+        help="Flip gradient direction (larger at bottom, smaller at top).",
+    )
+    parser.add_argument(
+        "--levels",
+        type=int,
+        default=22,
+        help="Number of descending radius passes.",
+    )
+    parser.add_argument(
+        "--attempts-per-level",
+        type=int,
+        default=2200,
+        help="Base random tries per radius pass.",
+    )
+    parser.add_argument(
+        "--fill-attempts",
+        type=int,
+        default=50000,
+        help="Additional passes that fit maximal local radius into leftover gaps.",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=1,
+        help="Random seed (set to -1 for non-deterministic output).",
     )
     parser.add_argument(
         "--style",
         choices=("rings", "outline"),
-        default="rings",
+        default="outline",
         help="`rings` adds concentric lines inside each sphere for stronger tone.",
     )
     parser.add_argument(
@@ -183,16 +345,20 @@ def main() -> None:
     args = parse_args()
     if args.ring_step <= 0:
         raise ValueError("--ring-step must be > 0.")
+    seed = None if args.seed < 0 else args.seed
 
     spheres = build_spheres(
         width=args.width,
         height=args.height,
         margin=args.margin,
-        pitch=args.pitch,
         min_radius=args.min_radius,
         max_radius=args.max_radius,
         gamma=args.gamma,
         invert=args.invert,
+        levels=args.levels,
+        attempts_per_level=args.attempts_per_level,
+        fill_attempts=args.fill_attempts,
+        seed=seed,
     )
     write_svg(
         spheres=spheres,
@@ -206,7 +372,7 @@ def main() -> None:
 
     print(
         f"Wrote {args.output} with {len(spheres)} spheres "
-        f"(r={args.min_radius}..{args.max_radius}, pitch={args.pitch}, style={args.style})."
+        f"(r={args.min_radius}..{args.max_radius}, levels={args.levels}, style={args.style})."
     )
 
 
