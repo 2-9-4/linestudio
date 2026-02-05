@@ -180,7 +180,6 @@ def write_svg(
     ]
     path_d = " ".join(commands)
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" width="{width:.0f}" height="{height:.0f}">
-  <rect width="100%" height="100%" fill="white"/>
   <path d="{path_d}" fill="none" stroke="black" stroke-width="{stroke:.3f}" stroke-linecap="square" stroke-linejoin="miter"/>
 </svg>
 """
