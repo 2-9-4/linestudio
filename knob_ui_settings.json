@@ -1,0 +1,33 @@
+{
+  "script": "/mnt/files/projects/plotter/shade/parallel_squiggle_lines.py",
+  "args": {
+    "width": 1000,
+    "margin": 30,
+    "overshoot": 18,
+    "angle": 90,
+    "noise_wavelength": 1.19,
+    "max_amplitude": 11.31,
+    "density_gamma": 1,
+    "line_style": "scribble",
+    "scribble_damping": 0.86,
+    "scribble_edge_fade": 0,
+    "gradient_center_x": 0,
+    "gradient_radius": 0,
+    "terminate_on_end": false,
+    "stroke": 0.5,
+    "height": 1000,
+    "spacing": 4,
+    "bleed": 1.27,
+    "step": 4.64,
+    "min_amplitude": 0.4,
+    "amplitude_gamma": 0.2,
+    "intensity_mode": "dark",
+    "scribble_factor": 5.07,
+    "scribble_backtrack": 0.87,
+    "gradient": "vertical",
+    "gradient_center_y": 0,
+    "clamp": false,
+    "seed": 0,
+    "background": "white"
+  }
+}
