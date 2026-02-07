@@ -386,6 +386,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-subdiv", type=int, default=6)
     parser.add_argument("--subdiv-gamma", type=float, default=1.2)
     parser.add_argument("--subdiv-mode", choices=["dark", "light"], default="dark")
+    parser.add_argument(
+        "--truncate",
+        action="store_true",
+        help="Clip triangles to the boundary instead of dropping triangles that intersect the edge.",
+    )
 
     parser.add_argument("--stroke", type=str, default="black")
     parser.add_argument("--stroke-width", type=float, default=0.6)
@@ -421,6 +426,9 @@ def main() -> None:
     internal_edges: list[tuple[tuple[float, float], tuple[float, float]]] = []
 
     for a, b, c in triangles:
+        if not args.truncate:
+            if not (boundary.contains(a[0], a[1]) and boundary.contains(b[0], b[1]) and boundary.contains(c[0], c[1])):
+                continue
         centroid = ((a[0] + b[0] + c[0]) / 3.0, (a[1] + b[1] + c[1]) / 3.0)
         tone = gradient.tone(centroid[0], centroid[1])
         subdiv = subdiv_for_tone(tone, args.min_subdiv, args.max_subdiv, args.subdiv_gamma, args.subdiv_mode)
@@ -435,13 +443,19 @@ def main() -> None:
 
     clipped_base: list[tuple[tuple[float, float], tuple[float, float]]] = []
     for edge in base_edges_map.values():
-        seg = clip_segment(boundary, edge[0], edge[1])
+        if args.truncate:
+            seg = clip_segment(boundary, edge[0], edge[1])
+        else:
+            seg = edge if (boundary.contains(edge[0][0], edge[0][1]) and boundary.contains(edge[1][0], edge[1][1])) else None
         if seg is not None:
             clipped_base.append(seg)
 
     clipped_internal: list[tuple[tuple[float, float], tuple[float, float]]] = []
     for edge in internal_edges:
-        seg = clip_segment(boundary, edge[0], edge[1])
+        if args.truncate:
+            seg = clip_segment(boundary, edge[0], edge[1])
+        else:
+            seg = edge if (boundary.contains(edge[0][0], edge[0][1]) and boundary.contains(edge[1][0], edge[1][1])) else None
         if seg is not None:
             clipped_internal.append(seg)
 
