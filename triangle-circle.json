@@ -1,0 +1,24 @@
+{
+  "script": "/mnt/files/projects/plotter/shade/triangle_subdivision_gradient.py",
+  "args": {
+    "width": 1000,
+    "margin": 30,
+    "boundary_center_x": 500,
+    "boundary_radius": 500,
+    "gradient_center_x": 500,
+    "gradient_radius": 500,
+    "min_subdiv": 1,
+    "subdiv_gamma": 1,
+    "stroke": "black",
+    "white_background": true,
+    "height": 1000,
+    "boundary": "circle",
+    "boundary_center_y": 500,
+    "gradient": "radial",
+    "gradient_center_y": 500,
+    "size": 18.68,
+    "max_subdiv": 7,
+    "subdiv_mode": "dark",
+    "stroke_width": 0.6
+  }
+}
