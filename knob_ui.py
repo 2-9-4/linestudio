@@ -136,6 +136,16 @@ def math_floor(value: float) -> float:
     return float(int(math.floor(value)))
 
 
+def group_key(dest: str, prefixes: set[str]) -> str:
+    if dest in prefixes:
+        return dest
+    if "_" in dest:
+        prefix = dest.split("_", 1)[0]
+        if prefix in prefixes:
+            return prefix
+    return "general"
+
+
 def build_ui(script_path: Path, settings: dict[str, Any] | None) -> None:
     specs = parse_arg_specs(script_path)
     if not specs:
@@ -148,98 +158,128 @@ def build_ui(script_path: Path, settings: dict[str, Any] | None) -> None:
     saved_args = settings.get("args", {}) if settings else {}
 
     css = """
-    #knob-controls { max-height: 80vh; overflow-y: auto; padding-right: 10px; }
-    #knob-preview { max-height: 80vh; }
+    html, body, .gradio-container { height: 100%; }
+    #knob-root { height: 100%; display: flex; flex-direction: column; gap: 10px; }
+    #knob-header { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    #knob-header .gradio-row { flex-wrap: wrap; gap: 8px 12px; }
+    #knob-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; width: 100%; align-items: start; }
+    #knob-main > .gradio-column { min-height: 0; }
+    #knob-controls { overflow-y: auto; overflow-x: hidden; padding-right: 10px; min-width: 0; height: 100%; }
+    #knob-preview { overflow-y: auto; overflow-x: hidden; min-width: 0; height: 100%; }
+    .knob-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-start; }
+    .knob-col { flex: 1 1 320px; min-width: 260px; max-width: 520px; width: 0; }
+    #knob-controls label { white-space: normal; }
     """
     with gr.Blocks(title="Knob UI", css=css) as demo:
-        gr.Markdown(f"**Script:** `{script_path}`")
-
-        with gr.Row():
-            run_btn = gr.Button("Run")
-            auto_run = gr.Checkbox(label="Auto-run on change", value=False)
-            settings_path = gr.Textbox(
-                label="Settings file",
-                value=settings.get("settings_path", "knob_ui_settings.json")
-                if settings
-                else "knob_ui_settings.json",
-            )
-            save_btn = gr.Button("Save settings")
-            svg_path = gr.Textbox(
-                label="SVG file",
-                value="knob_ui_output.svg",
-            )
-            save_svg_btn = gr.Button("Save SVG")
-
-        with gr.Row():
-            with gr.Column(scale=1, min_width=320, elem_id="knob-controls"):
-                visible_specs: list[ArgSpec] = []
-                for spec in specs:
-                    if spec.dest == "output":
-                        output_flag = pick_flag(spec.flags)
-                        continue
-                    visible_specs.append(spec)
-
-                left_specs = [s for i, s in enumerate(visible_specs) if i % 2 == 0]
-                right_specs = [s for i, s in enumerate(visible_specs) if i % 2 == 1]
-
-                def make_control(spec: ArgSpec) -> gr.Component:
-                    init_value = saved_args.get(spec.dest, spec.default)
-                    label = f"{spec.dest}"
-                    if spec.default is not None:
-                        label += f" (default={spec.default})"
-                    if spec.help:
-                        label += f" — {spec.help}"
-
-                    if spec.choices:
-                        comp = gr.Dropdown(
-                            choices=spec.choices,
-                            value=init_value
-                            if init_value in spec.choices
-                            else spec.choices[0],
-                            label=label,
-                        )
-                        return comp
-                    if spec.arg_type == "bool":
-                        return gr.Checkbox(value=bool(init_value), label=label)
-                    if spec.arg_type in ("int", "float"):
-                        with gr.Row():
-                            number = gr.Number(
-                                value=init_value,
-                                label=label,
-                                precision=0 if spec.arg_type == "int" else None,
-                            )
-                            if init_value is not None:
-                                min_v, max_v = numeric_bounds(
-                                    spec, spec.arg_type == "int"
-                                )
-                                slider = gr.Slider(
-                                    minimum=min_v,
-                                    maximum=max_v,
-                                    value=init_value,
-                                    step=1 if spec.arg_type == "int" else 0.01,
-                                    label=f"{spec.dest} range",
-                                )
-                                numeric_links.append((slider, number))
-                        return number
-                    return gr.Textbox(value=init_value or "", label=label)
+        with gr.Column(elem_id="knob-root"):
+            with gr.Group(elem_id="knob-header"):
+                gr.Markdown(f"**Script:** `{script_path}`")
 
                 with gr.Row():
-                    with gr.Column():
-                        for spec in left_specs:
-                            comp = make_control(spec)
-                            controls.append(comp)
-                            arg_order.append(spec)
+                    run_btn = gr.Button("Run")
+                    auto_run = gr.Checkbox(label="Auto-run on change", value=False)
+                    settings_path = gr.Textbox(
+                        label="Settings file",
+                        value=settings.get("settings_path", "knob_ui_settings.json")
+                        if settings
+                        else "knob_ui_settings.json",
+                    )
+                    save_btn = gr.Button("Save settings")
+                    svg_path = gr.Textbox(
+                        label="SVG file",
+                        value="knob_ui_output.svg",
+                    )
+                    save_svg_btn = gr.Button("Save SVG")
 
-                    with gr.Column():
-                        for spec in right_specs:
-                            comp = make_control(spec)
-                            controls.append(comp)
-                            arg_order.append(spec)
+            with gr.Row(elem_id="knob-main"):
+                with gr.Column(scale=1, min_width=320, elem_id="knob-controls"):
+                    visible_specs: list[ArgSpec] = []
+                    for spec in specs:
+                        if spec.dest == "output":
+                            output_flag = pick_flag(spec.flags)
+                            continue
+                        visible_specs.append(spec)
 
-                log_out = gr.Textbox(label="Logs", interactive=False, lines=6)
+                    prefix_counts: dict[str, int] = {}
+                    for spec in visible_specs:
+                        if "_" in spec.dest:
+                            prefix = spec.dest.split("_", 1)[0]
+                            prefix_counts[prefix] = prefix_counts.get(prefix, 0) + 1
+                    prefixes = {prefix for prefix, count in prefix_counts.items() if count > 1}
+                    grouped: dict[str, list[ArgSpec]] = {}
+                    group_order: list[str] = []
+                    for spec in visible_specs:
+                        key = group_key(spec.dest, prefixes)
+                        if key not in grouped:
+                            grouped[key] = []
+                            group_order.append(key)
+                        grouped[key].append(spec)
 
-            with gr.Column(scale=1, min_width=320, elem_id="knob-preview"):
-                svg_out = gr.HTML()
+                    def make_control(spec: ArgSpec) -> gr.Component:
+                        init_value = saved_args.get(spec.dest, spec.default)
+                        label = f"{spec.dest}"
+                        if spec.default is not None:
+                            label += f" (default={spec.default})"
+                        if spec.help:
+                            label += f" — {spec.help}"
+
+                        if spec.choices is not None:
+                            if len(spec.choices) == 0:
+                                return gr.Textbox(value=init_value or "", label=label)
+                            return gr.Radio(
+                                choices=spec.choices,
+                                value=init_value
+                                if init_value in spec.choices
+                                else spec.choices[0],
+                                label=label,
+                            )
+                        if spec.arg_type == "bool":
+                            return gr.Checkbox(value=bool(init_value), label=label)
+                        if spec.arg_type in ("int", "float"):
+                            with gr.Row():
+                                number = gr.Number(
+                                    value=init_value,
+                                    label=label,
+                                    precision=0 if spec.arg_type == "int" else None,
+                                )
+                                if init_value is not None:
+                                    min_v, max_v = numeric_bounds(
+                                        spec, spec.arg_type == "int"
+                                    )
+                                    slider = gr.Slider(
+                                        minimum=min_v,
+                                        maximum=max_v,
+                                        value=init_value,
+                                        step=1 if spec.arg_type == "int" else 0.01,
+                                        label=f"{spec.dest} range",
+                                    )
+                                    numeric_links.append((slider, number))
+                            return number
+                        return gr.Textbox(value=init_value or "", label=label)
+
+                    for idx, group in enumerate(group_order):
+                        specs_in_group = grouped[group]
+                        label = f"{group} settings" if group != "general" else "general"
+                        with gr.Accordion(label, open=(idx == 0)):
+                            columns: list[list[ArgSpec]] = [[], [], []]
+                            for i, spec in enumerate(specs_in_group):
+                                columns[i % len(columns)].append(spec)
+                            with gr.Row(elem_classes="knob-row"):
+                                for col_specs in columns:
+                                    if not col_specs:
+                                        continue
+                                    with gr.Column(elem_classes="knob-col"):
+                                        for spec in col_specs:
+                                            comp = make_control(spec)
+                                            if comp is None:
+                                                continue
+                                            controls.append(comp)
+                                            arg_order.append(spec)
+
+                    log_out = gr.Textbox(label="Logs", interactive=False, lines=6)
+
+                with gr.Column(scale=1, min_width=320, elem_id="knob-preview"):
+                    svg_out = gr.HTML()
 
         def run(*values: Any) -> tuple[str, str]:
             tmp_svg = Path(tempfile.gettempdir()) / "knob_ui_output.svg"

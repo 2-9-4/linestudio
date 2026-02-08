@@ -7,6 +7,7 @@ import argparse
 from dataclasses import dataclass
 import math
 from pathlib import Path
+import random
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,41 @@ class Gradient:
 
 def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
+
+
+def lerp(a: float, b: float, t: float) -> float:
+    return a + (b - a) * t
+
+
+@dataclass(frozen=True)
+class StipplePoint:
+    x: float
+    y: float
+    min_dist: float
+
+
+class SpatialHash:
+    def __init__(self, cell_size: float) -> None:
+        self.cell_size = cell_size
+        self.cells: dict[tuple[int, int], list[int]] = {}
+
+    def _cell(self, x: float, y: float) -> tuple[int, int]:
+        return (int(math.floor(x / self.cell_size)), int(math.floor(y / self.cell_size)))
+
+    def insert(self, idx: int, point: StipplePoint) -> None:
+        cell = self._cell(point.x, point.y)
+        self.cells.setdefault(cell, []).append(idx)
+
+    def candidates(self, x: float, y: float, reach: float) -> list[int]:
+        if reach <= 0:
+            return []
+        radius = int(math.ceil(reach / self.cell_size))
+        cx, cy = self._cell(x, y)
+        result: list[int] = []
+        for j in range(cy - radius, cy + radius + 1):
+            for i in range(cx - radius, cx + radius + 1):
+                result.extend(self.cells.get((i, j), []))
+        return result
 
 
 def build_boundary(
@@ -237,6 +273,60 @@ def map_weight(
     return clamp(weight, 0.0, 1.0) ** gamma
 
 
+def stipple_points(
+    boundary: Boundary,
+    gradient: Gradient,
+    min_dist: float,
+    max_dist: float,
+    target: int,
+    tries: int,
+    tone_mode: str,
+    tone_gamma: float,
+    rng: random.Random,
+) -> list[StipplePoint]:
+    if target <= 0 or tries <= 0:
+        return []
+    min_dist = max(0.1, min_dist)
+    max_dist = max(min_dist, max_dist)
+    cell_size = min_dist
+    spatial = SpatialHash(cell_size)
+    points: list[StipplePoint] = []
+    max_reach = max_dist
+
+    for _ in range(tries):
+        if len(points) >= target:
+            break
+        if boundary.kind == "circle":
+            if boundary.radius is None:
+                break
+            r = math.sqrt(rng.random()) * boundary.radius
+            theta = rng.uniform(0.0, math.tau)
+            x = boundary.cx + math.cos(theta) * r
+            y = boundary.cy + math.sin(theta) * r
+        else:
+            x = rng.uniform(boundary.left, boundary.right)
+            y = rng.uniform(boundary.top, boundary.bottom)
+
+        if not boundary.contains(x, y):
+            continue
+        tone = gradient.tone(x, y)
+        weight = map_weight(tone, tone_mode, tone_gamma)
+        local_min = lerp(max_dist, min_dist, weight)
+        ok = True
+        for idx in spatial.candidates(x, y, max_reach):
+            other = points[idx]
+            req = 0.5 * (local_min + other.min_dist)
+            if (x - other.x) * (x - other.x) + (y - other.y) * (y - other.y) < req * req:
+                ok = False
+                break
+        if not ok:
+            continue
+        point = StipplePoint(x=x, y=y, min_dist=local_min)
+        points.append(point)
+        spatial.insert(len(points) - 1, point)
+    return points
+
+
 def grid_points(
     boundary: Boundary,
     angle: float,
@@ -332,7 +422,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--gradient-center-y", type=float, default=None)
     parser.add_argument("--gradient-radius", type=float, default=None)
 
-    parser.add_argument("--pattern", choices=["dots", "squares", "diamonds", "lines", "rings"], default="dots")
+    parser.add_argument(
+        "--pattern",
+        choices=["dots", "squares", "diamonds", "lines", "rings", "stipple"],
+        default="dots",
+    )
     parser.add_argument("--grid", choices=["square", "hex"], default="square")
     parser.add_argument("--cell", type=float, default=18.0)
     parser.add_argument("--angle", type=float, default=30.0, help="Degrees.")
@@ -349,16 +443,28 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dither-strength", type=float, default=0.7)
     parser.add_argument("--binary", action="store_true", help="Use binary on/off dots.")
 
+    parser.add_argument("--stipple-target", type=int, default=8000)
+    parser.add_argument("--stipple-tries", type=int, default=120000)
+    parser.add_argument("--stipple-min-dist", type=float, default=2.2)
+    parser.add_argument("--stipple-max-dist", type=float, default=10.0)
+    parser.add_argument("--stipple-dot-size", type=float, default=1.3)
+
     parser.add_argument("--stroke", type=str, default="black")
     parser.add_argument("--stroke-width", type=float, default=0.4)
     parser.add_argument("--fill", type=str, default="black")
     parser.add_argument("--white-background", action="store_true")
+    parser.add_argument("--seed", type=int, default=None)
 
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    seed = args.seed
+    if seed is None:
+        seed = random.randrange(0, 2**32 - 1)
+    rng = random.Random(seed)
+    print(f"Seed: {seed}")
     boundary = build_boundary(
         args.width,
         args.height,
@@ -441,6 +547,21 @@ def main() -> None:
                 f'<line x1="{sx:.2f}" y1="{sy:.2f}" x2="{ex:.2f}" y2="{ey:.2f}" '
                 f'stroke="{args.stroke}" stroke-width="{width:.2f}" stroke-linecap="round" />'
             )
+    elif args.pattern == "stipple":
+        points = stipple_points(
+            boundary,
+            gradient,
+            args.stipple_min_dist,
+            args.stipple_max_dist,
+            args.stipple_target,
+            args.stipple_tries,
+            args.tone_mode,
+            args.tone_gamma,
+            rng,
+        )
+        for point in points:
+            r = max(0.1, args.stipple_dot_size)
+            shapes.append(f'<circle cx="{point.x:.2f}" cy="{point.y:.2f}" r="{r:.2f}" />')
     else:
         points = grid_points(boundary, angle, args.cell, args.grid)
         for i, j, x, y in points:
