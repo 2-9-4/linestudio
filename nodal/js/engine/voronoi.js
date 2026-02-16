@@ -271,6 +271,40 @@ var Voronoi = (function () {
     return pts;
   }
 
+  // --- Palette ---
+  var BASE_PALETTE = [
+    "#4e79a7","#f28e2b","#e15759","#76b7b2","#59a14f",
+    "#edc948","#b07aa1","#ff9da7","#9c755f","#bab0ac",
+    "#1f77b4","#2ca02c"
+  ];
+
+  function paletteColors(count) {
+    if (count <= 1) return ["#000000"];
+    if (count <= BASE_PALETTE.length) return BASE_PALETTE.slice(0, count);
+    var colors = BASE_PALETTE.slice();
+    for (var i = BASE_PALETTE.length; i < count; i++) {
+      var hue = (i * 0.61803398875) % 1.0;
+      colors.push(hsvToHex(hue, 0.7, 0.9));
+    }
+    return colors;
+  }
+
+  function hsvToHex(h, s, v) {
+    h = (h % 1.0) * 6.0;
+    var c = v * s;
+    var x = c * (1.0 - Math.abs((h % 2.0) - 1.0));
+    var r1, g1, b1;
+    if (h < 1) { r1 = c; g1 = x; b1 = 0; }
+    else if (h < 2) { r1 = x; g1 = c; b1 = 0; }
+    else if (h < 3) { r1 = 0; g1 = c; b1 = x; }
+    else if (h < 4) { r1 = 0; g1 = x; b1 = c; }
+    else if (h < 5) { r1 = x; g1 = 0; b1 = c; }
+    else { r1 = c; g1 = 0; b1 = x; }
+    var m = v - c;
+    var r = Math.round((r1 + m) * 255), g = Math.round((g1 + m) * 255), b = Math.round((b1 + m) * 255);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
   // --- Public API ---
   return {
     clamp: clamp,
@@ -288,6 +322,7 @@ var Voronoi = (function () {
     spacingForTone: spacingForTone,
     jitterEdge: jitterEdge,
     jitterAmplitude: jitterAmplitude,
-    boundaryContains: boundaryContains
+    boundaryContains: boundaryContains,
+    paletteColors: paletteColors
   };
 })();

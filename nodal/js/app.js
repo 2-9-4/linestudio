@@ -9,6 +9,7 @@
   registerInvertNode();
   registerVoronoiFractureNode();
   registerVoronoiCrackleNode();
+  registerCellColorsNode();
   registerOutputNode();
 
   // Create graph and canvas

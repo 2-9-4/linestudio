@@ -126,10 +126,11 @@ function registerVoronoiCrackleNode() {
 
     var perlin = new Voronoi.Perlin2D(seed);
     var cells = cellData.cells;
-    var paths = [];
+    var pathData = []; // { d, color }
 
     for (var ci = 0; ci < cells.length; ci++) {
-      var poly = cells[ci].polygon;
+      var cell = cells[ci];
+      var poly = cell.polygon;
       if (poly.length < 3) continue;
 
       var jittered = [];
@@ -145,18 +146,19 @@ function registerVoronoiCrackleNode() {
       }
 
       if (jittered.length > 2) {
-        paths.push(Voronoi.polygonPath(jittered));
+        pathData.push({ d: Voronoi.polygonPath(jittered), color: cell.color || null });
       }
     }
 
-    if (paths.length === 0) {
+    if (pathData.length === 0) {
       this.setOutputData(0, "");
       return;
     }
 
-    var svg = '<g fill="none" stroke="' + stroke + '" stroke-width="' + strokeWidth + '" stroke-linejoin="round">';
-    for (var i = 0; i < paths.length; i++) {
-      svg += '<path d="' + paths[i] + '"/>';
+    var svg = '<g fill="none" stroke-width="' + strokeWidth + '" stroke-linejoin="round">';
+    for (var i = 0; i < pathData.length; i++) {
+      var c = pathData[i].color || stroke;
+      svg += '<path d="' + pathData[i].d + '" stroke="' + c + '"/>';
     }
     svg += '</g>';
 
@@ -164,4 +166,61 @@ function registerVoronoiCrackleNode() {
   };
 
   LiteGraph.registerNodeType("voronoi/Crackle", VoronoiCrackleNode);
+}
+
+
+function registerCellColorsNode() {
+  function CellColorsNode() {
+    addWidgetInputs(this, [
+      { name: "colors", type: 0, widgetType: "number", default: 5,  options: { min: 1, max: 30, step: 1 } },
+      { name: "seed",   type: 0, widgetType: "number", default: 44, options: { min: 0, max: 99999, step: 1 } },
+    ]);
+    this.addInput("cells", 0);
+    this.addOutput("cells", 0);
+    this.size = [210, 80];
+  }
+
+  CellColorsNode.title = "Cell Colors";
+
+  CellColorsNode.prototype.getConnectionPos = function (is_input, slot, out) {
+    out = out || new Float32Array(2);
+    if (is_input && slot === 2) {
+      out[0] = this.pos[0];
+      out[1] = this.pos[1] + this.size[1] - 10;
+      return out;
+    }
+    return widgetInputConnectionPos(this, is_input, slot, out);
+  };
+
+  CellColorsNode.prototype.onExecute = function () {
+    var numColors = getWidgetInputValue(this, 0);
+    var seed      = getWidgetInputValue(this, 1);
+    var cellData  = this.getInputData(2);
+
+    if (!cellData || !cellData.cells) {
+      this.setOutputData(0, cellData);
+      return;
+    }
+
+    var palette = Voronoi.paletteColors(Math.max(1, Math.round(numColors)));
+    var rng = Voronoi.mulberry32(seed);
+    var colored = [];
+    for (var i = 0; i < cellData.cells.length; i++) {
+      var c = cellData.cells[i];
+      colored.push({
+        site: c.site,
+        polygon: c.polygon,
+        color: palette[(rng() * palette.length) | 0]
+      });
+    }
+
+    this.setOutputData(0, {
+      cells: colored,
+      boundary: cellData.boundary,
+      width: cellData.width,
+      height: cellData.height
+    });
+  };
+
+  LiteGraph.registerNodeType("voronoi/CellColors", CellColorsNode);
 }
