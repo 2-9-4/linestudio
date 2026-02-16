@@ -520,6 +520,10 @@ def jitter_edge(
     gamma: float,
     mode: str,
     segment: float,
+    crackle_mode: str,
+    scribble_inertia: float,
+    scribble_stiffness: float,
+    scribble_overshoot: float,
 ) -> list[tuple[float, float]]:
     ax, ay = a
     bx, by = b
@@ -536,6 +540,8 @@ def jitter_edge(
     step = max(1.0, segment)
     steps = max(2, int(length / step) + 1)
     points: list[tuple[float, float]] = []
+    offset = 0.0
+    velocity = 0.0
     for i in range(steps):
         t = i / (steps - 1)
         px = ax + dx * t
@@ -550,7 +556,16 @@ def jitter_edge(
             noise_persistence,
             noise_lacunarity,
         )
-        offset = nval * amp
+        target = nval * amp
+        if crackle_mode == "scribble":
+            inertia = clamp(scribble_inertia, 0.0, 0.99)
+            stiffness = clamp(scribble_stiffness, 0.0, 1.0)
+            velocity = velocity * inertia + (target - offset) * stiffness
+            offset += velocity
+            max_off = amp * max(1.0, scribble_overshoot)
+            offset = clamp(offset, -max_off, max_off)
+        else:
+            offset = target
         points.append((px + nx * offset, py + ny * offset))
     return points
 
@@ -640,8 +655,8 @@ def render_svg(
     width: float,
     height: float,
     line_segments: list[tuple[tuple[float, float], tuple[float, float], str]],
-    crackle_paths: list[str],
-    outline_paths: list[str],
+    crackle_paths: list[tuple[str, str]],
+    outline_paths: list[tuple[str, str]],
     stroke: str,
     stroke_width: float,
     crackle_stroke: str,
@@ -667,19 +682,19 @@ def render_svg(
         parts.append("</g>")
     if crackle_paths:
         parts.append(
-            f'<g fill="none" stroke="{crackle_stroke}" stroke-width="{crackle_width:.2f}" stroke-linejoin="round">'
+            f'<g fill="none" stroke-width="{crackle_width:.2f}" stroke-linejoin="round">'
         )
-        for d in crackle_paths:
+        for d, color in crackle_paths:
             if d:
-                parts.append(f'<path d="{d}" />')
+                parts.append(f'<path d="{d}" stroke="{color}" />')
         parts.append("</g>")
     if outline_paths:
         parts.append(
-            f'<g fill="none" stroke="{outline_stroke}" stroke-width="{outline_width:.2f}" stroke-linejoin="round">'
+            f'<g fill="none" stroke-linejoin="round" stroke-width="{outline_width:.2f}">'
         )
-        for d in outline_paths:
+        for d, color in outline_paths:
             if d:
-                parts.append(f'<path d="{d}" />')
+                parts.append(f'<path d="{d}" stroke="{color}" />')
         parts.append("</g>")
     parts.append("</svg>")
     return "\n".join(parts)
@@ -764,6 +779,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--jitter-gamma", type=float, default=1.2)
     parser.add_argument("--jitter-mode", choices=["dark", "light"], default="dark")
     parser.add_argument("--jitter-segment", type=float, default=6.0)
+    parser.add_argument(
+        "--crackle-mode",
+        choices=["noise", "scribble"],
+        default="noise",
+        help="Edge jitter mode for crackle outlines.",
+    )
+    parser.add_argument("--crackle-scribble-inertia", type=float, default=0.8)
+    parser.add_argument("--crackle-scribble-stiffness", type=float, default=0.35)
+    parser.add_argument("--crackle-scribble-overshoot", type=float, default=1.5)
     parser.add_argument("--crackle-noise-scale", type=float, default=120.0)
     parser.add_argument("--crackle-noise-octaves", type=int, default=3)
     parser.add_argument("--crackle-noise-persistence", type=float, default=0.5)
@@ -775,6 +799,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--crackle-stroke", type=str, default="black")
     parser.add_argument("--crackle-width", type=float, default=0.6)
     parser.add_argument(
+        "--crackle-color-mode",
+        choices=["black", "palette"],
+        default="black",
+        help="Use black crackle outlines or random palette colors per cell.",
+    )
+    parser.add_argument(
         "--outline",
         "--cell-outline",
         dest="outline",
@@ -783,6 +813,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--outline-stroke", type=str, default="black")
     parser.add_argument("--outline-width", type=float, default=0.4)
+    parser.add_argument(
+        "--outline-color-mode",
+        choices=["black", "palette"],
+        default="black",
+        help="Use black outlines or random palette colors per cell.",
+    )
     parser.add_argument(
         "--truncate",
         action="store_true",
@@ -843,8 +879,8 @@ def main() -> None:
     base_poly = boundary_polygon(boundary, max(12, args.boundary_circle_segments))
     boundary_edges = list(zip(base_poly, base_poly[1:] + base_poly[:1]))
     line_segments: list[tuple[tuple[float, float], tuple[float, float], str]] = []
-    crackle_paths: list[str] = []
-    outline_paths: list[str] = []
+    crackle_paths: list[tuple[str, str]] = []
+    outline_paths: list[tuple[str, str]] = []
     palette = palette_colors(args.colors)
     noise = None
     if args.hatch_angle_mode == "noise":
@@ -876,7 +912,11 @@ def main() -> None:
             if touches_boundary(cell, boundary_edges, args.drop_clipped_epsilon):
                 continue
         if args.outline:
-            outline_paths.append(polygon_path(cell))
+            if args.outline_color_mode == "palette" and len(palette) > 1:
+                outline_color = palette[rng.randrange(0, len(palette))]
+            else:
+                outline_color = args.outline_stroke
+            outline_paths.append((polygon_path(cell), outline_color))
 
         if args.cell_style in ("hatch", "both"):
             tone = gradient.tone(site.x, site.y)
@@ -938,12 +978,20 @@ def main() -> None:
                     args.jitter_gamma,
                     args.jitter_mode,
                     args.jitter_segment,
+                    args.crackle_mode,
+                    args.crackle_scribble_inertia,
+                    args.crackle_scribble_stiffness,
+                    args.crackle_scribble_overshoot,
                 )
                 if idx > 0 and pts:
                     pts = pts[1:]
                 jittered.extend(pts)
             if len(jittered) > 2:
-                crackle_paths.append(polygon_path(jittered))
+                if args.crackle_color_mode == "palette" and len(palette) > 1:
+                    crackle_color = palette[rng.randrange(0, len(palette))]
+                else:
+                    crackle_color = args.crackle_stroke
+                crackle_paths.append((polygon_path(jittered), crackle_color))
 
     svg = render_svg(
         args.width,

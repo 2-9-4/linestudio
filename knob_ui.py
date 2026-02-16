@@ -166,6 +166,7 @@ def build_ui(script_path: Path, settings: dict[str, Any] | None) -> None:
     #knob-main > .gradio-column { min-height: 0; }
     #knob-controls { overflow-y: auto; overflow-x: hidden; padding-right: 10px; min-width: 0; height: 100%; }
     #knob-preview { overflow-y: auto; overflow-x: hidden; min-width: 0; height: 100%; }
+    #knob-preview svg, #knob-preview img { width: 100%; height: auto; max-width: 100%; }
     .knob-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-start; }
     .knob-col { flex: 1 1 320px; min-width: 260px; max-width: 520px; width: 0; }
     #knob-controls label { white-space: normal; }
