@@ -305,6 +305,47 @@ var Voronoi = (function () {
     return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
+  // --- SVG cell parsing ---
+  // Parses our SVG cell format: a <g> containing <path> elements.
+  // Returns array of { d, stroke, strokeWidth, points }
+  function parseCellSvg(svgStr) {
+    var paths = [];
+    var re = /<path\s+([^>]*?)\/>/g;
+    var match;
+    while ((match = re.exec(svgStr)) !== null) {
+      var attr = match[1];
+      var d = (attr.match(/d="([^"]*)"/) || [])[1] || "";
+      var stroke = (attr.match(/stroke="([^"]*)"/) || [])[1] || null;
+      var sw = (attr.match(/stroke-width="([^"]*)"/) || [])[1] || null;
+      paths.push({ d: d, stroke: stroke, strokeWidth: sw, points: parsePathPoints(d) });
+    }
+    return paths;
+  }
+
+  // Extract coordinate pairs from "M x y L x y ... Z" path data
+  function parsePathPoints(d) {
+    var nums = d.match(/[-+]?\d*\.?\d+/g);
+    if (!nums) return [];
+    var pts = [];
+    for (var i = 0; i + 1 < nums.length; i += 2) {
+      pts.push([parseFloat(nums[i]), parseFloat(nums[i + 1])]);
+    }
+    return pts;
+  }
+
+  // Rebuild a <g> of <path> elements from parsed cell array
+  function buildCellSvg(cells, defaultStroke, defaultStrokeWidth) {
+    var svg = '<g fill="none" stroke-linejoin="round">';
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      var s = c.stroke || defaultStroke || "#000";
+      var sw = c.strokeWidth || defaultStrokeWidth || "0.5";
+      svg += '<path d="' + c.d + '" stroke="' + s + '" stroke-width="' + sw + '"/>';
+    }
+    svg += '</g>';
+    return svg;
+  }
+
   // --- Public API ---
   return {
     clamp: clamp,
@@ -323,6 +364,9 @@ var Voronoi = (function () {
     jitterEdge: jitterEdge,
     jitterAmplitude: jitterAmplitude,
     boundaryContains: boundaryContains,
-    paletteColors: paletteColors
+    paletteColors: paletteColors,
+    parseCellSvg: parseCellSvg,
+    parsePathPoints: parsePathPoints,
+    buildCellSvg: buildCellSvg
   };
 })();

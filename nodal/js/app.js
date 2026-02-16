@@ -48,7 +48,8 @@
   function createDefaultGraph() {
     graph.clear();
 
-    // Radial Gradient → Gamma → Voronoi Fracture → Voronoi Crackle → SVG Output
+    // Radial Gradient → Gamma → Fracture → Crackle → SVG Output
+    //                        └→ Crackle (gradient)
     var gradientNode = LiteGraph.createNode("gradient/Radial");
     gradientNode.pos = [50, 100];
     graph.add(gradientNode);
@@ -73,12 +74,12 @@
 
     // gradient → gamma (slot 1)
     gradientNode.connect(0, gammaNode, 1);
-    // gamma → fracture gradient input (slot 7)
-    gammaNode.connect(0, fractureNode, 7);
-    // fracture cells → crackle cells input (slot 7)
-    fractureNode.connect(0, crackleNode, 7);
-    // fracture gradient passthrough → crackle gradient input (slot 8)
-    fractureNode.connect(1, crackleNode, 8);
+    // gamma → fracture gradient input (slot 9)
+    gammaNode.connect(0, fractureNode, 9);
+    // gamma → crackle gradient input (slot 6)
+    gammaNode.connect(0, crackleNode, 6);
+    // fracture svg → crackle cells input (slot 5)
+    fractureNode.connect(0, crackleNode, 5);
     // crackle svg → output elements (slot 3)
     crackleNode.connect(0, outputNode, 3);
   }
