@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shade — Nodal SVG</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/litegraph.js@0.7.18/css/litegraph.css">
+</head>
+<body>
+
+  <div id="toolbar">
+    <h1>SHADE / NODAL</h1>
+    <button id="save-svg-btn">Save SVG</button>
+    <button id="save-flow-btn">Save Flow</button>
+    <button id="load-flow-btn">Load Flow</button>
+    <input type="file" id="load-flow-input" accept=".json" style="display:none">
+  </div>
+
+  <div id="main">
+    <div id="graph-panel">
+      <canvas id="graph-canvas"></canvas>
+    </div>
+    <div id="panel-resizer"></div>
+    <div id="preview-panel">
+      <h2>Preview</h2>
+      <div id="preview"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/litegraph.js@0.7.18/build/litegraph.js"></script>
+  <script src="js/engine/svg_builder.js"></script>
+  <script src="js/nodes/line.js"></script>
+  <script src="js/nodes/output.js"></script>
+  <script src="js/node_search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
