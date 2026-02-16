@@ -3,6 +3,11 @@
 (function () {
   // Register node types
   registerLineNode();
+  registerLinearGradientNode();
+  registerRadialGradientNode();
+  registerGammaNode();
+  registerVoronoiFractureNode();
+  registerVoronoiCrackleNode();
   registerOutputNode();
 
   // Create graph and canvas
@@ -40,15 +45,40 @@
   // Create default graph
   function createDefaultGraph() {
     graph.clear();
-    var lineNode = LiteGraph.createNode("svg/Line");
-    lineNode.pos = [100, 100];
-    graph.add(lineNode);
+
+    // Radial Gradient → Gamma → Voronoi Fracture → Voronoi Crackle → SVG Output
+    var gradientNode = LiteGraph.createNode("gradient/Radial");
+    gradientNode.pos = [50, 100];
+    graph.add(gradientNode);
+
+    var gammaNode = LiteGraph.createNode("gradient/Gamma");
+    gammaNode.pos = [300, 140];
+    graph.add(gammaNode);
+
+    var fractureNode = LiteGraph.createNode("voronoi/Fracture");
+    fractureNode.pos = [540, 50];
+    graph.add(fractureNode);
+
+    var crackleNode = LiteGraph.createNode("voronoi/Crackle");
+    crackleNode.pos = [790, 50];
+    graph.add(crackleNode);
 
     var outputNode = LiteGraph.createNode("svg/SVGOutput");
-    outputNode.pos = [400, 100];
+    outputNode.pos = [1040, 100];
+    outputNode.widgets[0].value = 900;  // width
+    outputNode.widgets[1].value = 700;  // height
     graph.add(outputNode);
 
-    lineNode.connect(0, outputNode, 3);
+    // gradient → gamma (slot 1)
+    gradientNode.connect(0, gammaNode, 1);
+    // gamma → fracture gradient input (slot 7)
+    gammaNode.connect(0, fractureNode, 7);
+    // fracture cells → crackle cells input (slot 7)
+    fractureNode.connect(0, crackleNode, 7);
+    // fracture gradient passthrough → crackle gradient input (slot 8)
+    fractureNode.connect(1, crackleNode, 8);
+    // crackle svg → output elements (slot 3)
+    crackleNode.connect(0, outputNode, 3);
   }
 
   createDefaultGraph();
