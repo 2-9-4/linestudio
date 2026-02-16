@@ -6,6 +6,7 @@
   registerLinearGradientNode();
   registerRadialGradientNode();
   registerGammaNode();
+  registerInvertNode();
   registerVoronoiFractureNode();
   registerVoronoiCrackleNode();
   registerOutputNode();
