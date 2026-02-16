@@ -48,7 +48,7 @@
     outputNode.pos = [400, 100];
     graph.add(outputNode);
 
-    lineNode.connect(0, outputNode, 0);
+    lineNode.connect(0, outputNode, 3);
   }
 
   createDefaultGraph();

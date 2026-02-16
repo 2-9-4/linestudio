@@ -1,4 +1,4 @@
-// Node search panel — right-click on empty canvas to search & add nodes
+// Node search panel — Shift+A to search & add nodes
 
 function setupNodeSearch(canvas, graph) {
   var panel = document.createElement("div");
@@ -139,25 +139,31 @@ function setupNodeSearch(canvas, graph) {
     }
   });
 
-  // --- Intercept right-click on empty canvas ---
+  // --- Track mouse position for Shift+A ---
 
-  // Store ref to original processContextMenu
-  var origProcess = LGraphCanvas.prototype.processContextMenu;
-  LGraphCanvas.prototype.processContextMenu = function (node, event) {
-    if (node) {
-      // Right-clicked on a node — use default LiteGraph menu
-      return origProcess.call(this, node, event);
+  var mouseX = 0, mouseY = 0;
+  document.addEventListener("mousemove", function (e) {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  // --- Shift+A to open search panel, Escape to close ---
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "A" && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Don't trigger if typing in an input
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      e.preventDefault();
+
+      var rect = canvas.canvas.getBoundingClientRect();
+      var graphX = (mouseX - rect.left - canvas.ds.offset[0]) / canvas.ds.scale;
+      var graphY = (mouseY - rect.top - canvas.ds.offset[1]) / canvas.ds.scale;
+      show(mouseX, mouseY, graphX, graphY);
     }
-    // Right-clicked on empty canvas — show our search panel
-    event.preventDefault();
-    event.stopPropagation();
-
-    // Convert screen coords to graph coords
-    var rect = this.canvas.getBoundingClientRect();
-    var graphX = (event.clientX - rect.left - this.ds.offset[0]) / this.ds.scale;
-    var graphY = (event.clientY - rect.top - this.ds.offset[1]) / this.ds.scale;
-    show(event.clientX, event.clientY, graphX, graphY);
-  };
+    if (e.key === "Escape" && panel.style.display !== "none") {
+      hide();
+    }
+  });
 
   return { show: show, hide: hide };
 }
