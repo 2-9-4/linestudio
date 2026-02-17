@@ -188,9 +188,10 @@ function registerCellColorsNode() {
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
 
-    // Use layout helper — accounts for 3 widgets (2 number + 1 combo) + 2 non-widget inputs
-    var layout = layoutNodeWithBottomInputs(3, 2);
-    this.size = layout.recommendedSize;
+    // Use layout helper for 2 widget inputs + 2 non-widget inputs
+    // The combo widget adds extra vertical space, so we increase the height
+    var layout = layoutNodeWithBottomInputs(2, 2);
+    this.size = [210, layout.recommendedSize[1] + 24];  // +24 for the extra combo widget row
     this._layoutGetConnectionPos = layout.getConnectionPos;
   }
 
