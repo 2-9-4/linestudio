@@ -80,18 +80,19 @@ function registerMyGenerateNode() {
 
 ```js
 function registerMyTransformNode() {
+  var layout = layoutNodeWithBottomInputs(1, 1);  // 1 widget input, 1 non-widget input
+
   function MyNode() {
     addWidgetInputs(this, [
       { name: "intensity", type: 0, widgetType: "number", default: 0.5, options: { min: 0, max: 1, step: 0.05 } },
     ]);
     this.addInput("cells", 0);  // Non-widget input
     this.addOutput("svg_element", 0);
-    this.size = [210, 80];
+    this.size = [210, layout.minHeight];
   }
   MyNode.title = "My Transform";
-  MyNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    return widgetInputConnectionPos(this, is_input, slot, out, 1);  // 1 = one non-widget input
-  };
+  MyNode.min_height = layout.minHeight;
+  MyNode.prototype.getConnectionPos = layout.getConnectionPos;
   MyNode.prototype.onExecute = function () {
     var intensity = getWidgetInputValue(this, 0);
     var cells = this.getInputData(1);  // Slot 1 (after 1 widget input)
@@ -116,28 +117,22 @@ function registerMyTransformNode() {
 
 ```js
 function registerMyMergeNode() {
+  var layout = layoutNodeWithBottomInputs(1, 4);  // 1 widget input, 4 non-widget inputs
+
   function MyNode() {
     addWidgetInputs(this, [
       { name: "count", type: 0, widgetType: "number", default: 2, options: { min: 2, max: 4, step: 1 } },
     ]);
-    // Add multiple cell inputs
     this.addInput("svg_1", 0);
     this.addInput("svg_2", 0);
     this.addInput("svg_3", 0);
     this.addInput("svg_4", 0);
     this.addOutput("svg_element", 0);
-    this.size = [210, 140];
+    this.size = [210, layout.minHeight];
   }
   MyNode.title = "My Merge";
-  MyNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    if (is_input && slot >= 1) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + 25 + (slot - 1) * 20;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out, 4);  // 4 = four non-widget inputs
-  };
+  MyNode.min_height = layout.minHeight;
+  MyNode.prototype.getConnectionPos = layout.getConnectionPos;
   MyNode.prototype.onExecute = function () {
     var count = Math.max(2, Math.min(4, Math.round(getWidgetInputValue(this, 0))));
     var result = [];
@@ -161,26 +156,22 @@ For nodes with widget inputs followed by non-widget inputs at the bottom (e.g., 
 
 ```js
 function registerMyBottomInputNode() {
+  var layout = layoutNodeWithBottomInputs(2, 3);  // 2 widget inputs, 3 non-widget inputs
+
   function MyNode() {
     addWidgetInputs(this, [
       { name: "intensity", type: 0, widgetType: "number", default: 0.5, options: { min: 0, max: 1, step: 0.05 } },
       { name: "factor",    type: 0, widgetType: "number", default: 1.0, options: { min: 0.1, max: 10, step: 0.1 } },
     ]);
-    // Non-widget inputs below widgets
     this.addInput("cells", 0);
     this.addInput("gradient1", 0);
     this.addInput("gradient2", 0);
     this.addOutput("svg_element", 0);
-
-    // Use layout helper — automatically calculates node size + positioning
-    var layout = layoutNodeWithBottomInputs(2, 3);  // 2 widgets, 3 non-widget inputs
-    this.size = layout.recommendedSize;
-    this._layoutGetConnectionPos = layout.getConnectionPos;
+    this.size = [210, layout.minHeight];
   }
   MyNode.title = "My Bottom Input Node";
-  MyNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    return this._layoutGetConnectionPos.call(this, is_input, slot, out);
-  };
+  MyNode.min_height = layout.minHeight;  // Prevents resize compression
+  MyNode.prototype.getConnectionPos = layout.getConnectionPos;
   MyNode.prototype.onExecute = function () {
     var intensity = getWidgetInputValue(this, 0);
     var factor = getWidgetInputValue(this, 1);
@@ -207,7 +198,7 @@ function registerMyBottomInputNode() {
 - `addWidgetInputs(node, defs)` — Add widget + input slot pairs
 - `getWidgetInputValue(node, index)` — Read connected input or fallback to widget
 - `widgetInputConnectionPos(node, is_input, slot, out, numNonWidgetInputs)` — Position input/output dots (for non-widget inputs BEFORE widgets)
-- `layoutNodeWithBottomInputs(numWidgets, numNonWidgetInputsAfter)` — Returns `{ getConnectionPos, recommendedSize }` for nodes with widget inputs + non-widget inputs at bottom. Automatically calculates proper spacing to prevent overlap.
+- `layoutNodeWithBottomInputs(numWidgetInputs, numNonWidgetInputs, extraWidgetRows)` — Returns `{ getConnectionPos, minHeight }` for nodes with widget inputs + non-widget inputs at bottom. The `extraWidgetRows` param (default 0) accounts for standalone combo/toggle widgets. Set `NodeClass.min_height = layout.minHeight` to prevent resize compression.
 
 **From `Voronoi` (geometric algorithms):**
 - `Voronoi.parsePathPoints(d)` — Extract `[[x,y], ...]` from SVG path data
