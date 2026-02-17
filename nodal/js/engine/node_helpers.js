@@ -1,3 +1,35 @@
+// --- Global widget serialization patch ---
+// LiteGraph 0.7.18's built-in serialize_widgets / widgets_values mechanism
+// is unreliable. We patch both serialize and configure on LGraphNode so that
+// ALL nodes with widgets get automatic save/restore — zero opt-in needed.
+(function () {
+  // -- Serialize: always include widgets_values when widgets exist --
+  var _origSerialize = LGraphNode.prototype.serialize;
+  LGraphNode.prototype.serialize = function () {
+    var o = _origSerialize.call(this);
+    if (this.widgets && this.widgets.length) {
+      o.widgets_values = [];
+      for (var i = 0; i < this.widgets.length; i++) {
+        o.widgets_values[i] = this.widgets[i] ? this.widgets[i].value : null;
+      }
+    }
+    return o;
+  };
+
+  // -- Configure: always restore widgets_values after the original configure --
+  var _origConfigure = LGraphNode.prototype.configure;
+  LGraphNode.prototype.configure = function (info) {
+    _origConfigure.call(this, info);
+    if (info.widgets_values && this.widgets) {
+      for (var i = 0; i < info.widgets_values.length; i++) {
+        if (this.widgets[i]) {
+          this.widgets[i].value = info.widgets_values[i];
+        }
+      }
+    }
+  };
+})();
+
 // Helper to add widget-aligned inputs to a node.
 // Each entry in `defs` is { name, type, widgetType, default, options? }
 // Adds both an input slot and a widget per entry, with widgets_up so they share rows.
@@ -11,7 +43,6 @@ function addWidgetInputs(node, defs) {
   }
   node.widgets_up = true;
   node._widgetInputCount = defs.length;
-  node.serialize_widgets = true;
 }
 
 // Read value: use connected input if present, otherwise fall back to widget.

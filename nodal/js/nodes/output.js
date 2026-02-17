@@ -11,16 +11,9 @@ function registerOutputNode() {
     this.addInput("elements", 0);
     this.size = [210, 150];
     this.title = "SVG Output";
-    this.serialize_widgets = true;
   }
 
   SVGOutputNode.title = "SVG Output";
-
-  SVGOutputNode.prototype.onConfigure = function (info) {
-    if (info && info.widgets) {
-      if (info.widgets[3] !== undefined) this.widgets[3].value = info.widgets[3];
-    }
-  };
 
   SVGOutputNode.prototype.getConnectionPos = function (is_input, slot, out) {
     out = out || new Float32Array(2);

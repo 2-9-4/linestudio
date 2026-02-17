@@ -68,7 +68,7 @@
   function createDefaultGraph() {
     graph.clear();
 
-    fetch("default-flow.json")
+    fetch("default-flow.json?t=" + Date.now())
       .then(function (response) { return response.json(); })
       .then(function (data) {
         graph.configure(data);

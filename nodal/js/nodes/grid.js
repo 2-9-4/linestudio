@@ -63,16 +63,9 @@ function registerHexGridNode() {
     this.addWidget("combo", "shape", "hexagon", function () {}, { values: ["hexagon", "circle"] });
     this.addOutput("svg_element", 0);
     this.size = [210, 180];
-    this.serialize_widgets = true;
   }
 
   HexGridNode.title = "Hex Grid";
-
-  HexGridNode.prototype.onConfigure = function (info) {
-    if (info && info.widgets) {
-      if (info.widgets[5] !== undefined) this.widgets[5].value = info.widgets[5];
-    }
-  };
 
   HexGridNode.prototype.getConnectionPos = function (is_input, slot, out) {
     return widgetInputConnectionPos(this, is_input, slot, out);
