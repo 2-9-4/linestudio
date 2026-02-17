@@ -74,6 +74,7 @@
     fetch("default-flow.json?t=" + Date.now())
       .then(function (response) { return response.json(); })
       .then(function (data) {
+        data = sanitizeGraphData(data);
         graph.configure(data);
         applyGraphConfig();
         canvas.setDirty(true, true);
@@ -145,6 +146,7 @@
     reader.onload = function (ev) {
       try {
         var data = JSON.parse(ev.target.result);
+        data = sanitizeGraphData(data);
         graph.configure(data);
         applyGraphConfig();
         // Reset canvas view to fit graph

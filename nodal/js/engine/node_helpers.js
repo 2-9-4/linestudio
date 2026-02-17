@@ -30,6 +30,111 @@
   };
 })();
 
+// --- Graph data validation: sanitize before loading ---
+// Removes connections to non-existent slots and handles structural mismatches.
+function sanitizeGraphData(data) {
+  if (!data || !data.nodes || !data.links) {
+    return data;
+  }
+
+  // Build a map of node IDs to their actual input/output counts
+  var nodeStructure = {};
+  for (var i = 0; i < data.nodes.length; i++) {
+    var nodeData = data.nodes[i];
+    var nodeType = nodeData.type;
+    var NodeClass = LiteGraph.registered_node_types[nodeType];
+
+    if (!NodeClass) {
+      console.warn("Unknown node type during validation: " + nodeType + " (id: " + nodeData.id + ")");
+      continue;
+    }
+
+    // Create a temporary instance to check its structure
+    var tempNode = new NodeClass();
+    var numInputs = tempNode.inputs ? tempNode.inputs.length : 0;
+    var numOutputs = tempNode.outputs ? tempNode.outputs.length : 0;
+    var numWidgets = tempNode.widgets ? tempNode.widgets.length : 0;
+
+    nodeStructure[nodeData.id] = {
+      numInputs: numInputs,
+      numOutputs: numOutputs,
+      numWidgets: numWidgets,
+      type: nodeType
+    };
+  }
+
+  // Validate and filter links
+  var validLinks = [];
+  var removedLinks = [];
+
+  if (data.links) {
+    for (var i = 0; i < data.links.length; i++) {
+      var link = data.links[i];
+      if (!link) continue;
+
+      var srcNodeId = link[1];      // source node ID
+      var srcSlot = link[2];        // source slot (output)
+      var dstNodeId = link[3];      // destination node ID
+      var dstSlot = link[4];        // destination slot (input)
+
+      var srcStructure = nodeStructure[srcNodeId];
+      var dstStructure = nodeStructure[dstNodeId];
+
+      // Check if both nodes exist and slots are valid
+      var isValid = true;
+      var reason = "";
+
+      if (!srcStructure) {
+        isValid = false;
+        reason = "source node not found";
+      } else if (srcSlot >= srcStructure.numOutputs) {
+        isValid = false;
+        reason = "source slot " + srcSlot + " >= numOutputs " + srcStructure.numOutputs;
+      } else if (!dstStructure) {
+        isValid = false;
+        reason = "destination node not found";
+      } else if (dstSlot >= dstStructure.numInputs) {
+        isValid = false;
+        reason = "destination slot " + dstSlot + " >= numInputs " + dstStructure.numInputs;
+      }
+
+      if (isValid) {
+        validLinks.push(link);
+      } else {
+        removedLinks.push({
+          link: link,
+          reason: reason
+        });
+      }
+    }
+
+    if (removedLinks.length > 0) {
+      console.warn("Removed " + removedLinks.length + " invalid links due to structural changes:");
+      for (var i = 0; i < removedLinks.length; i++) {
+        console.warn("  Link [" + removedLinks[i].link.join(", ") + "]: " + removedLinks[i].reason);
+      }
+      data.links = validLinks;
+    }
+  }
+
+  // Clean up node data: remove widgets_values entries that no longer exist
+  for (var i = 0; i < data.nodes.length; i++) {
+    var nodeData = data.nodes[i];
+    var structure = nodeStructure[nodeData.id];
+
+    if (structure && nodeData.widgets_values) {
+      if (nodeData.widgets_values.length > structure.numWidgets) {
+        console.warn("Node " + nodeData.id + " (" + nodeData.type + ") has " +
+                     nodeData.widgets_values.length + " widget values but only " +
+                     structure.numWidgets + " widgets. Trimming extra values.");
+        nodeData.widgets_values = nodeData.widgets_values.slice(0, structure.numWidgets);
+      }
+    }
+  }
+
+  return data;
+}
+
 // Helper to add widget-aligned inputs to a node.
 // Each entry in `defs` is { name, type, widgetType, default, options? }
 // Adds both an input slot and a widget per entry, with widgets_up so they share rows.
