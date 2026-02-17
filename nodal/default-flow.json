@@ -1,6 +1,6 @@
 {
-  "last_node_id": 6,
-  "last_link_id": 8,
+  "last_node_id": 9,
+  "last_link_id": 10,
   "nodes": [
     {
       "id": 1,
@@ -179,18 +179,65 @@
       ]
     },
     {
+      "id": 9,
+      "type": "color/CellColors",
+      "pos": [
+        1406,
+        150
+      ],
+      "size": [
+        210,
+        80
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "colors",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            10
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        3,
+        44
+      ]
+    },
+    {
       "id": 5,
       "type": "svg/SVGOutput",
       "pos": [
-        1463,
-        117
+        1679,
+        96
       ],
       "size": [
         210,
         150
       ],
       "flags": {},
-      "order": 5,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -211,14 +258,14 @@
         {
           "name": "elements",
           "type": 0,
-          "link": 8
+          "link": 10
         }
       ],
       "properties": {},
       "widgets_values": [
         900,
         700,
-        "#ffffff",
+        "0",
         true
       ]
     },
@@ -258,7 +305,7 @@
           "name": "svg_element",
           "type": 0,
           "links": [
-            8
+            9
           ],
           "slot_index": 0
         }
@@ -266,7 +313,7 @@
       "properties": {},
       "widgets_values": [
         2,
-        0.5
+        1
       ]
     },
     {
@@ -332,9 +379,9 @@
       ],
       "properties": {},
       "widgets_values": [
-        0.4,
+        0,
         50,
-        120,
+        1000,
         6,
         43
       ]
@@ -382,8 +429,16 @@
       0
     ],
     [
-      8,
+      9,
       6,
+      0,
+      9,
+      2,
+      0
+    ],
+    [
+      10,
+      9,
       0,
       5,
       3,
