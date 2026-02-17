@@ -13,6 +13,7 @@
   registerSineNode();
   registerPerlinNoiseNode();
   registerGradientPreviewNode();
+  registerRemapNode();
   registerVoronoiFractureNode();
   registerLineCrackleNode();
   registerCellColorsNode();

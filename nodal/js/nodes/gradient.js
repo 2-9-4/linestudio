@@ -310,3 +310,63 @@ function registerGradientPreviewNode() {
 
   LiteGraph.registerNodeType("gradient/Preview", GradientPreviewNode);
 }
+
+function registerRemapNode() {
+  var layout = layoutNodeWithBottomInputs(2, 1);
+
+  function RemapNode() {
+    addWidgetInputs(this, [
+      { name: "out_min", type: 0, widgetType: "number", default: 0, options: { min: -10, max: 10, step: 0.1 } },
+      { name: "out_max", type: 0, widgetType: "number", default: 1, options: { min: -10, max: 10, step: 0.1 } },
+    ]);
+    this.addInput("gradient", 0);
+    this.addOutput("gradient", 0);
+    this.size = [210, layout.minHeight];
+  }
+
+  RemapNode.title = "Remap";
+  RemapNode.min_height = layout.minHeight;
+  RemapNode.prototype.getConnectionPos = layout.getConnectionPos;
+
+  RemapNode.prototype.onExecute = function () {
+    var outMin = getWidgetInputValue(this, 0);
+    var outMax = getWidgetInputValue(this, 1);
+    var input = this.getInputData(2);
+    if (!input) {
+      this.setOutputData(0, null);
+      return;
+    }
+
+    var srcTone = input.tone;
+
+    // Sample gradient to find its min/max across a reasonable region
+    var inMin = Infinity;
+    var inMax = -Infinity;
+    var samples = 20;
+    var region = 1000;
+    for (var sy = 0; sy < samples; sy++) {
+      var y = (sy / samples) * region;
+      for (var sx = 0; sx < samples; sx++) {
+        var x = (sx / samples) * region;
+        var val = srcTone(x, y);
+        if (val < inMin) inMin = val;
+        if (val > inMax) inMax = val;
+      }
+    }
+
+    var inRange = inMax - inMin;
+    var outRange = outMax - outMin;
+
+    this.setOutputData(0, {
+      kind: input.kind + "+remap",
+      tone: function (x, y) {
+        var val = srcTone(x, y);
+        if (Math.abs(inRange) < 1e-6) return outMin;
+        var normalized = (val - inMin) / inRange;
+        return outMin + normalized * outRange;
+      }
+    });
+  };
+
+  LiteGraph.registerNodeType("gradient/Remap", RemapNode);
+}
