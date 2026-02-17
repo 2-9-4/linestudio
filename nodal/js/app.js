@@ -17,6 +17,7 @@
   registerCellColorsNode();
   registerSquareGridNode();
   registerHexGridNode();
+  registerClipBoundaryNode();
   registerOutputNode();
 
   // Create graph and canvas
