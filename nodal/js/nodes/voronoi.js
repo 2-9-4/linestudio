@@ -111,8 +111,12 @@ function registerLineCrackleNode() {
       var poly = cell.points || Voronoi.parsePathPoints(cell.d);
       if (poly.length < 2) continue;
 
+      // Check if original path is closed
+      var isClosed = /[Zz]\s*$/.test(cell.d);
+
       var jittered = [];
-      for (var ei = 0; ei < poly.length; ei++) {
+      var maxEdge = isClosed ? poly.length : (poly.length - 1);
+      for (var ei = 0; ei < maxEdge; ei++) {
         var a = poly[ei];
         var b = poly[(ei + 1) % poly.length];
         var pts = jitterEdgeWithGradients(
@@ -124,8 +128,15 @@ function registerLineCrackleNode() {
       }
 
       if (jittered.length > 2) {
+        // Rebuild path, preserving closed/open state
+        var pathStr = "M " + jittered[0][0].toFixed(2) + " " + jittered[0][1].toFixed(2);
+        for (var pi = 1; pi < jittered.length; pi++) {
+          pathStr += " L " + jittered[pi][0].toFixed(2) + " " + jittered[pi][1].toFixed(2);
+        }
+        if (isClosed) pathStr += " Z";
+
         result.push({
-          d: Voronoi.polygonPath(jittered),
+          d: pathStr,
           stroke: cell.stroke,
           strokeWidth: cell.strokeWidth
         });
