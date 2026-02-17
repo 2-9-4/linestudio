@@ -18,6 +18,14 @@ function registerClipBoundaryNode() {
 
   ClipBoundaryNode.title = "Clip Boundary";
 
+  ClipBoundaryNode.prototype.onConfigure = function (info) {
+    // Restore combo widget values from serialized state
+    if (info && info.widgets) {
+      if (info.widgets[4] !== undefined) this.widgets[4].value = info.widgets[4];
+      if (info.widgets[5] !== undefined) this.widgets[5].value = info.widgets[5];
+    }
+  };
+
   ClipBoundaryNode.prototype.getConnectionPos = function (is_input, slot, out) {
     out = out || new Float32Array(2);
     if (is_input && slot === 4) {

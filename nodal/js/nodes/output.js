@@ -16,6 +16,12 @@ function registerOutputNode() {
 
   SVGOutputNode.title = "SVG Output";
 
+  SVGOutputNode.prototype.onConfigure = function (info) {
+    if (info && info.widgets) {
+      if (info.widgets[3] !== undefined) this.widgets[3].value = info.widgets[3];
+    }
+  };
+
   SVGOutputNode.prototype.getConnectionPos = function (is_input, slot, out) {
     out = out || new Float32Array(2);
     // Slots 0-2 are widget-aligned, slot 3 is "elements" at bottom

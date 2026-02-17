@@ -165,6 +165,9 @@
         var data = JSON.parse(ev.target.result);
         graph.configure(data);
         applyGraphConfig();
+        // Reset canvas view to fit graph
+        canvas.ds.reset();
+        canvas.setDirty(true, true);
         graph.runStep();
       } catch (err) {
         console.error("Failed to load flow:", err);

@@ -68,6 +68,12 @@ function registerHexGridNode() {
 
   HexGridNode.title = "Hex Grid";
 
+  HexGridNode.prototype.onConfigure = function (info) {
+    if (info && info.widgets) {
+      if (info.widgets[5] !== undefined) this.widgets[5].value = info.widgets[5];
+    }
+  };
+
   HexGridNode.prototype.getConnectionPos = function (is_input, slot, out) {
     return widgetInputConnectionPos(this, is_input, slot, out);
   };
