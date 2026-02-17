@@ -1,6 +1,9 @@
 // Bootstrap: register nodes, create default graph, auto-run on changes
 
 (function () {
+  // Remove all built-in LiteGraph node types (basic/, math/, widget/, etc.)
+  LiteGraph.clearRegisteredTypes();
+
   // Register node types
   registerLineNode();
   registerLinearGradientNode();
