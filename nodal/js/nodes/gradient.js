@@ -189,3 +189,88 @@ function registerSineNode() {
 
   LiteGraph.registerNodeType("gradient/Sine", SineNode);
 }
+
+function registerGradientPreviewNode() {
+  function GradientPreviewNode() {
+    addWidgetInputs(this, [
+      { name: "width",  type: 0, widgetType: "number", default: 900, options: { min: 10, max: 4000, step: 10 } },
+      { name: "height", type: 0, widgetType: "number", default: 700, options: { min: 10, max: 4000, step: 10 } },
+    ]);
+    this.addInput("gradient", 0);
+    this.size = [210, 180];
+    this._canvas = null;
+    this._lastKey = "";
+  }
+
+  GradientPreviewNode.title = "Gradient Preview";
+
+  GradientPreviewNode.prototype.getConnectionPos = function (is_input, slot, out) {
+    out = out || new Float32Array(2);
+    if (is_input && slot === 2) {
+      out[0] = this.pos[0];
+      out[1] = this.pos[1] + this.size[1] - 10;
+      return out;
+    }
+    return widgetInputConnectionPos(this, is_input, slot, out);
+  };
+
+  GradientPreviewNode.prototype.onExecute = function () {
+    var gw = getWidgetInputValue(this, 0);
+    var gh = getWidgetInputValue(this, 1);
+    var gradient = this.getInputData(2);
+    this._gradient = gradient;
+    this._gw = gw;
+    this._gh = gh;
+    this.setDirtyCanvas(true);
+  };
+
+  GradientPreviewNode.prototype.onDrawForeground = function (ctx) {
+    if (this.flags.collapsed) return;
+    var gradient = this._gradient;
+    if (!gradient) return;
+
+    var gw = this._gw || 900;
+    var gh = this._gh || 700;
+
+    // Preview area below widgets
+    var py = 52;
+    var pw = this.size[0] - 8;
+    var ph = this.size[1] - py - 8;
+    if (pw < 4 || ph < 4) return;
+
+    // Render at reduced resolution then scale
+    var res = 2;
+    var iw = Math.ceil(pw / res);
+    var ih = Math.ceil(ph / res);
+
+    if (!this._canvas || this._canvas.width !== iw || this._canvas.height !== ih) {
+      this._canvas = document.createElement("canvas");
+      this._canvas.width = iw;
+      this._canvas.height = ih;
+    }
+
+    var ictx = this._canvas.getContext("2d");
+    var imgData = ictx.createImageData(iw, ih);
+    var data = imgData.data;
+
+    for (var row = 0; row < ih; row++) {
+      var sy = (row / ih) * gh;
+      for (var col = 0; col < iw; col++) {
+        var sx = (col / iw) * gw;
+        var t = Voronoi.clamp(gradient.tone(sx, sy), 0, 1);
+        var v = (t * 255) | 0;
+        var idx = (row * iw + col) * 4;
+        data[idx] = v;
+        data[idx + 1] = v;
+        data[idx + 2] = v;
+        data[idx + 3] = 255;
+      }
+    }
+
+    ictx.putImageData(imgData, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this._canvas, 4, py, pw, ph);
+  };
+
+  LiteGraph.registerNodeType("gradient/Preview", GradientPreviewNode);
+}
