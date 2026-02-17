@@ -24,7 +24,17 @@
   // Ensure links render on front canvas (survives graph.clear / graph.configure)
   function applyGraphConfig() {
     graph.config = graph.config || {};
-    graph.config.links_ontop = true;
+    graph.config.links_ontop = false;
+
+    // Draw connections behind nodes: onRender fires after bgcanvas
+    // compositing but before node drawing in drawFrontCanvas.
+    canvas.onRender = function (canvasEl, ctx) {
+      if (!canvas.graph) return;
+      ctx.save();
+      canvas.ds.toCanvasContext(ctx);
+      canvas.drawConnections(ctx);
+      ctx.restore();
+    };
   }
   applyGraphConfig();
 
@@ -143,11 +153,18 @@
     fileInput.value = "";
   });
 
-  // --- Resizable preview panel ---
+  // --- Resizable preview panel (persisted to localStorage) ---
   var resizer = document.getElementById("panel-resizer");
   var previewPanel = document.getElementById("preview-panel");
   var mainEl = document.getElementById("main");
   var dragging = false;
+  var PREVIEW_WIDTH_KEY = "shade-preview-width";
+
+  var saved = localStorage.getItem(PREVIEW_WIDTH_KEY);
+  if (saved) {
+    previewPanel.style.width = saved + "px";
+    resizeCanvas();
+  }
 
   resizer.addEventListener("mousedown", function (e) {
     dragging = true;
@@ -170,6 +187,7 @@
       dragging = false;
       document.body.style.cursor = "";
       document.body.style.userSelect = "";
+      localStorage.setItem(PREVIEW_WIDTH_KEY, parseInt(previewPanel.style.width));
     }
   });
 })();
