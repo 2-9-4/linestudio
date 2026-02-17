@@ -12,9 +12,31 @@ Three layers, all vanilla JS:
 
 - **UI**: LiteGraph canvas + custom node search panel (Shift+A). App bootstrap in `js/app.js`.
 - **Nodes** (`js/nodes/`): Custom LiteGraph node types (registered via `LiteGraph.registerNodeType`). Each node file exports a register function called from `app.js`.
-- **Engine** (`js/engine/`): SVG string builders (`svg_builder.js`) and shared node infrastructure (`node_helpers.js`).
+- **Engine** (`js/engine/`): SVG string builders (`svg_builder.js`), voronoi/noise algorithms (`voronoi.js`), and shared node infrastructure (`node_helpers.js`).
 
-Data flows through the graph as SVG element strings. The `svg/SVGOutput` node assembles them into a full SVG document and renders to the preview panel.
+## Data Flow Convention
+
+**All vector/geometry nodes must pass SVG strings between each other.** This is the core interoperability rule:
+
+- Nodes that produce geometry output SVG element strings (e.g. `<g>`, `<path>`, `<line>`).
+- Nodes that transform geometry (Cell Colors, Crackle, etc.) parse incoming SVG, modify it, and output new SVG.
+- Any node's output can plug directly into SVG Output or into another transform node.
+- **Never use custom JS objects as the data type between vector nodes.** SVG is the universal interchange format.
+
+The only exception is **gradient objects** — these carry a `tone(x, y)` function and flow through a separate gradient pipeline (`gradient/*` nodes). They are not SVG; they are configuration data consumed by nodes that need spatial intensity information.
+
+### SVG cell format
+
+Nodes that operate on collections of shapes (voronoi cells, etc.) use a `<g>` containing `<path>` elements with per-path attributes:
+
+```svg
+<g fill="none" stroke-linejoin="round">
+  <path d="M x y L x y ... Z" stroke="#000" stroke-width="0.5"/>
+  ...
+</g>
+```
+
+Use `Voronoi.parseCellSvg(str)` to extract `{d, stroke, strokeWidth, points}` arrays and `Voronoi.buildCellSvg(cells)` to reassemble.
 
 ## Adding New Nodes
 
@@ -46,8 +68,14 @@ Then: add `<script src="js/nodes/my_node.js">` in `index.html` (before `app.js`)
 Key conventions:
 - Input slot type must be `0` (universal type) for connection dots to render.
 - `addWidgetInputs` sets `widgets_up = true` and pairs each input slot with a widget. Connection dots align to widget rows via `widgetInputConnectionPos`.
-- For nodes with non-widget inputs (like SVG Output's `elements`), add those *after* `addWidgetInputs` and handle positioning in `getConnectionPos` with custom slot logic.
-- `getWidgetInputValue(node, slotIndex, extraInputs)` reads connected input or falls back to widget. `extraInputs` is the offset when non-widget inputs precede widget inputs.
+- For nodes with non-widget inputs (like SVG or gradient connections), add those *after* `addWidgetInputs`. They render at the bottom of the node. Handle positioning in `getConnectionPos` with custom slot logic for those trailing slots.
+- `getWidgetInputValue(node, slotIndex)` reads connected input or falls back to widget value.
+
+## Node Categories
+
+- **`gradient/*`**: Produce/modify gradient objects (`{tone(x,y)}`) — Linear, Radial, Gamma, Invert.
+- **`voronoi/*`**: Fracture (generates cell SVG), CellColors (recolors paths), Crackle (jitters edges). All take/produce SVG strings.
+- **`svg/*`**: Line (basic primitives), SVGOutput (final assembly + preview).
 
 ## LiteGraph 0.7.18 Reference
 
@@ -64,7 +92,8 @@ Key internals for custom node positioning:
 Order in `index.html` matters (no modules):
 1. LiteGraph (CDN)
 2. `js/engine/svg_builder.js`
-3. `js/engine/node_helpers.js`
-4. `js/nodes/*.js`
-5. `js/node_search.js`
-6. `js/app.js` (bootstrap — must be last)
+3. `js/engine/voronoi.js`
+4. `js/engine/node_helpers.js`
+5. `js/nodes/*.js`
+6. `js/node_search.js`
+7. `js/app.js` (bootstrap — must be last)
