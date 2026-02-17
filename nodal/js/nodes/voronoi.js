@@ -188,17 +188,40 @@ function registerCellColorsNode() {
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
 
-    // Use layout helper for 2 widget inputs + 2 non-widget inputs
-    // The combo widget adds extra vertical space, so we increase the height
-    var layout = layoutNodeWithBottomInputs(2, 2);
-    this.size = [210, layout.recommendedSize[1] + 24];  // +24 for the extra combo widget row
-    this._layoutGetConnectionPos = layout.getConnectionPos;
+    // 2 widget inputs (colors, seed) + 1 combo widget + 2 non-widget inputs
+    // Total height: 2*24 (widgets) + 24 (combo) + 15 (pad) + 25*2 (inputs) = 131 → use 160
+    this.size = [210, 160];
   }
 
   CellColorsNode.title = "Cell Colors";
 
   CellColorsNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    return this._layoutGetConnectionPos.call(this, is_input, slot, out);
+    out = out || new Float32Array(2);
+    var H = LiteGraph.NODE_WIDGET_HEIGHT; // 20
+    var gap = 4;
+    var widgetSpacing = H + gap; // 24
+
+    if (is_input) {
+      // Slots 0, 1: widget-aligned (colors, seed)
+      if (slot < 2) {
+        var widgetY = 2 + slot * widgetSpacing + H * 0.5;
+        out[0] = this.pos[0];
+        out[1] = this.pos[1] + widgetY;
+        return out;
+      }
+      // Slots 2, 3: non-widget inputs (cells, gradient), positioned after 3 widget rows + padding
+      var afterWidgets = 2 + 3 * widgetSpacing;  // After colors, seed, combo
+      var nonWidgetIndex = slot - 2;
+      var inputY = afterWidgets + 15 + nonWidgetIndex * 25;
+      out[0] = this.pos[0];
+      out[1] = this.pos[1] + inputY;
+      return out;
+    }
+
+    // Output on right
+    out[0] = this.pos[0] + this.size[0];
+    out[1] = this.pos[1] + this.size[1] - 10;
+    return out;
   };
 
   CellColorsNode.prototype.onExecute = function () {
