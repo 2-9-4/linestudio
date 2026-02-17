@@ -19,6 +19,7 @@
   registerHexGridNode();
   registerClipBoundaryNode();
   registerSmoothNode();
+  registerFisheyeNode();
   registerOutputNode();
 
   // Create graph and canvas
