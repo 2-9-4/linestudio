@@ -29,32 +29,48 @@ function registerMeanderingFillNode() {
     var stroke  = getWidgetInputValue(this, 4);
     var sw      = getWidgetInputValue(this, 5);
 
-    var result = [];
     var x0 = margin;
     var y0 = margin;
     var x1 = w - margin;
     var y1 = h - margin;
 
-    // Generate horizontal back-and-forth lines
+    // Build single continuous path with back-and-forth lines and vertical connectors
+    var pathParts = [];
     var y = y0;
     var lineIndex = 0;
+    var isFirst = true;
+
     while (y <= y1) {
-      var pathStr;
-      if (lineIndex % 2 === 0) {
-        // Even lines: left to right
-        pathStr = "M " + x0.toFixed(2) + " " + y.toFixed(2) + " L " + x1.toFixed(2) + " " + y.toFixed(2);
+      if (isFirst) {
+        if (lineIndex % 2 === 0) {
+          pathParts.push("M " + x0.toFixed(2) + " " + y.toFixed(2) + " L " + x1.toFixed(2) + " " + y.toFixed(2));
+        } else {
+          pathParts.push("M " + x1.toFixed(2) + " " + y.toFixed(2) + " L " + x0.toFixed(2) + " " + y.toFixed(2));
+        }
+        isFirst = false;
       } else {
-        // Odd lines: right to left
-        pathStr = "M " + x1.toFixed(2) + " " + y.toFixed(2) + " L " + x0.toFixed(2) + " " + y.toFixed(2);
+        // Vertical connector to next line
+        var nextY = y + spacing;
+        if (nextY <= y1) {
+          if (lineIndex % 2 === 0) {
+            // Currently ending at x1, go to x0
+            pathParts.push(" L " + x1.toFixed(2) + " " + nextY.toFixed(2) + " L " + x0.toFixed(2) + " " + nextY.toFixed(2));
+          } else {
+            // Currently ending at x0, go to x1
+            pathParts.push(" L " + x0.toFixed(2) + " " + nextY.toFixed(2) + " L " + x1.toFixed(2) + " " + nextY.toFixed(2));
+          }
+        }
       }
-      result.push({
-        d: pathStr,
-        stroke: stroke,
-        strokeWidth: String(sw)
-      });
       y += spacing;
       lineIndex++;
     }
+
+    var pathStr = pathParts.join("");
+    var result = [{
+      d: pathStr,
+      stroke: stroke,
+      strokeWidth: String(sw)
+    }];
 
     this.setOutputData(0, result);
   };
