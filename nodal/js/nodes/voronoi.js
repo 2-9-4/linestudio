@@ -3,6 +3,8 @@
 // Cell Colors — assigns random palette colors to cell paths
 
 function registerVoronoiFractureNode() {
+  var layout = layoutNodeWithBottomInputs(9, 1);
+
   function VoronoiFractureNode() {
     addWidgetInputs(this, [
       { name: "width",        type: 0, widgetType: "number", default: 900,      options: { min: 10, max: 4000, step: 10 } },
@@ -15,21 +17,14 @@ function registerVoronoiFractureNode() {
       { name: "stroke",       type: 0, widgetType: "string", default: "#000000" },
       { name: "stroke_width", type: 0, widgetType: "number", default: 0.5,      options: { min: 0.1, max: 10, step: 0.1 } },
     ]);
-    // Non-widget input at bottom
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
-
-    // Use layout helper — 9 widgets + 1 non-widget input
-    var layout = layoutNodeWithBottomInputs(9, 1);
-    this.size = layout.recommendedSize;
-    this._layoutGetConnectionPos = layout.getConnectionPos;
+    this.size = [210, layout.minHeight];
   }
 
   VoronoiFractureNode.title = "Voronoi Fracture";
-
-  VoronoiFractureNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    return this._layoutGetConnectionPos.call(this, is_input, slot, out);
-  };
+  VoronoiFractureNode.min_height = layout.minHeight;
+  VoronoiFractureNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   VoronoiFractureNode.prototype.onExecute = function () {
     var gradient = this.getInputData(9);
@@ -69,29 +64,24 @@ function registerVoronoiFractureNode() {
 
 
 function registerLineCrackleNode() {
+  var layout = layoutNodeWithBottomInputs(3, 3);
+
   function LineCrackleNode() {
     addWidgetInputs(this, [
       { name: "jitter_min", type: 0, widgetType: "number", default: 0.4, options: { min: 0, max: 20, step: 0.1 } },
       { name: "jitter_max", type: 0, widgetType: "number", default: 6.0, options: { min: 0, max: 50, step: 0.1 } },
       { name: "segment",    type: 0, widgetType: "number", default: 6,   options: { min: 1, max: 30, step: 1 } },
     ]);
-    // Non-widget inputs at bottom
     this.addInput("cells", 0);
     this.addInput("amplitude", 0);
     this.addInput("noise", 0);
     this.addOutput("svg_element", 0);
-
-    // Use layout helper for robust positioning
-    var layout = layoutNodeWithBottomInputs(3, 3);
-    this.size = layout.recommendedSize;
-    this._layoutGetConnectionPos = layout.getConnectionPos;
+    this.size = [210, layout.minHeight];
   }
 
   LineCrackleNode.title = "Line Crackle";
-
-  LineCrackleNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    return this._layoutGetConnectionPos.call(this, is_input, slot, out);
-  };
+  LineCrackleNode.min_height = layout.minHeight;
+  LineCrackleNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   LineCrackleNode.prototype.onExecute = function () {
     var cells           = this.getInputData(3);
@@ -177,52 +167,23 @@ function registerLineCrackleNode() {
 
 
 function registerCellColorsNode() {
+  var layout = layoutNodeWithBottomInputs(2, 2, 1);  // 2 widget inputs, 2 non-widget inputs, 1 extra combo row
+
   function CellColorsNode() {
     addWidgetInputs(this, [
       { name: "colors", type: 0, widgetType: "number", default: 5,  options: { min: 1, max: 30, step: 1 } },
       { name: "seed",   type: 0, widgetType: "number", default: 44, options: { min: 0, max: 99999, step: 1 } },
     ]);
     this.addWidget("combo", "mode", "random", function () {}, { values: ["random", "gradient"] });
-    // Non-widget inputs at bottom
     this.addInput("cells", 0);
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
-
-    // 2 widget inputs (colors, seed) + 1 combo widget + 2 non-widget inputs
-    // Total height: 2*24 (widgets) + 24 (combo) + 15 (pad) + 25*2 (inputs) = 131 → use 160
-    this.size = [210, 160];
+    this.size = [210, layout.minHeight];
   }
 
   CellColorsNode.title = "Cell Colors";
-
-  CellColorsNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    var H = LiteGraph.NODE_WIDGET_HEIGHT; // 20
-    var gap = 4;
-    var widgetSpacing = H + gap; // 24
-
-    if (is_input) {
-      // Slots 0, 1: widget-aligned (colors, seed)
-      if (slot < 2) {
-        var widgetY = 2 + slot * widgetSpacing + H * 0.5;
-        out[0] = this.pos[0];
-        out[1] = this.pos[1] + widgetY;
-        return out;
-      }
-      // Slots 2, 3: non-widget inputs (cells, gradient), positioned after 3 widget rows + padding
-      var afterWidgets = 2 + 3 * widgetSpacing;  // After colors, seed, combo
-      var nonWidgetIndex = slot - 2;
-      var inputY = afterWidgets + 15 + nonWidgetIndex * 25;
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + inputY;
-      return out;
-    }
-
-    // Output on right
-    out[0] = this.pos[0] + this.size[0];
-    out[1] = this.pos[1] + this.size[1] - 10;
-    return out;
-  };
+  CellColorsNode.min_height = layout.minHeight;
+  CellColorsNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   CellColorsNode.prototype.onExecute = function () {
     var numColors = getWidgetInputValue(this, 0);

@@ -1,6 +1,8 @@
 // SVG Output node — assembles SVG, renders to preview panel
 
 function registerOutputNode() {
+  var layout = layoutNodeWithBottomInputs(3, 1, 1);  // 3 widget inputs, 1 non-widget, 1 extra toggle row
+
   function SVGOutputNode() {
     addWidgetInputs(this, [
       { name: "width",    type: 0, widgetType: "number", default: 300,       options: { min: 10, max: 4000, step: 10 } },
@@ -9,22 +11,13 @@ function registerOutputNode() {
     ]);
     this.addWidget("toggle", "background", true, function () {}, { on: "on", off: "off" });
     this.addInput("elements", 0);
-    this.size = [210, 150];
+    this.size = [210, layout.minHeight];
     this.title = "SVG Output";
   }
 
   SVGOutputNode.title = "SVG Output";
-
-  SVGOutputNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    // Slots 0-2 are widget-aligned, slot 3 is "elements" at bottom
-    if (is_input && slot === 3) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
-  };
+  SVGOutputNode.min_height = layout.minHeight;
+  SVGOutputNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   SVGOutputNode.prototype.onExecute = function () {
     // Slot 3 is the elements input — can be cell objects or SVG string

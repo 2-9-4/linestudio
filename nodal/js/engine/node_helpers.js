@@ -207,42 +207,52 @@ function widgetInputConnectionPos(node, is_input, slot, out, extraInputs) {
 }
 
 // Helper for nodes with widget inputs followed by non-widget inputs at the bottom.
-// Returns { getConnectionPos, recommendedSize }
-// numWidgets = number of widget inputs (added via addWidgetInputs)
-// numNonWidgetInputsAfter = number of non-widget inputs placed below widgets
-// This ensures widget dots align with sliders and bottom inputs don't overlap.
-function layoutNodeWithBottomInputs(numWidgets, numNonWidgetInputsAfter) {
+// Returns { getConnectionPos, minHeight }
+//
+// numWidgetInputs      = number of widget inputs (from addWidgetInputs — each has an input slot)
+// numNonWidgetInputs   = number of non-widget inputs placed below all widgets
+// extraWidgetRows      = number of standalone widgets without input slots (combos, toggles, etc.)
+//
+// Usage pattern (layout computed OUTSIDE constructor so min_height can be set on class):
+//   var layout = layoutNodeWithBottomInputs(2, 2, 1);
+//   function MyNode() { ...; this.size = [210, layout.minHeight]; }
+//   MyNode.min_height = layout.minHeight;
+//   MyNode.prototype.getConnectionPos = layout.getConnectionPos;
+function layoutNodeWithBottomInputs(numWidgetInputs, numNonWidgetInputs, extraWidgetRows) {
+  extraWidgetRows = extraWidgetRows || 0;
   var H = LiteGraph.NODE_WIDGET_HEIGHT; // 20
   var gap = 4;
   var widgetSpacing = H + gap;  // 24px per widget row
 
-  // Calculate where widgets end (they start at y=2)
-  var widgetsEndY = 2 + numWidgets * widgetSpacing;  // Roughly 2 + 72 = 74 for 3 widgets
+  // Total visual widget rows = input-widgets + standalone widgets (combos, toggles)
+  var totalWidgetRows = numWidgetInputs + extraWidgetRows;
 
-  // Non-widget inputs start after widgets + padding
-  var bottomInputsStartY = widgetsEndY + 15;  // 15px padding after widgets
-  var bottomInputSpacing = 25;  // px between input slot dots
+  // Calculate where all widgets end (they start at y=2 inside the node body)
+  var widgetsEndY = 2 + totalWidgetRows * widgetSpacing;
 
-  // Calculate total height needed
-  var bottomInputsEndY = bottomInputsStartY + (numNonWidgetInputsAfter - 1) * bottomInputSpacing;
-  var recommendedHeight = Math.max(150, bottomInputsEndY + 15);  // +15 for bottom margin
+  // Non-widget inputs start after all widget rows + padding
+  var bottomInputsStartY = widgetsEndY + 15;
+  var bottomInputSpacing = 25;
 
-  // Build getConnectionPos function
+  // Calculate minimum height needed to fit everything
+  var bottomInputsEndY = bottomInputsStartY + Math.max(0, numNonWidgetInputs - 1) * bottomInputSpacing;
+  var minHeight = bottomInputsEndY + 15;  // +15 for bottom margin
+
+  // Build getConnectionPos function (assign directly to prototype)
   var getPos = function (is_input, slot, out) {
     out = out || new Float32Array(2);
 
     if (is_input) {
-      if (slot < numWidgets) {
+      if (slot < numWidgetInputs) {
         // Widget-aligned inputs: align with widget row centers
-        var widgetIndex = slot;
-        var widgetY = 2 + widgetIndex * widgetSpacing + H * 0.5;  // Center of widget row
+        var widgetY = 2 + slot * widgetSpacing + H * 0.5;
         out[0] = this.pos[0];
         out[1] = this.pos[1] + widgetY;
         return out;
       }
 
-      // Non-widget inputs at bottom: calculate from top-down
-      var nonWidgetIndex = slot - numWidgets;
+      // Non-widget inputs at bottom: positioned after all widget rows
+      var nonWidgetIndex = slot - numWidgetInputs;
       var inputY = bottomInputsStartY + nonWidgetIndex * bottomInputSpacing;
       out[0] = this.pos[0];
       out[1] = this.pos[1] + inputY;
@@ -264,6 +274,6 @@ function layoutNodeWithBottomInputs(numWidgets, numNonWidgetInputsAfter) {
 
   return {
     getConnectionPos: getPos,
-    recommendedSize: [210, recommendedHeight]
+    minHeight: minHeight
   };
 }

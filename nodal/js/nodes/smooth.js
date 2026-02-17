@@ -1,6 +1,8 @@
 // Smooth — applies Catmull-Rom spline smoothing to cell edges
 
 function registerSmoothNode() {
+  var layout = layoutNodeWithBottomInputs(2, 1);
+
   function SmoothNode() {
     addWidgetInputs(this, [
       { name: "iterations", type: 0, widgetType: "number", default: 2, options: { min: 1, max: 10, step: 1 } },
@@ -8,20 +10,12 @@ function registerSmoothNode() {
     ]);
     this.addInput("cells", 0);
     this.addOutput("svg_element", 0);
-    this.size = [210, 100];
+    this.size = [210, layout.minHeight];
   }
 
   SmoothNode.title = "Smooth";
-
-  SmoothNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    if (is_input && slot === 2) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
-  };
+  SmoothNode.min_height = layout.minHeight;
+  SmoothNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   // Catmull-Rom spline interpolation
   // t: 0 to 1 along segment from p1 to p2

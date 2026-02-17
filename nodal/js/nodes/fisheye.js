@@ -1,6 +1,8 @@
 // Fisheye — applies barrel distortion to cell geometry
 
 function registerFisheyeNode() {
+  var layout = layoutNodeWithBottomInputs(4, 1);
+
   function FisheyeNode() {
     addWidgetInputs(this, [
       { name: "strength", type: 0, widgetType: "number", default: 0.5, options: { min: 0, max: 2, step: 0.05 } },
@@ -10,20 +12,12 @@ function registerFisheyeNode() {
     ]);
     this.addInput("cells", 0);
     this.addOutput("svg_element", 0);
-    this.size = [210, 140];
+    this.size = [210, layout.minHeight];
   }
 
   FisheyeNode.title = "Fisheye";
-
-  FisheyeNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    if (is_input && slot === 4) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
-  };
+  FisheyeNode.min_height = layout.minHeight;
+  FisheyeNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   // Apply fisheye barrel distortion to a point
   function applyFisheye(point, centerX, centerY, strength, radius) {

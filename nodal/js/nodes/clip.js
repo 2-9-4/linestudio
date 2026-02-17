@@ -1,6 +1,8 @@
 // Clip Boundary — clips or removes cells that extend beyond a boundary
 
 function registerClipBoundaryNode() {
+  var layout = layoutNodeWithBottomInputs(4, 1, 2);  // 4 widget inputs, 1 non-widget, 2 extra combo rows
+
   function ClipBoundaryNode() {
     addWidgetInputs(this, [
       { name: "cx",     type: 0, widgetType: "number", default: 450, options: { min: -2000, max: 4000, step: 1 } },
@@ -12,20 +14,12 @@ function registerClipBoundaryNode() {
     this.addWidget("combo", "mode", "clip", function () {}, { values: ["clip", "remove"] });
     this.addInput("cells", 0);
     this.addOutput("svg_element", 0);
-    this.size = [210, 170];
+    this.size = [210, layout.minHeight];
   }
 
   ClipBoundaryNode.title = "Clip Boundary";
-
-  ClipBoundaryNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    if (is_input && slot === 4) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
-  };
+  ClipBoundaryNode.min_height = layout.minHeight;
+  ClipBoundaryNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   // Clip polygon ([x,y] arrays) to axis-aligned rect [x0,y0]-[x1,y1]
   function clipPolyToRect(poly, x0, y0, x1, y1) {

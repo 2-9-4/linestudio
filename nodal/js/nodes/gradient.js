@@ -70,28 +70,20 @@ function registerRadialGradientNode() {
 }
 
 function registerGammaNode() {
+  var layout = layoutNodeWithBottomInputs(1, 1);
+
   function GammaNode() {
     addWidgetInputs(this, [
       { name: "gamma", type: 0, widgetType: "number", default: 1.2, options: { min: 0.01, max: 10, step: 0.05 } },
     ]);
-    // Non-widget input at bottom
     this.addInput("gradient", 0);
     this.addOutput("gradient", 0);
-    this.size = [210, 60];
+    this.size = [210, layout.minHeight];
   }
 
   GammaNode.title = "Gamma";
-
-  GammaNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    // Slot 1 is the non-widget gradient input at bottom
-    if (is_input && slot === 1) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
-  };
+  GammaNode.min_height = layout.minHeight;
+  GammaNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   GammaNode.prototype.onExecute = function () {
     var gamma = getWidgetInputValue(this, 0);
@@ -147,6 +139,8 @@ function registerInvertNode() {
 }
 
 function registerSineNode() {
+  var layout = layoutNodeWithBottomInputs(2, 1);
+
   function SineNode() {
     addWidgetInputs(this, [
       { name: "frequency", type: 0, widgetType: "number", default: 3,   options: { min: 0.1, max: 50, step: 0.1 } },
@@ -154,20 +148,12 @@ function registerSineNode() {
     ]);
     this.addInput("gradient", 0);
     this.addOutput("gradient", 0);
-    this.size = [210, 80];
+    this.size = [210, layout.minHeight];
   }
 
   SineNode.title = "Sine";
-
-  SineNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    if (is_input && slot === 2) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
-  };
+  SineNode.min_height = layout.minHeight;
+  SineNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   SineNode.prototype.onExecute = function () {
     var freq = getWidgetInputValue(this, 0);
@@ -247,28 +233,22 @@ function registerPerlinNoiseNode() {
 
 
 function registerGradientPreviewNode() {
+  var layout = layoutNodeWithBottomInputs(2, 1);
+
   function GradientPreviewNode() {
     addWidgetInputs(this, [
       { name: "width",  type: 0, widgetType: "number", default: 900, options: { min: 10, max: 4000, step: 10 } },
       { name: "height", type: 0, widgetType: "number", default: 700, options: { min: 10, max: 4000, step: 10 } },
     ]);
     this.addInput("gradient", 0);
-    this.size = [210, 180];
+    this.size = [210, 180];  // Taller than minHeight to leave room for preview canvas
     this._canvas = null;
     this._lastKey = "";
   }
 
   GradientPreviewNode.title = "Gradient Preview";
-
-  GradientPreviewNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    if (is_input && slot === 2) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
-  };
+  GradientPreviewNode.min_height = layout.minHeight;
+  GradientPreviewNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   GradientPreviewNode.prototype.onExecute = function () {
     var gw = getWidgetInputValue(this, 0);
@@ -288,8 +268,8 @@ function registerGradientPreviewNode() {
     var gw = this._gw || 900;
     var gh = this._gh || 700;
 
-    // Preview area below widgets
-    var py = 52;
+    // Preview area below widgets + gradient input
+    var py = 80;
     var pw = this.size[0] - 8;
     var ph = this.size[1] - py - 8;
     if (pw < 4 || ph < 4) return;
