@@ -20,6 +20,7 @@
   registerClipBoundaryNode();
   registerSmoothNode();
   registerFisheyeNode();
+  registerCombineSVGsNode();
   registerOutputNode();
 
   // Create graph and canvas
