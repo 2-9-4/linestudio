@@ -185,9 +185,12 @@ function registerCellColorsNode() {
       { name: "colors", type: 0, widgetType: "number", default: 5,  options: { min: 1, max: 30, step: 1 } },
       { name: "seed",   type: 0, widgetType: "number", default: 44, options: { min: 0, max: 99999, step: 1 } },
     ]);
+    this.addWidget("combo", "mode", "random", function () {}, { values: ["random", "gradient"] });
+    // Non-widget inputs at bottom
     this.addInput("cells", 0);
+    this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
-    this.size = [210, 80];
+    this.size = [210, 120];
   }
 
   CellColorsNode.title = "Cell Colors";
@@ -195,6 +198,11 @@ function registerCellColorsNode() {
   CellColorsNode.prototype.getConnectionPos = function (is_input, slot, out) {
     out = out || new Float32Array(2);
     if (is_input && slot === 2) {
+      out[0] = this.pos[0];
+      out[1] = this.pos[1] + this.size[1] - 30;
+      return out;
+    }
+    if (is_input && slot === 3) {
       out[0] = this.pos[0];
       out[1] = this.pos[1] + this.size[1] - 10;
       return out;
@@ -205,7 +213,9 @@ function registerCellColorsNode() {
   CellColorsNode.prototype.onExecute = function () {
     var numColors = getWidgetInputValue(this, 0);
     var seed      = getWidgetInputValue(this, 1);
+    var mode      = this.widgets[2].value;
     var cells     = this.getInputData(2);
+    var gradient  = this.getInputData(3);
 
     if (!cells || !cells.length) {
       this.setOutputData(0, []);
@@ -213,15 +223,46 @@ function registerCellColorsNode() {
     }
 
     var palette = Voronoi.paletteColors(Math.max(1, Math.round(numColors)));
-    var rng = Voronoi.mulberry32(seed);
-
     var result = [];
-    for (var i = 0; i < cells.length; i++) {
-      result.push({
-        d: cells[i].d,
-        stroke: palette[(rng() * palette.length) | 0],
-        strokeWidth: cells[i].strokeWidth
-      });
+
+    if (mode === "random") {
+      // Random mode: use seed-based RNG
+      var rng = Voronoi.mulberry32(seed);
+      for (var i = 0; i < cells.length; i++) {
+        result.push({
+          d: cells[i].d,
+          stroke: palette[(rng() * palette.length) | 0],
+          strokeWidth: cells[i].strokeWidth
+        });
+      }
+    } else {
+      // Gradient mode: use gradient to assign colors
+      if (!gradient) {
+        gradient = { kind: "uniform", tone: function () { return 0.5; } };
+      }
+
+      for (var i = 0; i < cells.length; i++) {
+        // Calculate cell center to sample gradient
+        var pts = Voronoi.parsePathPoints(cells[i].d);
+        var cx = 0, cy = 0;
+        for (var pi = 0; pi < pts.length; pi++) {
+          cx += pts[pi][0];
+          cy += pts[pi][1];
+        }
+        cx /= pts.length;
+        cy /= pts.length;
+
+        // Sample gradient at cell center
+        var tone = Voronoi.clamp(gradient.tone(cx, cy), 0, 1);
+        var colorIdx = Math.floor(tone * palette.length);
+        colorIdx = Math.min(colorIdx, palette.length - 1);
+
+        result.push({
+          d: cells[i].d,
+          stroke: palette[colorIdx],
+          strokeWidth: cells[i].strokeWidth
+        });
+      }
     }
 
     this.setOutputData(0, result);
