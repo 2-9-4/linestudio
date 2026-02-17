@@ -70,7 +70,7 @@ function registerLineCrackleNode() {
     addWidgetInputs(this, [
       { name: "jitter_min", type: 0, widgetType: "number", default: 0.4, options: { min: 0, max: 20, step: 0.1 } },
       { name: "jitter_max", type: 0, widgetType: "number", default: 6.0, options: { min: 0, max: 50, step: 0.1 } },
-      { name: "segment",    type: 0, widgetType: "number", default: 6,   options: { min: 1, max: 30, step: 1 } },
+      { name: "segment",    type: 0, widgetType: "number", default: 6,   options: { min: 1, max: 30, step: 0.1 } },
     ]);
     this.addInput("cells", 0);
     this.addInput("amplitude", 0);
@@ -154,7 +154,7 @@ function registerLineCrackleNode() {
     if (length <= 1e-6) return [a];
     var ux = dx / length, uy = dy / length;
     var nx = -uy, ny = ux;
-    var step = Math.max(1, segment);
+    var step = segment;
     var steps = Math.max(2, Math.floor(length / step) + 1);
     var pts = [];
     for (var i = 0; i < steps; i++) {

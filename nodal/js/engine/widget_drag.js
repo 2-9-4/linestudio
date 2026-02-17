@@ -81,14 +81,24 @@
         // Full widget width in screen pixels maps to full range
         var screenWidth = ww * this.ds.scale;
         var sensitivity = range / Math.max(50, screenWidth);
+        // Shift+drag for finer adjustment
+        if (event.shiftKey) {
+          sensitivity *= 0.1;  // 10x finer control
+        }
         var old = w.value;
         w.value = drag.startValue + dx * sensitivity;
         // Snap to step
         var step = w.options.step || 1;
         w.value = Math.round(w.value / step) * step;
-        // Clamp
-        if (w.options.min != null && w.value < w.options.min) w.value = w.options.min;
-        if (w.options.max != null && w.value > w.options.max) w.value = w.options.max;
+        // Dynamic range expansion: if value goes outside min/max, expand the range
+        var hasMin = w.options.min != null;
+        var hasMax = w.options.max != null;
+        if (hasMin && w.value < w.options.min) {
+          w.options.min = w.value;
+        }
+        if (hasMax && w.value > w.options.max) {
+          w.options.max = w.value;
+        }
         // Round to avoid float noise
         w.value = parseFloat(w.value.toFixed(6));
         if (old !== w.value) {

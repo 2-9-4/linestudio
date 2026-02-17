@@ -29,6 +29,9 @@ function registerMeanderingFillNode() {
     var stroke  = getWidgetInputValue(this, 4);
     var sw      = getWidgetInputValue(this, 5);
 
+    // Hard clamp spacing to minimum of 1
+    spacing = Math.max(1, spacing);
+
     var x0 = margin;
     var y0 = margin;
     var x1 = w - margin;
