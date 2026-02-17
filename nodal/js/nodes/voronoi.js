@@ -18,20 +18,17 @@ function registerVoronoiFractureNode() {
     // Non-widget input at bottom
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
-    this.size = [210, 260];
+
+    // Use layout helper — 9 widgets + 1 non-widget input
+    var layout = layoutNodeWithBottomInputs(9, 1);
+    this.size = layout.recommendedSize;
+    this._layoutGetConnectionPos = layout.getConnectionPos;
   }
 
   VoronoiFractureNode.title = "Voronoi Fracture";
 
   VoronoiFractureNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    // Slot 9 is "gradient" non-widget input at bottom
-    if (is_input && slot === 9) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
+    return this._layoutGetConnectionPos.call(this, is_input, slot, out);
   };
 
   VoronoiFractureNode.prototype.onExecute = function () {
@@ -190,24 +187,17 @@ function registerCellColorsNode() {
     this.addInput("cells", 0);
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
-    this.size = [210, 120];
+
+    // Use layout helper — accounts for 3 widgets (2 number + 1 combo) + 2 non-widget inputs
+    var layout = layoutNodeWithBottomInputs(3, 2);
+    this.size = layout.recommendedSize;
+    this._layoutGetConnectionPos = layout.getConnectionPos;
   }
 
   CellColorsNode.title = "Cell Colors";
 
   CellColorsNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    if (is_input && slot === 2) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 30;
-      return out;
-    }
-    if (is_input && slot === 3) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
+    return this._layoutGetConnectionPos.call(this, is_input, slot, out);
   };
 
   CellColorsNode.prototype.onExecute = function () {
