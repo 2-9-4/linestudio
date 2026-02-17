@@ -63,63 +63,42 @@
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
-  // Create default graph
+  // Create default graph from default-flow.json
+  var lastVersion = 0;
   function createDefaultGraph() {
     graph.clear();
 
-    // Radial Gradient → Gamma → Fracture → Crackle → SVG Output
-    //                        └→ Crackle (gradient)
-    var gradientNode = LiteGraph.createNode("gradient/Radial");
-    gradientNode.pos = [50, 100];
-    graph.add(gradientNode);
-
-    var gammaNode = LiteGraph.createNode("gradient/Gamma");
-    gammaNode.pos = [300, 140];
-    graph.add(gammaNode);
-
-    var fractureNode = LiteGraph.createNode("voronoi/Fracture");
-    fractureNode.pos = [540, 50];
-    graph.add(fractureNode);
-
-    var crackleNode = LiteGraph.createNode("voronoi/Crackle");
-    crackleNode.pos = [790, 50];
-    graph.add(crackleNode);
-
-    var outputNode = LiteGraph.createNode("svg/SVGOutput");
-    outputNode.pos = [1040, 100];
-    outputNode.widgets[0].value = 900;  // width
-    outputNode.widgets[1].value = 700;  // height
-    graph.add(outputNode);
-
-    // gradient → gamma (slot 1)
-    gradientNode.connect(0, gammaNode, 1);
-    // gamma → fracture gradient input (slot 9)
-    gammaNode.connect(0, fractureNode, 9);
-    // gamma → crackle gradient input (slot 6)
-    gammaNode.connect(0, crackleNode, 6);
-    // fracture svg → crackle cells input (slot 5)
-    fractureNode.connect(0, crackleNode, 5);
-    // crackle svg → output elements (slot 3)
-    crackleNode.connect(0, outputNode, 3);
+    fetch("default-flow.json")
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        graph.configure(data);
+        applyGraphConfig();
+        canvas.setDirty(true, true);
+        graph.runStep();
+        lastVersion = graph._version;
+        // Start change-watching loop
+        startChangeWatch();
+      })
+      .catch(function (err) {
+        console.error("Failed to load default flow:", err);
+      });
   }
-
-  createDefaultGraph();
-  applyGraphConfig();
-  graph.runStep();
-  canvas.setDirty(true, true);
 
   // Run graph only when something changes (not every frame).
   // LiteGraph increments graph._version on connection changes,
   // and widget_drag.js does the same on widget edits.
-  var lastVersion = graph._version;
-  function checkForChanges() {
-    requestAnimationFrame(checkForChanges);
-    if (graph._version !== lastVersion) {
-      lastVersion = graph._version;
-      graph.runStep();
+  function startChangeWatch() {
+    function checkForChanges() {
+      requestAnimationFrame(checkForChanges);
+      if (graph._version !== lastVersion) {
+        lastVersion = graph._version;
+        graph.runStep();
+      }
     }
+    requestAnimationFrame(checkForChanges);
   }
-  requestAnimationFrame(checkForChanges);
+
+  createDefaultGraph();
 
   // Node search panel (replaces right-click "Add Node" menu on empty canvas)
   setupNodeSearch(canvas, graph);
