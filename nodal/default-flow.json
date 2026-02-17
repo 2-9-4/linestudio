@@ -271,7 +271,7 @@
     },
     {
       "id": 4,
-      "type": "voronoi/Crackle",
+      "type": "deform/LineCrackle",
       "pos": [
         790,
         50

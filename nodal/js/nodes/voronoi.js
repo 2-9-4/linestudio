@@ -71,8 +71,8 @@ function registerVoronoiFractureNode() {
 }
 
 
-function registerVoronoiCrackleNode() {
-  function VoronoiCrackleNode() {
+function registerLineCrackleNode() {
+  function LineCrackleNode() {
     addWidgetInputs(this, [
       { name: "jitter_min",  type: 0, widgetType: "number", default: 0.4, options: { min: 0, max: 20, step: 0.1 } },
       { name: "jitter_max",  type: 0, widgetType: "number", default: 6.0, options: { min: 0, max: 50, step: 0.1 } },
@@ -87,9 +87,9 @@ function registerVoronoiCrackleNode() {
     this.size = [210, 180];
   }
 
-  VoronoiCrackleNode.title = "Voronoi Crackle";
+  LineCrackleNode.title = "Line Crackle";
 
-  VoronoiCrackleNode.prototype.getConnectionPos = function (is_input, slot, out) {
+  LineCrackleNode.prototype.getConnectionPos = function (is_input, slot, out) {
     out = out || new Float32Array(2);
     if (is_input && slot === 5) {
       out[0] = this.pos[0];
@@ -104,7 +104,7 @@ function registerVoronoiCrackleNode() {
     return widgetInputConnectionPos(this, is_input, slot, out);
   };
 
-  VoronoiCrackleNode.prototype.onExecute = function () {
+  LineCrackleNode.prototype.onExecute = function () {
     var cellSvg  = this.getInputData(5);
     var gradient = this.getInputData(6);
 
@@ -155,7 +155,7 @@ function registerVoronoiCrackleNode() {
     this.setOutputData(0, result.length > 0 ? Voronoi.buildCellSvg(result) : "");
   };
 
-  LiteGraph.registerNodeType("voronoi/Crackle", VoronoiCrackleNode);
+  LiteGraph.registerNodeType("deform/LineCrackle", LineCrackleNode);
 }
 
 

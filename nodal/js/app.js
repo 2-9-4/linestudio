@@ -13,7 +13,7 @@
   registerSineNode();
   registerGradientPreviewNode();
   registerVoronoiFractureNode();
-  registerVoronoiCrackleNode();
+  registerLineCrackleNode();
   registerCellColorsNode();
   registerSquareGridNode();
   registerHexGridNode();
