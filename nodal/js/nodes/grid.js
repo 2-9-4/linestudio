@@ -47,7 +47,7 @@ function registerSquareGridNode() {
     this.setOutputData(0, cells);
   };
 
-  LiteGraph.registerNodeType("grid/Square", SquareGridNode);
+  LiteGraph.registerNodeType("generate/SquareGrid", SquareGridNode);
 }
 
 
@@ -125,5 +125,5 @@ function registerHexGridNode() {
     this.setOutputData(0, cells);
   };
 
-  LiteGraph.registerNodeType("grid/Hex", HexGridNode);
+  LiteGraph.registerNodeType("generate/HexGrid", HexGridNode);
 }

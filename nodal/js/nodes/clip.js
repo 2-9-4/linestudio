@@ -186,5 +186,5 @@ function registerClipBoundaryNode() {
     this.setOutputData(0, result);
   };
 
-  LiteGraph.registerNodeType("svg/ClipBoundary", ClipBoundaryNode);
+  LiteGraph.registerNodeType("deform/ClipBoundary", ClipBoundaryNode);
 }

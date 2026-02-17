@@ -67,7 +67,7 @@ function registerVoronoiFractureNode() {
     this.setOutputData(0, pathData);
   };
 
-  LiteGraph.registerNodeType("voronoi/Fracture", VoronoiFractureNode);
+  LiteGraph.registerNodeType("generate/VoronoiFracture", VoronoiFractureNode);
 }
 
 
@@ -206,5 +206,5 @@ function registerCellColorsNode() {
     this.setOutputData(0, result);
   };
 
-  LiteGraph.registerNodeType("voronoi/CellColors", CellColorsNode);
+  LiteGraph.registerNodeType("color/CellColors", CellColorsNode);
 }

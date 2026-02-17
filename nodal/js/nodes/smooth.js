@@ -104,5 +104,5 @@ function registerSmoothNode() {
     this.setOutputData(0, result);
   };
 
-  LiteGraph.registerNodeType("svg/Smooth", SmoothNode);
+  LiteGraph.registerNodeType("deform/Smooth", SmoothNode);
 }

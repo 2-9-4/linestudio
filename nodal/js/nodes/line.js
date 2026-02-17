@@ -31,5 +31,5 @@ function registerLineNode() {
     this.setOutputData(0, svgLine(x1, y1, x2, y2, stroke, sw));
   };
 
-  LiteGraph.registerNodeType("svg/Line", LineNode);
+  LiteGraph.registerNodeType("generate/Line", LineNode);
 }

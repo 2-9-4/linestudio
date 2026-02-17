@@ -92,7 +92,7 @@
     },
     {
       "id": 3,
-      "type": "voronoi/Fracture",
+      "type": "generate/VoronoiFracture",
       "pos": [
         540,
         50
@@ -224,7 +224,7 @@
     },
     {
       "id": 6,
-      "type": "svg/Smooth",
+      "type": "deform/Smooth",
       "pos": [
         1118,
         76
