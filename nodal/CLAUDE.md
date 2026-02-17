@@ -16,29 +16,34 @@ Three layers, all vanilla JS:
 
 ## Data Flow Convention
 
-**All vector/geometry nodes must pass SVG strings between each other.** This is the core interoperability rule:
+**Nodes pass cell objects directly between each other.** This is the core interoperability rule:
 
-- Nodes that produce geometry output SVG element strings (e.g. `<g>`, `<path>`, `<line>`).
-- Nodes that transform geometry (Cell Colors, Crackle, etc.) parse incoming SVG, modify it, and output new SVG.
-- Any node's output can plug directly into SVG Output or into another transform node.
-- **Never use custom JS objects as the data type between vector nodes.** SVG is the universal interchange format.
+- **Generate nodes** create cell objects: `{ d, stroke, strokeWidth }`  (SVG path data + styling).
+- **Deform/Color nodes** transform cell objects in-place and pass them forward.
+- **SVG Output** formats cell objects to SVG strings `<g><path.../></g>` at the very end.
+- **Gradient nodes** pass `{tone(x, y)}` objects — separate pipeline, consumed by generate nodes.
 
-The only exception is **gradient objects** — these carry a `tone(x, y)` function and flow through a separate gradient pipeline (`gradient/*` nodes). They are not SVG; they are configuration data consumed by nodes that need spatial intensity information.
+### Cell object format
 
-### SVG cell format
+All geometry nodes work with cell object arrays:
 
-Nodes that operate on collections of shapes (voronoi cells, etc.) use a `<g>` containing `<path>` elements with per-path attributes:
-
-```svg
-<g fill="none" stroke-linejoin="round">
-  <path d="M x y L x y ... Z" stroke="#000" stroke-width="0.5"/>
+```js
+[
+  { d: "M x y L x y ... Z", stroke: "#000", strokeWidth: "0.5" },
   ...
-</g>
+]
 ```
 
-Use `Voronoi.parseCellSvg(str)` to extract `{d, stroke, strokeWidth, points}` arrays and `Voronoi.buildCellSvg(cells)` to reassemble.
+Where `d` is SVG path data. Use `Voronoi.parsePathPoints(d)` to extract coordinates if needed.
+
+**Helper functions:**
+- `Voronoi.buildCellSvg(cells)` → formats cell array to SVG `<g>` string
+- `Voronoi.parsePathPoints(d)` → extracts coordinate array from path data `d`
+- `Voronoi.polygonPath(points)` → creates SVG path data `d` from coordinate array
 
 ## Adding New Nodes
+
+### Template
 
 Use the helpers in `js/engine/node_helpers.js`:
 
@@ -48,34 +53,83 @@ function registerMyNode() {
     addWidgetInputs(this, [
       { name: "param", type: 0, widgetType: "number", default: 10, options: { min: 0, max: 100 } },
     ]);
+    // Non-widget inputs go AFTER addWidgetInputs if needed
+    this.addInput("cells", 0);
     this.addOutput("svg_element", 0);
     this.size = [210, 80];
   }
   MyNode.title = "My Node";
   MyNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    return widgetInputConnectionPos(this, is_input, slot, out);
+    return widgetInputConnectionPos(this, is_input, slot, out, 1); // 1 = one non-widget input
   };
   MyNode.prototype.onExecute = function () {
     var param = getWidgetInputValue(this, 0);
-    this.setOutputData(0, someSvgHelper(param));
+    var cells = this.getInputData(1); // Non-widget input index
+    if (!cells || !cells.length) {
+      this.setOutputData(0, []);
+      return;
+    }
+    var result = [];
+    for (var i = 0; i < cells.length; i++) {
+      result.push({ d: cells[i].d, stroke: cells[i].stroke, strokeWidth: cells[i].strokeWidth });
+    }
+    this.setOutputData(0, result);
   };
-  LiteGraph.registerNodeType("svg/MyNode", MyNode);
+  LiteGraph.registerNodeType("category/MyNode", MyNode);
 }
 ```
 
-Then: add `<script src="js/nodes/my_node.js">` in `index.html` (before `app.js`), and call `registerMyNode()` in `app.js`.
+### Integration Steps
 
-Key conventions:
-- Input slot type must be `0` (universal type) for connection dots to render.
-- `addWidgetInputs` sets `widgets_up = true` and pairs each input slot with a widget. Connection dots align to widget rows via `widgetInputConnectionPos`.
-- For nodes with non-widget inputs (like SVG or gradient connections), add those *after* `addWidgetInputs`. They render at the bottom of the node. Handle positioning in `getConnectionPos` with custom slot logic for those trailing slots.
-- `getWidgetInputValue(node, slotIndex)` reads connected input or falls back to widget value.
+1. Create `js/nodes/my_node.js` with the above template
+2. Add `<script src="js/nodes/my_node.js?t=TIMESTAMP">` in `index.html` (before `app.js`)
+3. Call `registerMyNode()` in `js/app.js` during the registration phase
+4. Update timestamp in `index.html` to force browser cache refresh
+
+### Key Conventions
+
+- **Input slots**: Type must be `0` (universal) for connection dots to render
+- **Widget inputs**: Use `addWidgetInputs()` — creates paired input slots + UI widgets
+- **Non-widget inputs**: Add *after* `addWidgetInputs()`. Use custom `getConnectionPos` logic to position them at the bottom
+- **Cell objects**: All geometry nodes input/output `[{d, stroke, strokeWidth}, ...]` arrays
+- **Serialization**: All widget values serialize automatically — no `onConfigure` needed
+- **Widget reading**: Use `getWidgetInputValue(node, index)` to read connected input or fallback to widget value
 
 ## Node Categories
 
-- **`gradient/*`**: Produce/modify gradient objects (`{tone(x,y)}`) — Linear, Radial, Gamma, Invert.
-- **`voronoi/*`**: Fracture (generates cell SVG), CellColors (recolors paths), Crackle (jitters edges). All take/produce SVG strings.
-- **`svg/*`**: Line (basic primitives), SVGOutput (final assembly + preview).
+Nodes are organized by semantic function. When adding a new node, place it in the appropriate category or create a new one if needed.
+
+### Existing Categories
+
+- **`generate/*`**: Produce cell object arrays from scratch
+  - `VoronoiFracture`: Samples sites, computes Voronoi cells
+  - `SquareGrid`, `HexGrid`: Regular tilings
+  - `Line`: Single line primitive
+
+- **`deform/*`**: Transform cell geometry in-place
+  - `LineCrackle`: Jitters edges based on gradient
+  - `Smooth`: Catmull-Rom spline smoothing
+  - `ClipBoundary`: Clips cells to rectangular or circular region
+
+- **`color/*`**: Modify cell appearance (stroke/fill)
+  - `CellColors`: Assigns random palette colors to cells
+
+- **`gradient/*`**: Produce/modify gradient objects `{tone(x,y)}`
+  - `Linear`, `Radial`: Base gradients
+  - `Gamma`, `Invert`, `Sine`: Gradient modifiers
+  - `Preview`: Visualizes gradient field
+
+- **`svg/*`**: I/O and final output
+  - `SVGOutput`: Accepts cell objects OR SVG strings, renders preview, exports SVG
+
+### Creating New Categories
+
+Create a new category when you have multiple nodes that share:
+- A common input/output type (e.g., "mesh/*" for nodes working with polygonal meshes)
+- A semantic purpose (e.g., "filter/*" for nodes that reduce/select cells)
+- A clear separation from existing categories
+
+Register new nodes using the pattern: `LiteGraph.registerNodeType("category/NodeName", NodeClass)`
 
 ## LiteGraph 0.7.18 Reference
 
