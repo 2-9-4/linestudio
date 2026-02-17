@@ -34,38 +34,27 @@ function registerMeanderingFillNode() {
     var x1 = w - margin;
     var y1 = h - margin;
 
-    // Build single continuous path with back-and-forth lines and vertical connectors
-    var pathParts = [];
+    // Build single continuous path: start at top-left, go back and forth with vertical connectors
+    var pathStr = "M " + x0.toFixed(2) + " " + y0.toFixed(2);
     var y = y0;
-    var lineIndex = 0;
-    var isFirst = true;
+    var goingRight = true; // First line goes left to right
 
-    while (y <= y1) {
-      if (isFirst) {
-        if (lineIndex % 2 === 0) {
-          pathParts.push("M " + x0.toFixed(2) + " " + y.toFixed(2) + " L " + x1.toFixed(2) + " " + y.toFixed(2));
-        } else {
-          pathParts.push("M " + x1.toFixed(2) + " " + y.toFixed(2) + " L " + x0.toFixed(2) + " " + y.toFixed(2));
-        }
-        isFirst = false;
-      } else {
-        // Vertical connector to next line
-        var nextY = y + spacing;
-        if (nextY <= y1) {
-          if (lineIndex % 2 === 0) {
-            // Currently ending at x1, go to x0
-            pathParts.push(" L " + x1.toFixed(2) + " " + nextY.toFixed(2) + " L " + x0.toFixed(2) + " " + nextY.toFixed(2));
-          } else {
-            // Currently ending at x0, go to x1
-            pathParts.push(" L " + x0.toFixed(2) + " " + nextY.toFixed(2) + " L " + x1.toFixed(2) + " " + nextY.toFixed(2));
-          }
-        }
-      }
+    // First horizontal line
+    pathStr += " L " + (goingRight ? x1 : x0).toFixed(2) + " " + y0.toFixed(2);
+
+    // Add subsequent lines with vertical connectors
+    while (y + spacing <= y1) {
       y += spacing;
-      lineIndex++;
+      goingRight = !goingRight; // Toggle direction
+
+      // Vertical connector: drop down to next line height at the current x
+      var connectorX = goingRight ? x0 : x1; // Go to the starting x of the next line
+      pathStr += " L " + connectorX.toFixed(2) + " " + y.toFixed(2);
+
+      // Horizontal line at new y
+      pathStr += " L " + (goingRight ? x1 : x0).toFixed(2) + " " + y.toFixed(2);
     }
 
-    var pathStr = pathParts.join("");
     var result = [{
       d: pathStr,
       stroke: stroke,
