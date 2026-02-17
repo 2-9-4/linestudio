@@ -55,8 +55,17 @@ function registerRotateNode() {
         rotated.push(rotatePoint(pts[pi][0], pts[pi][1]));
       }
 
+      // Rebuild path, preserving closed/open state of original
+      var isClosed = /[Zz]\s*$/.test(cell.d);
+      var pathStr = rotated.length < 2 ? "" :
+        "M " + rotated[0][0].toFixed(2) + " " + rotated[0][1].toFixed(2);
+      for (var pi = 1; pi < rotated.length; pi++) {
+        pathStr += " L " + rotated[pi][0].toFixed(2) + " " + rotated[pi][1].toFixed(2);
+      }
+      if (isClosed) pathStr += " Z";
+
       result.push({
-        d: Voronoi.polygonPath(rotated),
+        d: pathStr,
         stroke: cell.stroke,
         strokeWidth: cell.strokeWidth
       });
