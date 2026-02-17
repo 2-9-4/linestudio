@@ -118,7 +118,7 @@ function registerLineCrackleNode() {
 
     var jitterMin  = getWidgetInputValue(this, 0);
     var jitterMax  = getWidgetInputValue(this, 1);
-    var noiseScale = getWidgetInputValue(this, 2);
+    var noiseScale = getWidgetInputValue(this, 2) + 0.001; // Add epsilon to break integer grid alignment
     var segment    = getWidgetInputValue(this, 3);
     var seed       = getWidgetInputValue(this, 4);
 
