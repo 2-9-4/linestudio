@@ -39,7 +39,17 @@ function addWidgetInputs(node, defs) {
   for (var i = 0; i < defs.length; i++) {
     var d = defs[i];
     node.addInput(d.name, d.type);
-    node.addWidget(d.widgetType, d.name, d.default, function () {}, d.options || {});
+    var options = d.options || {};
+
+    // For number widgets: remove max constraint to allow unlimited input
+    // (LiteGraph clamps at max before we can intercept)
+    if (d.widgetType === "number" && options.max != null) {
+      var origMax = options.max;
+      options._origMax = origMax; // Keep original for reference
+      delete options.max;        // Remove the hard clamp
+    }
+
+    node.addWidget(d.widgetType, d.name, d.default, function () {}, options);
   }
   node.widgets_up = true;
   node._widgetInputCount = defs.length;
