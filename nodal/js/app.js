@@ -106,7 +106,19 @@
   applyGraphConfig();
   graph.runStep();
   canvas.setDirty(true, true);
-  graph.start();
+
+  // Run graph only when something changes (not every frame).
+  // LiteGraph increments graph._version on connection changes,
+  // and widget_drag.js does the same on widget edits.
+  var lastVersion = graph._version;
+  function checkForChanges() {
+    requestAnimationFrame(checkForChanges);
+    if (graph._version !== lastVersion) {
+      lastVersion = graph._version;
+      graph.runStep();
+    }
+  }
+  requestAnimationFrame(checkForChanges);
 
   // Node search panel (replaces right-click "Add Node" menu on empty canvas)
   setupNodeSearch(canvas, graph);
