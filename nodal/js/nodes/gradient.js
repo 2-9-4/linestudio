@@ -145,3 +145,47 @@ function registerInvertNode() {
 
   LiteGraph.registerNodeType("gradient/Invert", InvertNode);
 }
+
+function registerSineNode() {
+  function SineNode() {
+    addWidgetInputs(this, [
+      { name: "frequency", type: 0, widgetType: "number", default: 3,   options: { min: 0.1, max: 50, step: 0.1 } },
+      { name: "phase",     type: 0, widgetType: "number", default: 0,   options: { min: -6.28, max: 6.28, step: 0.05 } },
+    ]);
+    this.addInput("gradient", 0);
+    this.addOutput("gradient", 0);
+    this.size = [210, 80];
+  }
+
+  SineNode.title = "Sine";
+
+  SineNode.prototype.getConnectionPos = function (is_input, slot, out) {
+    out = out || new Float32Array(2);
+    if (is_input && slot === 2) {
+      out[0] = this.pos[0];
+      out[1] = this.pos[1] + this.size[1] - 10;
+      return out;
+    }
+    return widgetInputConnectionPos(this, is_input, slot, out);
+  };
+
+  SineNode.prototype.onExecute = function () {
+    var freq = getWidgetInputValue(this, 0);
+    var phase = getWidgetInputValue(this, 1);
+    var input = this.getInputData(2);
+    if (!input) {
+      this.setOutputData(0, null);
+      return;
+    }
+    var srcTone = input.tone;
+    this.setOutputData(0, {
+      kind: input.kind + "+sine",
+      tone: function (x, y) {
+        var t = Voronoi.clamp(srcTone(x, y), 0, 1);
+        return Voronoi.clamp(0.5 + 0.5 * Math.sin(t * freq * Math.PI * 2 + phase), 0, 1);
+      }
+    });
+  };
+
+  LiteGraph.registerNodeType("gradient/Sine", SineNode);
+}

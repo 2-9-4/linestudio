@@ -7,6 +7,7 @@
   registerRadialGradientNode();
   registerGammaNode();
   registerInvertNode();
+  registerSineNode();
   registerVoronoiFractureNode();
   registerVoronoiCrackleNode();
   registerCellColorsNode();
