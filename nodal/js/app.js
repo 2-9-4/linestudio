@@ -23,6 +23,7 @@
   registerClipBoundaryNode();
   registerSmoothNode();
   registerFisheyeNode();
+  registerRotateNode();
   registerCombineSVGsNode();
   registerOutputNode();
 
