@@ -16,7 +16,7 @@
     return o;
   };
 
-  // -- Configure: always restore widgets_values after the original configure --
+  // -- Configure: restore widgets_values + enforce minimum size after load --
   var _origConfigure = LGraphNode.prototype.configure;
   LGraphNode.prototype.configure = function (info) {
     _origConfigure.call(this, info);
@@ -26,6 +26,11 @@
           this.widgets[i].value = info.widgets_values[i];
         }
       }
+    }
+    // Enforce min_height so stale saved sizes get corrected on load
+    var minH = this.constructor.min_height;
+    if (minH && this.size[1] < minH) {
+      this.size[1] = minH;
     }
   };
 })();
