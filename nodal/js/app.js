@@ -15,6 +15,8 @@
   registerVoronoiFractureNode();
   registerVoronoiCrackleNode();
   registerCellColorsNode();
+  registerSquareGridNode();
+  registerHexGridNode();
   registerOutputNode();
 
   // Create graph and canvas
