@@ -7,8 +7,9 @@ function registerOutputNode() {
       { name: "height",   type: 0, widgetType: "number", default: 200,       options: { min: 10, max: 4000, step: 10 } },
       { name: "bg_color", type: 0, widgetType: "string", default: "#ffffff" },
     ]);
+    this.addWidget("toggle", "background", true, function () {}, { on: "on", off: "off" });
     this.addInput("elements", 0);
-    this.size = [210, 130];
+    this.size = [210, 150];
     this.title = "SVG Output";
   }
 
@@ -34,8 +35,9 @@ function registerOutputNode() {
     var width   = getWidgetInputValue(this, 0);
     var height  = getWidgetInputValue(this, 1);
     var bgColor = getWidgetInputValue(this, 2);
+    var showBg  = this.widgets[3].value;
     var inner = elements.join("\n  ");
-    var svgStr = svgWrap(width, height, bgColor, inner);
+    var svgStr = svgWrap(width, height, showBg ? bgColor : null, inner);
 
     // Update preview
     var preview = document.getElementById("preview");
