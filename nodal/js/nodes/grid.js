@@ -44,7 +44,7 @@ function registerSquareGridNode() {
       }
     }
 
-    this.setOutputData(0, cells.length > 0 ? Voronoi.buildCellSvg(cells) : "");
+    this.setOutputData(0, cells);
   };
 
   LiteGraph.registerNodeType("grid/Square", SquareGridNode);
@@ -122,7 +122,7 @@ function registerHexGridNode() {
       }
     }
 
-    this.setOutputData(0, cells.length > 0 ? Voronoi.buildCellSvg(cells) : "");
+    this.setOutputData(0, cells);
   };
 
   LiteGraph.registerNodeType("grid/Hex", HexGridNode);

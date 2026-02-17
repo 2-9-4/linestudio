@@ -76,20 +76,19 @@ function registerSmoothNode() {
   SmoothNode.prototype.onExecute = function () {
     var iterations = Math.max(1, Math.round(getWidgetInputValue(this, 0)));
     var tension = Voronoi.clamp(getWidgetInputValue(this, 1), 0, 1);
-    var cellSvg = this.getInputData(2);
+    var cells = this.getInputData(2);
 
-    if (!cellSvg) {
-      this.setOutputData(0, "");
+    if (!cells || !cells.length) {
+      this.setOutputData(0, []);
       return;
     }
 
-    var parsed = Voronoi.parseCellSvg(cellSvg);
     var result = [];
 
-    for (var i = 0; i < parsed.length; i++) {
-      var pts = parsed[i].points;
+    for (var i = 0; i < cells.length; i++) {
+      var pts = cells[i].points || Voronoi.parsePathPoints(cells[i].d);
       if (pts.length < 3) {
-        result.push(parsed[i]);
+        result.push(cells[i]);
         continue;
       }
 
@@ -97,12 +96,12 @@ function registerSmoothNode() {
       if (smoothed.length >= 3) {
         var d = Voronoi.polygonPath(smoothed);
         if (d) {
-          result.push({ d: d, stroke: parsed[i].stroke, strokeWidth: parsed[i].strokeWidth });
+          result.push({ d: d, stroke: cells[i].stroke, strokeWidth: cells[i].strokeWidth });
         }
       }
     }
 
-    this.setOutputData(0, result.length > 0 ? Voronoi.buildCellSvg(result) : "");
+    this.setOutputData(0, result);
   };
 
   LiteGraph.registerNodeType("svg/Smooth", SmoothNode);

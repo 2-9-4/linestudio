@@ -132,14 +132,13 @@ function registerClipBoundaryNode() {
     var h     = getWidgetInputValue(this, 3);
     var shape = this.widgets[4].value;
     var mode  = this.widgets[5].value;
-    var cellSvg = this.getInputData(4);
+    var cells = this.getInputData(4);
 
-    if (!cellSvg) {
-      this.setOutputData(0, "");
+    if (!cells || !cells.length) {
+      this.setOutputData(0, []);
       return;
     }
 
-    var parsed = Voronoi.parseCellSvg(cellSvg);
     var result = [];
 
     var isCircle = (shape === "circle");
@@ -147,24 +146,24 @@ function registerClipBoundaryNode() {
     var x0 = cx - rx, y0 = cy - ry, x1 = cx + rx, y1 = cy + ry;
 
     if (mode === "remove") {
-      for (var i = 0; i < parsed.length; i++) {
-        var pts = parsed[i].points;
+      for (var i = 0; i < cells.length; i++) {
+        var pts = cells[i].points || Voronoi.parsePathPoints(cells[i].d);
         if (pts.length < 3) continue;
         var keep = isCircle
           ? allInsideEllipse(pts, cx, cy, rx, ry)
           : allInsideRect(pts, x0, y0, x1, y1);
-        if (keep) result.push(parsed[i]);
+        if (keep) result.push(cells[i]);
       }
     } else {
-      for (var i = 0; i < parsed.length; i++) {
-        var pts = parsed[i].points;
+      for (var i = 0; i < cells.length; i++) {
+        var pts = cells[i].points || Voronoi.parsePathPoints(cells[i].d);
         if (pts.length < 3) continue;
 
         var fullyInside = isCircle
           ? allInsideEllipse(pts, cx, cy, rx, ry)
           : allInsideRect(pts, x0, y0, x1, y1);
         if (fullyInside) {
-          result.push(parsed[i]);
+          result.push(cells[i]);
           continue;
         }
 
@@ -178,13 +177,13 @@ function registerClipBoundaryNode() {
         if (clipped.length >= 3) {
           var d = Voronoi.polygonPath(clipped);
           if (d) {
-            result.push({ d: d, stroke: parsed[i].stroke, strokeWidth: parsed[i].strokeWidth });
+            result.push({ d: d, stroke: cells[i].stroke, strokeWidth: cells[i].strokeWidth });
           }
         }
       }
     }
 
-    this.setOutputData(0, result.length > 0 ? Voronoi.buildCellSvg(result) : "");
+    this.setOutputData(0, result);
   };
 
   LiteGraph.registerNodeType("svg/ClipBoundary", ClipBoundaryNode);

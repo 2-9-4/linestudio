@@ -27,16 +27,25 @@ function registerOutputNode() {
   };
 
   SVGOutputNode.prototype.onExecute = function () {
-    // Slot 3 is the elements input
-    var elements = [];
+    // Slot 3 is the elements input — can be cell objects or SVG string
     var data = this.getInputData(3);
-    if (data) elements.push(data);
+    var inner = "";
+
+    if (data) {
+      // If it's an array of cell objects, convert to SVG
+      if (Array.isArray(data) && data.length > 0 && data[0].d) {
+        inner = Voronoi.buildCellSvg(data);
+      }
+      // If it's a string (SVG), use it directly
+      else if (typeof data === "string") {
+        inner = data;
+      }
+    }
 
     var width   = getWidgetInputValue(this, 0);
     var height  = getWidgetInputValue(this, 1);
     var bgColor = getWidgetInputValue(this, 2);
     var showBg  = this.widgets[3].value;
-    var inner = elements.join("\n  ");
     var svgStr = svgWrap(width, height, showBg ? bgColor : null, inner);
 
     // Update preview

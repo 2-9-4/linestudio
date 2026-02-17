@@ -64,7 +64,7 @@ function registerVoronoiFractureNode() {
       if (d) pathData.push({ d: d, stroke: stroke, strokeWidth: String(sw) });
     }
 
-    this.setOutputData(0, pathData.length > 0 ? Voronoi.buildCellSvg(pathData) : "");
+    this.setOutputData(0, pathData);
   };
 
   LiteGraph.registerNodeType("voronoi/Fracture", VoronoiFractureNode);
@@ -105,11 +105,11 @@ function registerLineCrackleNode() {
   };
 
   LineCrackleNode.prototype.onExecute = function () {
-    var cellSvg  = this.getInputData(5);
+    var cells    = this.getInputData(5);
     var gradient = this.getInputData(6);
 
-    if (!cellSvg) {
-      this.setOutputData(0, "");
+    if (!cells || !cells.length) {
+      this.setOutputData(0, []);
       return;
     }
     if (!gradient) {
@@ -123,12 +123,11 @@ function registerLineCrackleNode() {
     var seed       = getWidgetInputValue(this, 4);
 
     var perlin = new Voronoi.Perlin2D(seed);
-    var parsed = Voronoi.parseCellSvg(cellSvg);
     var result = [];
 
-    for (var ci = 0; ci < parsed.length; ci++) {
-      var cell = parsed[ci];
-      var poly = cell.points;
+    for (var ci = 0; ci < cells.length; ci++) {
+      var cell = cells[ci];
+      var poly = cell.points || Voronoi.parsePathPoints(cell.d);
       if (poly.length < 3) continue;
 
       var jittered = [];
@@ -152,7 +151,7 @@ function registerLineCrackleNode() {
       }
     }
 
-    this.setOutputData(0, result.length > 0 ? Voronoi.buildCellSvg(result) : "");
+    this.setOutputData(0, result);
   };
 
   LiteGraph.registerNodeType("deform/LineCrackle", LineCrackleNode);
@@ -185,22 +184,26 @@ function registerCellColorsNode() {
   CellColorsNode.prototype.onExecute = function () {
     var numColors = getWidgetInputValue(this, 0);
     var seed      = getWidgetInputValue(this, 1);
-    var cellSvg   = this.getInputData(2);
+    var cells     = this.getInputData(2);
 
-    if (!cellSvg) {
-      this.setOutputData(0, "");
+    if (!cells || !cells.length) {
+      this.setOutputData(0, []);
       return;
     }
 
     var palette = Voronoi.paletteColors(Math.max(1, Math.round(numColors)));
     var rng = Voronoi.mulberry32(seed);
-    var parsed = Voronoi.parseCellSvg(cellSvg);
 
-    for (var i = 0; i < parsed.length; i++) {
-      parsed[i].stroke = palette[(rng() * palette.length) | 0];
+    var result = [];
+    for (var i = 0; i < cells.length; i++) {
+      result.push({
+        d: cells[i].d,
+        stroke: palette[(rng() * palette.length) | 0],
+        strokeWidth: cells[i].strokeWidth
+      });
     }
 
-    this.setOutputData(0, parsed.length > 0 ? Voronoi.buildCellSvg(parsed) : "");
+    this.setOutputData(0, result);
   };
 
   LiteGraph.registerNodeType("voronoi/CellColors", CellColorsNode);
