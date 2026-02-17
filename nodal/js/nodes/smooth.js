@@ -38,18 +38,31 @@ function registerSmoothNode() {
   }
 
   // Smooth a polygon using Catmull-Rom splines
-  function smoothPolygon(points, iterations, tension) {
+  // isClosed: if true, treat as closed polygon; if false, don't wrap around at edges
+  function smoothPolygon(points, iterations, tension, isClosed) {
     var poly = points.slice();
 
     for (var iter = 0; iter < iterations; iter++) {
       var smoothed = [];
       var n = poly.length;
+      var maxI = isClosed ? n : (n - 1);
 
-      for (var i = 0; i < n; i++) {
-        var p0 = poly[(i - 1 + n) % n];
-        var p1 = poly[i];
-        var p2 = poly[(i + 1) % n];
-        var p3 = poly[(i + 2) % n];
+      for (var i = 0; i < maxI; i++) {
+        var p0, p1, p2, p3;
+
+        if (isClosed) {
+          p0 = poly[(i - 1 + n) % n];
+          p1 = poly[i];
+          p2 = poly[(i + 1) % n];
+          p3 = poly[(i + 2) % n];
+        } else {
+          // Open path: use edge points, no wrapping
+          p1 = poly[i];
+          p2 = poly[i + 1];
+          // Extrapolate p0 and p3 for curve computation
+          p0 = i === 0 ? [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]] : poly[i - 1];
+          p3 = i === n - 2 ? [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]] : poly[i + 2];
+        }
 
         // Subdivide each edge: add original point + 1 interpolated point
         smoothed.push([p1[0], p1[1]]);
@@ -59,6 +72,11 @@ function registerSmoothNode() {
         var x = catmullRom(p0[0], p1[0], p2[0], p3[0], t, tension);
         var y = catmullRom(p0[1], p1[1], p2[1], p3[1], t, tension);
         smoothed.push([x, y]);
+      }
+
+      // For closed paths, add final point; for open paths, add last point
+      if (!isClosed && poly.length > 0) {
+        smoothed.push([poly[n - 1][0], poly[n - 1][1]]);
       }
 
       poly = smoothed;
@@ -81,17 +99,24 @@ function registerSmoothNode() {
 
     for (var i = 0; i < cells.length; i++) {
       var pts = cells[i].points || Voronoi.parsePathPoints(cells[i].d);
-      if (pts.length < 3) {
+      if (pts.length < 2) {
         result.push(cells[i]);
         continue;
       }
 
-      var smoothed = smoothPolygon(pts, iterations, tension);
-      if (smoothed.length >= 3) {
-        var d = Voronoi.polygonPath(smoothed);
-        if (d) {
-          result.push({ d: d, stroke: cells[i].stroke, strokeWidth: cells[i].strokeWidth });
+      // Check if original path is closed
+      var isClosed = /[Zz]\s*$/.test(cells[i].d);
+
+      var smoothed = smoothPolygon(pts, iterations, tension, isClosed);
+      if (smoothed.length >= 2) {
+        // Rebuild path, preserving closed/open state
+        var pathStr = "M " + smoothed[0][0].toFixed(2) + " " + smoothed[0][1].toFixed(2);
+        for (var pi = 1; pi < smoothed.length; pi++) {
+          pathStr += " L " + smoothed[pi][0].toFixed(2) + " " + smoothed[pi][1].toFixed(2);
         }
+        if (isClosed) pathStr += " Z";
+
+        result.push({ d: pathStr, stroke: cells[i].stroke, strokeWidth: cells[i].strokeWidth });
       }
     }
 
