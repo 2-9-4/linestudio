@@ -11,6 +11,7 @@
   registerGammaNode();
   registerInvertNode();
   registerSineNode();
+  registerPerlinNoiseNode();
   registerGradientPreviewNode();
   registerVoronoiFractureNode();
   registerLineCrackleNode();

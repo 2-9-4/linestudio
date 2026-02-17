@@ -155,6 +155,45 @@ function registerMyMergeNode() {
 }
 ```
 
+### Quick Start: Node with Widgets + Multiple Bottom Inputs
+
+For nodes with widget inputs followed by non-widget inputs at the bottom (e.g., LineCrackle), use `layoutNodeWithBottomInputs()`:
+
+```js
+function registerMyBottomInputNode() {
+  function MyNode() {
+    addWidgetInputs(this, [
+      { name: "intensity", type: 0, widgetType: "number", default: 0.5, options: { min: 0, max: 1, step: 0.05 } },
+      { name: "factor",    type: 0, widgetType: "number", default: 1.0, options: { min: 0.1, max: 10, step: 0.1 } },
+    ]);
+    // Non-widget inputs below widgets
+    this.addInput("cells", 0);
+    this.addInput("gradient1", 0);
+    this.addInput("gradient2", 0);
+    this.addOutput("svg_element", 0);
+
+    // Use layout helper — automatically calculates node size + positioning
+    var layout = layoutNodeWithBottomInputs(2, 3);  // 2 widgets, 3 non-widget inputs
+    this.size = layout.recommendedSize;
+    this._layoutGetConnectionPos = layout.getConnectionPos;
+  }
+  MyNode.title = "My Bottom Input Node";
+  MyNode.prototype.getConnectionPos = function (is_input, slot, out) {
+    return this._layoutGetConnectionPos.call(this, is_input, slot, out);
+  };
+  MyNode.prototype.onExecute = function () {
+    var intensity = getWidgetInputValue(this, 0);
+    var factor = getWidgetInputValue(this, 1);
+    var cells = this.getInputData(2);        // Slot 2 (after 2 widgets)
+    var grad1 = this.getInputData(3);        // Slot 3
+    var grad2 = this.getInputData(4);        // Slot 4
+    // Process...
+    this.setOutputData(0, cells);
+  };
+  LiteGraph.registerNodeType("deform/MyBottomInputNode", MyNode);
+}
+```
+
 ### Integration Steps (same for all nodes)
 
 1. Create `js/nodes/my_node.js` with either template above
@@ -167,7 +206,8 @@ function registerMyMergeNode() {
 **From `node_helpers.js`:**
 - `addWidgetInputs(node, defs)` — Add widget + input slot pairs
 - `getWidgetInputValue(node, index)` — Read connected input or fallback to widget
-- `widgetInputConnectionPos(node, is_input, slot, out, numNonWidgetInputs)` — Position input/output dots
+- `widgetInputConnectionPos(node, is_input, slot, out, numNonWidgetInputs)` — Position input/output dots (for non-widget inputs BEFORE widgets)
+- `layoutNodeWithBottomInputs(numWidgets, numNonWidgetInputsAfter)` — Returns `{ getConnectionPos, recommendedSize }` for nodes with widget inputs + non-widget inputs at bottom. Automatically calculates proper spacing to prevent overlap.
 
 **From `Voronoi` (geometric algorithms):**
 - `Voronoi.parsePathPoints(d)` — Extract `[[x,y], ...]` from SVG path data
@@ -194,7 +234,7 @@ Nodes are organized by semantic function. When adding a new node, place it in th
   - `Line`: Single line primitive
 
 - **`deform/*`**: Transform cell geometry in-place
-  - `LineCrackle`: Jitters edges based on gradient
+  - `LineCrackle`: Jitters edges based on amplitude gradient + noise texture gradient
   - `Smooth`: Catmull-Rom spline smoothing
   - `ClipBoundary`: Clips cells to rectangular or circular region
 
@@ -203,6 +243,7 @@ Nodes are organized by semantic function. When adding a new node, place it in th
 
 - **`gradient/*`**: Produce/modify gradient objects `{tone(x,y)}`
   - `Linear`, `Radial`: Base gradients
+  - `PerlinNoise`: FBM Perlin noise texture (seed, noise_scale, octaves, persistence, lacunarity)
   - `Gamma`, `Invert`, `Sine`: Gradient modifiers
   - `Preview`: Visualizes gradient field
 

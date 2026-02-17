@@ -190,6 +190,62 @@ function registerSineNode() {
   LiteGraph.registerNodeType("gradient/Sine", SineNode);
 }
 
+function registerPerlinNoiseNode() {
+  function PerlinNoiseNode() {
+    addWidgetInputs(this, [
+      { name: "seed",         type: 0, widgetType: "number", default: 42,    options: { min: 0, max: 99999, step: 1 } },
+      { name: "noise_scale",  type: 0, widgetType: "number", default: 120,   options: { min: 1, max: 1000, step: 1 } },
+      { name: "octaves",      type: 0, widgetType: "number", default: 3,     options: { min: 1, max: 10, step: 1 } },
+      { name: "persistence",  type: 0, widgetType: "number", default: 0.5,   options: { min: 0, max: 1, step: 0.05 } },
+      { name: "lacunarity",   type: 0, widgetType: "number", default: 2.0,   options: { min: 1, max: 4, step: 0.1 } },
+    ]);
+    this.addOutput("gradient", 0);
+    this.size = [210, 140];
+    this._perlin = null;
+    this._lastKey = "";
+  }
+
+  PerlinNoiseNode.title = "Perlin Noise";
+
+  PerlinNoiseNode.prototype.getConnectionPos = function (is_input, slot, out) {
+    return widgetInputConnectionPos(this, is_input, slot, out);
+  };
+
+  PerlinNoiseNode.prototype.onExecute = function () {
+    var seed = getWidgetInputValue(this, 0);
+    var noiseScale = getWidgetInputValue(this, 1) + 0.001;  // epsilon to prevent grid alignment
+    var octaves = getWidgetInputValue(this, 2);
+    var persistence = getWidgetInputValue(this, 3);
+    var lacunarity = getWidgetInputValue(this, 4);
+
+    // Cache perlin object based on seed
+    var key = seed + ":" + octaves + ":" + persistence + ":" + lacunarity;
+    if (this._lastKey !== key) {
+      this._perlin = new Voronoi.Perlin2D(seed);
+      this._lastKey = key;
+    }
+
+    var perlin = this._perlin;
+    var sc = Math.max(1e-6, noiseScale);
+
+    this.setOutputData(0, {
+      kind: "perlin_noise",
+      seed: seed,
+      noiseScale: noiseScale,
+      octaves: octaves,
+      persistence: persistence,
+      lacunarity: lacunarity,
+      tone: function (x, y) {
+        var nval = Voronoi.fbmNoise(perlin, x / sc, y / sc, octaves, persistence, lacunarity);
+        return (nval + 1) * 0.5;  // Normalize from [-1, 1] to [0, 1]
+      }
+    });
+  };
+
+  LiteGraph.registerNodeType("gradient/PerlinNoise", PerlinNoiseNode);
+}
+
+
 function registerGradientPreviewNode() {
   function GradientPreviewNode() {
     addWidgetInputs(this, [

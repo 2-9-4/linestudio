@@ -100,3 +100,65 @@ function widgetInputConnectionPos(node, is_input, slot, out, extraInputs) {
   }
   return out;
 }
+
+// Helper for nodes with widget inputs followed by non-widget inputs at the bottom.
+// Returns { getConnectionPos, recommendedSize }
+// numWidgets = number of widget inputs (added via addWidgetInputs)
+// numNonWidgetInputsAfter = number of non-widget inputs placed below widgets
+// This ensures widget dots align with sliders and bottom inputs don't overlap.
+function layoutNodeWithBottomInputs(numWidgets, numNonWidgetInputsAfter) {
+  var H = LiteGraph.NODE_WIDGET_HEIGHT; // 20
+  var gap = 4;
+  var widgetSpacing = H + gap;  // 24px per widget row
+
+  // Calculate where widgets end (they start at y=2)
+  var widgetsEndY = 2 + numWidgets * widgetSpacing;  // Roughly 2 + 72 = 74 for 3 widgets
+
+  // Non-widget inputs start after widgets + padding
+  var bottomInputsStartY = widgetsEndY + 15;  // 15px padding after widgets
+  var bottomInputSpacing = 25;  // px between input slot dots
+
+  // Calculate total height needed
+  var bottomInputsEndY = bottomInputsStartY + (numNonWidgetInputsAfter - 1) * bottomInputSpacing;
+  var recommendedHeight = Math.max(150, bottomInputsEndY + 15);  // +15 for bottom margin
+
+  // Build getConnectionPos function
+  var getPos = function (is_input, slot, out) {
+    out = out || new Float32Array(2);
+
+    if (is_input) {
+      if (slot < numWidgets) {
+        // Widget-aligned inputs: align with widget row centers
+        var widgetIndex = slot;
+        var widgetY = 2 + widgetIndex * widgetSpacing + H * 0.5;  // Center of widget row
+        out[0] = this.pos[0];
+        out[1] = this.pos[1] + widgetY;
+        return out;
+      }
+
+      // Non-widget inputs at bottom: calculate from top-down
+      var nonWidgetIndex = slot - numWidgets;
+      var inputY = bottomInputsStartY + nonWidgetIndex * bottomInputSpacing;
+      out[0] = this.pos[0];
+      out[1] = this.pos[1] + inputY;
+      return out;
+    }
+
+    // Outputs on right side
+    var numOutputs = this.outputs ? this.outputs.length : 1;
+    if (numOutputs === 1) {
+      out[0] = this.pos[0] + this.size[0];
+      out[1] = this.pos[1] + this.size[1] - 10;
+    } else {
+      var spacing = this.size[1] / (numOutputs + 1);
+      out[0] = this.pos[0] + this.size[0];
+      out[1] = this.pos[1] + spacing * (slot + 1);
+    }
+    return out;
+  };
+
+  return {
+    getConnectionPos: getPos,
+    recommendedSize: [210, recommendedHeight]
+  };
+}

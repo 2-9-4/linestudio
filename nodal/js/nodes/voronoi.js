@@ -74,55 +74,49 @@ function registerVoronoiFractureNode() {
 function registerLineCrackleNode() {
   function LineCrackleNode() {
     addWidgetInputs(this, [
-      { name: "jitter_min",  type: 0, widgetType: "number", default: 0.4, options: { min: 0, max: 20, step: 0.1 } },
-      { name: "jitter_max",  type: 0, widgetType: "number", default: 6.0, options: { min: 0, max: 50, step: 0.1 } },
-      { name: "noise_scale", type: 0, widgetType: "number", default: 120, options: { min: 1, max: 1000, step: 1 } },
-      { name: "segment",     type: 0, widgetType: "number", default: 6,   options: { min: 1, max: 30, step: 1 } },
-      { name: "seed",        type: 0, widgetType: "number", default: 43,  options: { min: 0, max: 99999, step: 1 } },
+      { name: "jitter_min", type: 0, widgetType: "number", default: 0.4, options: { min: 0, max: 20, step: 0.1 } },
+      { name: "jitter_max", type: 0, widgetType: "number", default: 6.0, options: { min: 0, max: 50, step: 0.1 } },
+      { name: "segment",    type: 0, widgetType: "number", default: 6,   options: { min: 1, max: 30, step: 1 } },
     ]);
     // Non-widget inputs at bottom
     this.addInput("cells", 0);
-    this.addInput("gradient", 0);
+    this.addInput("amplitude", 0);
+    this.addInput("noise", 0);
     this.addOutput("svg_element", 0);
-    this.size = [210, 180];
+
+    // Use layout helper for robust positioning
+    var layout = layoutNodeWithBottomInputs(3, 3);
+    this.size = layout.recommendedSize;
+    this._layoutGetConnectionPos = layout.getConnectionPos;
   }
 
   LineCrackleNode.title = "Line Crackle";
 
   LineCrackleNode.prototype.getConnectionPos = function (is_input, slot, out) {
-    out = out || new Float32Array(2);
-    if (is_input && slot === 5) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 30;
-      return out;
-    }
-    if (is_input && slot === 6) {
-      out[0] = this.pos[0];
-      out[1] = this.pos[1] + this.size[1] - 10;
-      return out;
-    }
-    return widgetInputConnectionPos(this, is_input, slot, out);
+    return this._layoutGetConnectionPos.call(this, is_input, slot, out);
   };
 
   LineCrackleNode.prototype.onExecute = function () {
-    var cells    = this.getInputData(5);
-    var gradient = this.getInputData(6);
+    var cells           = this.getInputData(3);
+    var ampGradient     = this.getInputData(4);
+    var noiseGradient   = this.getInputData(5);
 
     if (!cells || !cells.length) {
       this.setOutputData(0, []);
       return;
     }
-    if (!gradient) {
-      gradient = { kind: "uniform", tone: function () { return 0.5; } };
+
+    if (!ampGradient) {
+      ampGradient = { kind: "uniform", tone: function () { return 0.5; } };
+    }
+    if (!noiseGradient) {
+      noiseGradient = { kind: "uniform", tone: function () { return 0.5; } };
     }
 
-    var jitterMin  = getWidgetInputValue(this, 0);
-    var jitterMax  = getWidgetInputValue(this, 1);
-    var noiseScale = getWidgetInputValue(this, 2) + 0.001; // Add epsilon to break integer grid alignment
-    var segment    = getWidgetInputValue(this, 3);
-    var seed       = getWidgetInputValue(this, 4);
+    var jitterMin = getWidgetInputValue(this, 0);
+    var jitterMax = getWidgetInputValue(this, 1);
+    var segment   = getWidgetInputValue(this, 2);
 
-    var perlin = new Voronoi.Perlin2D(seed);
     var result = [];
 
     for (var ci = 0; ci < cells.length; ci++) {
@@ -134,9 +128,9 @@ function registerLineCrackleNode() {
       for (var ei = 0; ei < poly.length; ei++) {
         var a = poly[ei];
         var b = poly[(ei + 1) % poly.length];
-        var pts = Voronoi.jitterEdge(
-          a, b, gradient, perlin, noiseScale, 3, 0.5, 2.0,
-          jitterMin, jitterMax, 1.0, "dark", segment
+        var pts = jitterEdgeWithGradients(
+          a, b, ampGradient, noiseGradient, 1.0, "dark", segment,
+          jitterMin, jitterMax
         );
         if (ei > 0 && pts.length > 0) pts = pts.slice(1);
         for (var pi = 0; pi < pts.length; pi++) jittered.push(pts[pi]);
@@ -153,6 +147,33 @@ function registerLineCrackleNode() {
 
     this.setOutputData(0, result);
   };
+
+  // Helper: jitter edge using amplitude and noise gradients
+  function jitterEdgeWithGradients(a, b, ampGradient, noiseGradient, gamma, mode, segment, minAmp, maxAmp) {
+    var ax = a[0], ay = a[1], bx = b[0], by = b[1];
+    var dx = bx - ax, dy = by - ay;
+    var length = Math.hypot(dx, dy);
+    if (length <= 1e-6) return [a];
+    var ux = dx / length, uy = dy / length;
+    var nx = -uy, ny = ux;
+    var step = Math.max(1, segment);
+    var steps = Math.max(2, Math.floor(length / step) + 1);
+    var pts = [];
+    for (var i = 0; i < steps; i++) {
+      var t = i / (steps - 1);
+      var px = ax + dx * t;
+      var py = ay + dy * t;
+      // Amplitude modulation from ampGradient
+      var ampTone = Voronoi.clamp(ampGradient.tone(px, py), 0, 1);
+      var w = mode === "dark" ? ampTone : (1 - ampTone);
+      var amp = minAmp + (maxAmp - minAmp) * Math.pow(w, gamma);
+      // Noise from noiseGradient
+      var nval = Voronoi.clamp(noiseGradient.tone(px, py), 0, 1) * 2 - 1;  // Convert back to [-1, 1]
+      var offset = nval * amp;
+      pts.push([px + nx * offset, py + ny * offset]);
+    }
+    return pts;
+  }
 
   LiteGraph.registerNodeType("deform/LineCrackle", LineCrackleNode);
 }
