@@ -29,17 +29,17 @@ function registerClipBoundaryNode() {
 
   // Clip polygon ([x,y] arrays) to axis-aligned rect [x0,y0]-[x1,y1]
   function clipPolyToRect(poly, x0, y0, x1, y1) {
-    // left edge
-    poly = Voronoi.clipPolygonHalfplane(poly, 1, 0, x0);
+    // left edge (x >= x0)
+    poly = Voronoi.clipPolygonHalfplane(poly, -1, 0, -x0);
     if (poly.length < 3) return poly;
-    // right edge
-    poly = Voronoi.clipPolygonHalfplane(poly, -1, 0, -x1);
+    // right edge (x <= x1)
+    poly = Voronoi.clipPolygonHalfplane(poly, 1, 0, x1);
     if (poly.length < 3) return poly;
-    // top edge
-    poly = Voronoi.clipPolygonHalfplane(poly, 0, 1, y0);
+    // top edge (y >= y0)
+    poly = Voronoi.clipPolygonHalfplane(poly, 0, -1, -y0);
     if (poly.length < 3) return poly;
-    // bottom edge
-    poly = Voronoi.clipPolygonHalfplane(poly, 0, -1, -y1);
+    // bottom edge (y <= y1)
+    poly = Voronoi.clipPolygonHalfplane(poly, 0, 1, y1);
     return poly;
   }
 
