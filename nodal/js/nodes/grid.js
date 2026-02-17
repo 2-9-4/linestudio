@@ -63,6 +63,7 @@ function registerHexGridNode() {
     this.addWidget("combo", "shape", "hexagon", function () {}, { values: ["hexagon", "circle"] });
     this.addOutput("svg_element", 0);
     this.size = [210, 180];
+    this.serialize_widgets = true;
   }
 
   HexGridNode.title = "Hex Grid";

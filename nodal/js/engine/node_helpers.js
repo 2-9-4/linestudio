@@ -11,6 +11,7 @@ function addWidgetInputs(node, defs) {
   }
   node.widgets_up = true;
   node._widgetInputCount = defs.length;
+  node.serialize_widgets = true;
 }
 
 // Read value: use connected input if present, otherwise fall back to widget.

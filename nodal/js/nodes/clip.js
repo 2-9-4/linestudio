@@ -13,6 +13,7 @@ function registerClipBoundaryNode() {
     this.addInput("cells", 0);
     this.addOutput("svg_element", 0);
     this.size = [210, 170];
+    this.serialize_widgets = true;
   }
 
   ClipBoundaryNode.title = "Clip Boundary";

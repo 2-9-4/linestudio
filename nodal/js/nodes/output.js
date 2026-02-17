@@ -11,6 +11,7 @@ function registerOutputNode() {
     this.addInput("elements", 0);
     this.size = [210, 150];
     this.title = "SVG Output";
+    this.serialize_widgets = true;
   }
 
   SVGOutputNode.title = "SVG Output";
