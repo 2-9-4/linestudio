@@ -28,7 +28,9 @@ function registerLineNode() {
     var y2     = getWidgetInputValue(this, 3);
     var stroke = getWidgetInputValue(this, 4);
     var sw     = getWidgetInputValue(this, 5);
-    this.setOutputData(0, svgLine(x1, y1, x2, y2, stroke, sw));
+    // Output as cell object array format (compatible with deform nodes)
+    var d = "M " + x1.toFixed(2) + " " + y1.toFixed(2) + " L " + x2.toFixed(2) + " " + y2.toFixed(2);
+    this.setOutputData(0, [{ d: d, stroke: stroke, strokeWidth: String(sw) }]);
   };
 
   LiteGraph.registerNodeType("generate/Line", LineNode);

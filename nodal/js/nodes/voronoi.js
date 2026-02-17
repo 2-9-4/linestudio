@@ -109,7 +109,7 @@ function registerLineCrackleNode() {
     for (var ci = 0; ci < cells.length; ci++) {
       var cell = cells[ci];
       var poly = cell.points || Voronoi.parsePathPoints(cell.d);
-      if (poly.length < 3) continue;
+      if (poly.length < 2) continue;
 
       var jittered = [];
       for (var ei = 0; ei < poly.length; ei++) {

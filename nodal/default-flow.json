@@ -1,6 +1,6 @@
 {
   "last_node_id": 13,
-  "last_link_id": 19,
+  "last_link_id": 20,
   "nodes": [
     {
       "id": 1,
@@ -135,53 +135,6 @@
         42,
         "#000000",
         0.5
-      ]
-    },
-    {
-      "id": 9,
-      "type": "color/CellColors",
-      "pos": [
-        1406,
-        150
-      ],
-      "size": [
-        210,
-        80
-      ],
-      "flags": {},
-      "order": 9,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "colors",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "seed",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "cells",
-          "type": 0,
-          "link": 9
-        }
-      ],
-      "outputs": [
-        {
-          "name": "svg_element",
-          "type": 0,
-          "links": [
-            10
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        3,
-        44
       ]
     },
     {
@@ -570,7 +523,8 @@
           "type": 0,
           "links": [
             18,
-            19
+            19,
+            20
           ],
           "slot_index": 0
         }
@@ -578,6 +532,59 @@
       "properties": {},
       "widgets_values": [
         2.1
+      ]
+    },
+    {
+      "id": 9,
+      "type": "color/CellColors",
+      "pos": [
+        1406,
+        150
+      ],
+      "size": [
+        210,
+        129
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "colors",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 9
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            10
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        4,
+        44,
+        "gradient"
       ]
     }
   ],
@@ -660,6 +667,14 @@
       0,
       4,
       4,
+      0
+    ],
+    [
+      20,
+      13,
+      0,
+      9,
+      3,
       0
     ]
   ],
