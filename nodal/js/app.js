@@ -25,6 +25,7 @@
   registerFisheyeNode();
   registerRotateNode();
   registerColorAssignNode();
+  registerHatchFillNode();
   registerCombineSVGsNode();
   registerOutputNode();
 
