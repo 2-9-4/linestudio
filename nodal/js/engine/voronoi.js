@@ -133,14 +133,6 @@ var Voronoi = (function () {
     return a * 0.5;
   }
 
-  function polygonPath(poly) {
-    if (poly.length < 2) return "";
-    var d = "M " + poly[0][0].toFixed(2) + " " + poly[0][1].toFixed(2);
-    for (var i = 1; i < poly.length; i++) {
-      d += " L " + poly[i][0].toFixed(2) + " " + poly[i][1].toFixed(2);
-    }
-    return d + " Z";
-  }
 
   // --- Gradient tone helpers ---
   function spacingForTone(tone, minS, maxS, gamma, mode) {
@@ -305,46 +297,6 @@ var Voronoi = (function () {
     return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
-  // --- SVG cell parsing ---
-  // Parses our SVG cell format: a <g> containing <path> elements.
-  // Returns array of { d, stroke, strokeWidth, points }
-  function parseCellSvg(svgStr) {
-    var paths = [];
-    var re = /<path\s+([^>]*?)\/>/g;
-    var match;
-    while ((match = re.exec(svgStr)) !== null) {
-      var attr = match[1];
-      var d = (attr.match(/d="([^"]*)"/) || [])[1] || "";
-      var stroke = (attr.match(/stroke="([^"]*)"/) || [])[1] || null;
-      var sw = (attr.match(/stroke-width="([^"]*)"/) || [])[1] || null;
-      paths.push({ d: d, stroke: stroke, strokeWidth: sw, points: parsePathPoints(d) });
-    }
-    return paths;
-  }
-
-  // Extract coordinate pairs from "M x y L x y ... Z" path data
-  function parsePathPoints(d) {
-    var nums = d.match(/[-+]?\d*\.?\d+/g);
-    if (!nums) return [];
-    var pts = [];
-    for (var i = 0; i + 1 < nums.length; i += 2) {
-      pts.push([parseFloat(nums[i]), parseFloat(nums[i + 1])]);
-    }
-    return pts;
-  }
-
-  // Rebuild a <g> of <path> elements from parsed cell array
-  function buildCellSvg(cells, defaultStroke, defaultStrokeWidth) {
-    var svg = '<g fill="none" stroke-linejoin="round">';
-    for (var i = 0; i < cells.length; i++) {
-      var c = cells[i];
-      var s = c.stroke || defaultStroke || "#000";
-      var sw = c.strokeWidth || defaultStrokeWidth || "0.5";
-      svg += '<path d="' + c.d + '" stroke="' + s + '" stroke-width="' + sw + '"/>';
-    }
-    svg += '</g>';
-    return svg;
-  }
 
   // --- Public API ---
   return {
@@ -359,14 +311,13 @@ var Voronoi = (function () {
     computeCells: computeCells,
     clipPolygonHalfplane: clipPolygonHalfplane,
     polygonArea: polygonArea,
-    polygonPath: polygonPath,
+    polygonPath: CellHelpers.polygonPath,
     spacingForTone: spacingForTone,
     jitterEdge: jitterEdge,
     jitterAmplitude: jitterAmplitude,
     boundaryContains: boundaryContains,
     paletteColors: paletteColors,
-    parseCellSvg: parseCellSvg,
-    parsePathPoints: parsePathPoints,
-    buildCellSvg: buildCellSvg
+    parsePathPoints: CellHelpers.parsePathPoints,
+    buildCellSvg: CellHelpers.buildCellSvg
   };
 })();
