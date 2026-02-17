@@ -24,6 +24,7 @@
   registerSmoothNode();
   registerFisheyeNode();
   registerRotateNode();
+  registerColorAssignNode();
   registerCombineSVGsNode();
   registerOutputNode();
 
