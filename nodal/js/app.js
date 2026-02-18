@@ -28,6 +28,7 @@
   registerRotateNode();
   registerColorAssignNode();
   registerHatchFillNode();
+  registerOffsetNode();
   registerSpiralNode();
   registerCirclePackingNode();
   registerHalftoneDitherNode();
