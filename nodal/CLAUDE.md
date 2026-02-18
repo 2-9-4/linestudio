@@ -341,8 +341,14 @@ Nodes are organized by semantic function. When adding a new node, place it in th
   - `Rotate`, `Fisheye`: Spatial transformations
   - `Meandering`: Adds meandering to edges based on gradients
 
+- **`attribute/*`**: Extract per-cell numeric properties (cells in, parallel number array out)
+  - `Area`: Absolute polygon area via shoelace formula
+  - `Perimeter`: Total edge length
+  - `PointCount`: Number of vertices in each cell's path
+
 - **`color/*`**: Modify cell appearance (stroke/fill)
   - `CellColors`: Assigns random palette colors to cells
+  - `BucketColors`: Assigns palette colors by histogram bucket index
 
 - **`gradient/*`**: Produce/modify gradient objects `{tone(x,y)}`
   - `Linear`, `Radial`: Base gradients
@@ -355,6 +361,8 @@ Nodes are organized by semantic function. When adding a new node, place it in th
 
 - **`util/*`**: Utility/merge operations
   - `CombineSVGs`: Merges 2-4 cell arrays into one output
+  - `Histogram`: Bins cells into N buckets by attribute values, outputs `{cells, buckets, numBuckets}`
+  - `BucketFilter`: Keeps only cells in a specified bucket range
 
 ### Creating New Categories
 

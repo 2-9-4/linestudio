@@ -32,6 +32,12 @@
   registerHalftoneDitherNode();
   registerCombineSVGsNode();
   registerFilterMergeSmallSegmentsNode();
+  registerAreaAttributeNode();
+  registerPerimeterAttributeNode();
+  registerPointCountAttributeNode();
+  registerHistogramNode();
+  registerBucketColorsNode();
+  registerBucketFilterNode();
   registerOutputNode();
 
   // Create graph and canvas
