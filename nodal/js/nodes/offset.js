@@ -72,10 +72,8 @@ function registerOffsetNode() {
           stroke: cell.stroke,
           strokeWidth: cell.strokeWidth
         });
-      } else {
-        // If offset fails or results in degenerate polygon, keep original
-        result.push(cell);
       }
+      // If offset fails or self-intersects, cell disappears (skip it entirely)
     }
 
     this.setOutputData(0, result);
@@ -102,6 +100,24 @@ function offsetPolygon(points, distance) {
     return points;
   }
 
+  // First, clean degenerate points (consecutive duplicates or near-duplicates)
+  var cleanPoints = [];
+  for (var i = 0; i < points.length; i++) {
+    var p = points[i];
+    var prev = cleanPoints.length > 0 ? cleanPoints[cleanPoints.length - 1] : null;
+    if (!prev || Math.sqrt((p[0] - prev[0]) ** 2 + (p[1] - prev[1]) ** 2) > 1e-6) {
+      cleanPoints.push(p);
+    }
+  }
+  points = cleanPoints;
+
+  if (points.length < 3) {
+    return null;  // Degenerate polygon
+  }
+
+  // Compute original area to detect self-intersection later
+  var originalArea = Math.abs(computeSignedArea(points));
+
   var n = points.length;
 
   // Step 1: Compute offset vertices by extending edges and finding intersections
@@ -116,7 +132,11 @@ function offsetPolygon(points, distance) {
     var dy = p1[1] - p0[1];
     var edgeLen = Math.sqrt(dx * dx + dy * dy);
 
-    if (edgeLen < 1e-6) continue;  // Skip degenerate edges
+    if (edgeLen < 1e-6) {
+      // Should not happen after cleaning, but handle safely
+      offsetLines.push(null);
+      continue;
+    }
 
     // Perpendicular direction (outward normal for CCW polygon)
     // For CCW, normal is (-dy, dx) normalized
@@ -137,6 +157,8 @@ function offsetPolygon(points, distance) {
     var line1 = offsetLines[i];
     var line2 = offsetLines[(i + 1) % n];
 
+    if (!line1 || !line2) continue;  // Skip degenerate edges
+
     // Find intersection of line1 (extended) and line2 (extended)
     var intersection = lineIntersection(
       line1.p0, line1.p1,
@@ -151,7 +173,29 @@ function offsetPolygon(points, distance) {
     }
   }
 
-  return offsetPoints.length >= 3 ? offsetPoints : null;
+  // Validate result: if area is too small or inverted, polygon has self-intersected
+  // Skip it so the cell disappears gracefully as inset increases
+  if (offsetPoints.length >= 3) {
+    var resultArea = Math.abs(computeSignedArea(offsetPoints));
+    // If area shrunk to less than 1% of original, polygon folded on itself
+    if (resultArea > originalArea * 0.01) {
+      return offsetPoints;
+    }
+  }
+
+  // Self-intersecting or degenerate result—skip this cell
+  return null;
+}
+
+// Compute signed area of polygon (shoelace formula)
+function computeSignedArea(points) {
+  var area = 0;
+  for (var i = 0; i < points.length; i++) {
+    var p0 = points[i];
+    var p1 = points[(i + 1) % points.length];
+    area += p0[0] * p1[1] - p1[0] * p0[1];
+  }
+  return area * 0.5;
 }
 
 // Find intersection of two lines defined by (p0, p1) and (p2, p3)
