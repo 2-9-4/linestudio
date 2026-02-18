@@ -3,18 +3,12 @@ function registerOffsetNode() {
   var layout = layoutNodeWithBottomInputs(1, 2, 1);  // 1 widget input (distance) + 1 extra widget (mode) + 2 non-widget inputs
 
   function OffsetNode() {
-    // Mode combo (not connectable)
     this.addWidget("combo", "mode", "Fixed", { values: ["Fixed", "Gradient"] });
-
-    // Distance widget input
     addWidgetInputs(this, [
-      { name: "distance", type: 0, widgetType: "number", default: 5, options: { min: -100, max: 100, step: 1 } }
+      { name: "distance", type: 0, widgetType: "number", default: -5, options: { min: -100, max: 100, step: 1 } }
     ]);
-
-    // Non-widget inputs
     this.addInput("cells", 0);
     this.addInput("gradient", 0);
-
     this.addOutput("svg_element", 0);
     this.size = [210, layout.minHeight];
   }
@@ -23,13 +17,10 @@ function registerOffsetNode() {
   OffsetNode.min_height = layout.minHeight;
   OffsetNode.prototype.getConnectionPos = layout.getConnectionPos;
 
-  OffsetNode.prototype.onExecute = function() {
-    var mode = this.widgets[0].value;  // mode combo (widget 0)
-
-    // distance: input slot 0 with fallback to widget 1
+  OffsetNode.prototype.onExecute = function () {
+    var mode = this.widgets[0].value;
     var distanceConnected = this.getInputData(0);
     var distance = (distanceConnected != null) ? distanceConnected : this.widgets[1].value;
-
     var cells = this.getInputData(1);
     var gradient = this.getInputData(2);
 
@@ -38,9 +29,8 @@ function registerOffsetNode() {
       return;
     }
 
-    // Fallback gradient if not provided
     if (!gradient) {
-      gradient = { tone: function() { return 0.5; } };
+      gradient = { tone: function () { return 0.5; } };
     }
 
     var result = [];
@@ -49,31 +39,27 @@ function registerOffsetNode() {
       var cell = cells[i];
       var points = Voronoi.parsePathPoints(cell.d);
 
-      // Skip open paths (less than 3 points or not closed)
       if (!points || points.length < 3) {
         result.push(cell);
         continue;
       }
 
-      // Determine offset amount for this cell
       var offsetDist = distance;
       if (mode === "Gradient") {
-        var centroid = computeCentroid(points);
+        var centroid = offsetCentroid(points);
         var tone = Voronoi.clamp(gradient.tone(centroid[0], centroid[1]), 0, 1);
         offsetDist = distance * tone;
       }
 
-      // Offset the polygon
       var offsetPoints = offsetPolygon(points, offsetDist);
       if (offsetPoints && offsetPoints.length >= 3) {
-        var newD = Voronoi.polygonPath(offsetPoints);
         result.push({
-          d: newD,
+          d: Voronoi.polygonPath(offsetPoints),
           stroke: cell.stroke,
           strokeWidth: cell.strokeWidth
         });
       }
-      // If offset fails or self-intersects, cell disappears (skip it entirely)
+      // Cell collapsed entirely — omit from output
     }
 
     this.setOutputData(0, result);
@@ -82,141 +68,178 @@ function registerOffsetNode() {
   LiteGraph.registerNodeType("deform/Offset", OffsetNode);
 }
 
-// Compute centroid of a point array
-function computeCentroid(points) {
-  if (!points || points.length === 0) return [0, 0];
-  var cx = 0, cy = 0;
-  for (var i = 0; i < points.length; i++) {
-    cx += points[i][0];
-    cy += points[i][1];
-  }
-  return [cx / points.length, cy / points.length];
-}
+// --- Polygon offset algorithm ---
 
-// Offset a closed polygon by distance (positive = outward, negative = inward)
-// Uses parallel offset algorithm: offset each edge, then find intersections
 function offsetPolygon(points, distance) {
-  if (!points || points.length < 3 || distance === 0) {
-    return points;
-  }
+  if (!points || points.length < 3 || distance === 0) return points;
 
-  // First, clean degenerate points (consecutive duplicates or near-duplicates)
-  var cleanPoints = [];
+  // Clean consecutive duplicate points
+  var clean = [];
   for (var i = 0; i < points.length; i++) {
     var p = points[i];
-    var prev = cleanPoints.length > 0 ? cleanPoints[cleanPoints.length - 1] : null;
-    if (!prev || Math.sqrt((p[0] - prev[0]) ** 2 + (p[1] - prev[1]) ** 2) > 1e-6) {
-      cleanPoints.push(p);
+    var prev = clean.length > 0 ? clean[clean.length - 1] : null;
+    if (!prev || (p[0] - prev[0]) * (p[0] - prev[0]) + (p[1] - prev[1]) * (p[1] - prev[1]) > 1e-12) {
+      clean.push(p);
     }
   }
-  points = cleanPoints;
+  if (clean.length < 3) return null;
 
-  if (points.length < 3) {
-    return null;  // Degenerate polygon
-  }
+  var origArea = offsetSignedArea(clean);
+  var origSign = origArea > 0 ? 1 : -1;
 
-  // Compute original area to detect self-intersection later
-  var originalArea = Math.abs(computeSignedArea(points));
-
-  var n = points.length;
-
-  // Step 1: Compute offset vertices by extending edges and finding intersections
-  var offsetLines = [];
-
+  // Step 1: Compute raw offset — parallel-shift each edge, intersect adjacent pairs
+  var n = clean.length;
+  var normals = [];
   for (var i = 0; i < n; i++) {
-    var p0 = points[i];
-    var p1 = points[(i + 1) % n];
-
-    // Edge vector
+    var p0 = clean[i];
+    var p1 = clean[(i + 1) % n];
     var dx = p1[0] - p0[0];
     var dy = p1[1] - p0[1];
-    var edgeLen = Math.sqrt(dx * dx + dy * dy);
-
-    if (edgeLen < 1e-6) {
-      // Should not happen after cleaning, but handle safely
-      offsetLines.push(null);
-      continue;
-    }
-
-    // Perpendicular direction (outward normal for CCW polygon)
-    // For CCW, normal is (-dy, dx) normalized
-    var nx = -dy / edgeLen;
-    var ny = dx / edgeLen;
-
-    // Offset edge endpoints
-    var offsetP0 = [p0[0] + nx * distance, p0[1] + ny * distance];
-    var offsetP1 = [p1[0] + nx * distance, p1[1] + ny * distance];
-
-    offsetLines.push({ p0: offsetP0, p1: offsetP1 });
-  }
-
-  // Step 2: Find intersections of adjacent offset edges
-  var offsetPoints = [];
-
-  for (var i = 0; i < n; i++) {
-    var line1 = offsetLines[i];
-    var line2 = offsetLines[(i + 1) % n];
-
-    if (!line1 || !line2) continue;  // Skip degenerate edges
-
-    // Find intersection of line1 (extended) and line2 (extended)
-    var intersection = lineIntersection(
-      line1.p0, line1.p1,
-      line2.p0, line2.p1
-    );
-
-    if (intersection) {
-      offsetPoints.push(intersection);
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-12) {
+      normals.push([0, 0]);
     } else {
-      // If lines are parallel or degenerate, use endpoint
-      offsetPoints.push(line1.p1);
+      normals.push([-dy / len, dx / len]);
     }
   }
 
-  // Validate result: if area is too small or inverted, polygon has self-intersected
-  // Skip it so the cell disappears gracefully as inset increases
-  if (offsetPoints.length >= 3) {
-    var resultArea = Math.abs(computeSignedArea(offsetPoints));
-    // If area shrunk to less than 1% of original, polygon folded on itself
-    if (resultArea > originalArea * 0.01) {
-      return offsetPoints;
-    }
+  // Build offset edge pairs
+  var oEdges = [];
+  for (var i = 0; i < n; i++) {
+    var p0 = clean[i];
+    var p1 = clean[(i + 1) % n];
+    var nx = normals[i][0] * distance;
+    var ny = normals[i][1] * distance;
+    oEdges.push({
+      p0: [p0[0] + nx, p0[1] + ny],
+      p1: [p1[0] + nx, p1[1] + ny]
+    });
   }
 
-  // Self-intersecting or degenerate result—skip this cell
+  // Find intersection of each adjacent pair of offset edges → raw offset vertices
+  var raw = [];
+  for (var i = 0; i < n; i++) {
+    var e1 = oEdges[i];
+    var e2 = oEdges[(i + 1) % n];
+    var pt = offsetLineIntersect(e1.p0, e1.p1, e2.p0, e2.p1);
+    raw.push(pt || e1.p1);
+  }
+
+  if (raw.length < 3) return null;
+
+  // Step 2: Remove self-intersections by detecting non-adjacent edge crossings
+  var result = removeSelfIntersections(raw, origSign);
+
+  if (!result || result.length < 3) return null;
+
+  // Final winding check — if it flipped, the polygon fully collapsed
+  var resultSign = offsetSignedArea(result) > 0 ? 1 : -1;
+  if (resultSign !== origSign) return null;
+
+  return result;
+}
+
+// Iteratively find and resolve self-intersections.
+// When two non-adjacent edges cross, split into two loops and keep the one
+// with the correct winding (same as original). Repeat until clean.
+function removeSelfIntersections(points, origSign) {
+  var maxIter = points.length;  // safety bound
+
+  for (var iter = 0; iter < maxIter; iter++) {
+    var n = points.length;
+    if (n < 3) return null;
+
+    var found = false;
+
+    for (var i = 0; i < n && !found; i++) {
+      var a = points[i];
+      var b = points[(i + 1) % n];
+
+      for (var j = i + 2; j < n; j++) {
+        // Skip the pair that wraps around (edge n-1 is adjacent to edge 0)
+        if (i === 0 && j === n - 1) continue;
+
+        var c = points[j];
+        var d = points[(j + 1) % n];
+
+        var inter = offsetSegmentIntersect(a, b, c, d);
+        if (!inter) continue;
+
+        // Split into two loops at the intersection point
+        // Loop 1: inter → vertices (i+1 .. j) → inter
+        var loop1 = [inter];
+        for (var k = i + 1; k <= j; k++) loop1.push(points[k]);
+
+        // Loop 2: inter → vertices (j+1 .. n-1, 0 .. i) → inter
+        var loop2 = [inter];
+        for (var k = j + 1; k < n; k++) loop2.push(points[k]);
+        for (var k = 0; k <= i; k++) loop2.push(points[k]);
+
+        // Keep the loop whose winding matches the original
+        var s1 = offsetSignedArea(loop1) > 0 ? 1 : -1;
+        var s2 = offsetSignedArea(loop2) > 0 ? 1 : -1;
+
+        if (s1 === origSign && s2 !== origSign) {
+          points = loop1;
+        } else if (s2 === origSign && s1 !== origSign) {
+          points = loop2;
+        } else {
+          // Both same winding — keep the larger
+          points = Math.abs(offsetSignedArea(loop1)) >= Math.abs(offsetSignedArea(loop2))
+            ? loop1 : loop2;
+        }
+
+        found = true;
+        break;
+      }
+    }
+
+    if (!found) break;  // No more self-intersections
+  }
+
+  return points.length >= 3 ? points : null;
+}
+
+// --- Geometry helpers (scoped names to avoid collisions) ---
+
+function offsetCentroid(pts) {
+  var cx = 0, cy = 0;
+  for (var i = 0; i < pts.length; i++) { cx += pts[i][0]; cy += pts[i][1]; }
+  return [cx / pts.length, cy / pts.length];
+}
+
+function offsetSignedArea(pts) {
+  var a = 0;
+  for (var i = 0; i < pts.length; i++) {
+    var p0 = pts[i], p1 = pts[(i + 1) % pts.length];
+    a += p0[0] * p1[1] - p1[0] * p0[1];
+  }
+  return a * 0.5;
+}
+
+// Line-line intersection (infinite lines through p0→p1 and p2→p3)
+function offsetLineIntersect(p0, p1, p2, p3) {
+  var d = (p0[0] - p1[0]) * (p2[1] - p3[1]) - (p0[1] - p1[1]) * (p2[0] - p3[0]);
+  if (Math.abs(d) < 1e-10) return null;
+  var t = ((p0[0] - p2[0]) * (p2[1] - p3[1]) - (p0[1] - p2[1]) * (p2[0] - p3[0])) / d;
+  return [p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1])];
+}
+
+// Segment-segment intersection (returns point only if strictly inside both segments)
+function offsetSegmentIntersect(a, b, c, d) {
+  var dx1 = b[0] - a[0], dy1 = b[1] - a[1];
+  var dx2 = d[0] - c[0], dy2 = d[1] - c[1];
+  var denom = dx1 * dy2 - dy1 * dx2;
+  if (Math.abs(denom) < 1e-10) return null;
+
+  var t = ((c[0] - a[0]) * dy2 - (c[1] - a[1]) * dx2) / denom;
+  var u = ((c[0] - a[0]) * dy1 - (c[1] - a[1]) * dx1) / denom;
+
+  var eps = 1e-6;
+  if (t > eps && t < 1 - eps && u > eps && u < 1 - eps) {
+    return [a[0] + t * dx1, a[1] + t * dy1];
+  }
   return null;
-}
-
-// Compute signed area of polygon (shoelace formula)
-function computeSignedArea(points) {
-  var area = 0;
-  for (var i = 0; i < points.length; i++) {
-    var p0 = points[i];
-    var p1 = points[(i + 1) % points.length];
-    area += p0[0] * p1[1] - p1[0] * p0[1];
-  }
-  return area * 0.5;
-}
-
-// Find intersection of two lines defined by (p0, p1) and (p2, p3)
-function lineIntersection(p0, p1, p2, p3) {
-  var x1 = p0[0], y1 = p0[1];
-  var x2 = p1[0], y2 = p1[1];
-  var x3 = p2[0], y3 = p2[1];
-  var x4 = p3[0], y4 = p3[1];
-
-  var denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
-
-  if (Math.abs(denom) < 1e-6) {
-    return null;  // Lines are parallel
-  }
-
-  var t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom;
-
-  var ix = x1 + t * (x2 - x1);
-  var iy = y1 + t * (y2 - y1);
-
-  return [ix, iy];
 }
 
 registerOffsetNode();
