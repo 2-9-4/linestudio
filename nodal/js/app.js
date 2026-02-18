@@ -28,6 +28,7 @@
   registerHatchFillNode();
   registerSpiralNode();
   registerCombineSVGsNode();
+  registerFilterMergeSmallSegmentsNode();
   registerOutputNode();
 
   // Create graph and canvas
