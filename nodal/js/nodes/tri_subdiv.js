@@ -97,7 +97,7 @@ function registerTriSubdivNode() {
     var cx = getWidgetInputValue(this, 6);
     var cy = getWidgetInputValue(this, 7);
     var pattern = this.widgets[8].value;  // "triangle" or "hexagon"
-    var gradient = this.getInputData(9);
+    var gradient = this.getInputData(8);
 
     // Fallback gradient
     if (!gradient) {
