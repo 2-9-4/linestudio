@@ -15,6 +15,7 @@
   registerPerlinNoiseNode();
   registerGradientPreviewNode();
   registerRemapNode();
+  registerGradientQuantizeNode();
   registerVoronoiFractureNode();
   registerLineCrackleNode();
   registerCellColorsNode();
