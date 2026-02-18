@@ -26,13 +26,15 @@ var CellHelpers = (function () {
   }
 
   // Format cell object array to SVG <g><path.../></g> string
+  // Cells may have optional `fill` property (defaults to "none")
   function buildCellSvg(cells, defaultStroke, defaultStrokeWidth) {
-    var svg = '<g fill="none" stroke-linejoin="round">';
+    var svg = '<g stroke-linejoin="round">';
     for (var i = 0; i < cells.length; i++) {
       var c = cells[i];
       var s = c.stroke || defaultStroke || "#000";
       var sw = c.strokeWidth || defaultStrokeWidth || "0.5";
-      svg += '<path d="' + c.d + '" stroke="' + s + '" stroke-width="' + sw + '"/>';
+      var f = c.fill != null ? c.fill : "none";
+      svg += '<path d="' + c.d + '" fill="' + f + '" stroke="' + s + '" stroke-width="' + sw + '"/>';
     }
     svg += '</g>';
     return svg;
