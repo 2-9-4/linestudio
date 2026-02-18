@@ -26,6 +26,7 @@
   registerRotateNode();
   registerColorAssignNode();
   registerHatchFillNode();
+  registerSpiralNode();
   registerCombineSVGsNode();
   registerOutputNode();
 
