@@ -241,7 +241,7 @@ function registerGradientPreviewNode() {
       { name: "height", type: 0, widgetType: "number", default: 700, options: { min: 10, max: 4000, step: 10 } },
     ]);
     this.addInput("gradient", 0);
-    this.size = [210, 180];  // Taller than minHeight to leave room for preview canvas
+    this.size = [210, 200];  // Will be adjusted based on gradient aspect ratio
     this._canvas = null;
     this._lastKey = "";
   }
@@ -257,6 +257,14 @@ function registerGradientPreviewNode() {
     this._gradient = gradient;
     this._gw = gw;
     this._gh = gh;
+
+    // Adjust node height to match gradient aspect ratio
+    var nodeWidth = 210;
+    var previewWidth = nodeWidth - 8;
+    var previewHeight = Math.max(150, previewWidth * gh / gw);
+    var totalHeight = layout.minHeight + previewHeight + 8;
+    this.size = [nodeWidth, totalHeight];
+
     this.setDirtyCanvas(true);
   };
 
@@ -269,12 +277,12 @@ function registerGradientPreviewNode() {
     var gh = this._gh || 700;
 
     // Preview area below widgets + gradient input
-    var py = 80;
+    var py = layout.minHeight + 4;
     var pw = this.size[0] - 8;
-    var ph = this.size[1] - py - 8;
+    var ph = this.size[1] - py - 4;
     if (pw < 4 || ph < 4) return;
 
-    // Render at reduced resolution then scale
+    // Render at reduced resolution then scale for performance
     var res = 2;
     var iw = Math.ceil(pw / res);
     var ih = Math.ceil(ph / res);

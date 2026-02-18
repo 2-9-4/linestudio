@@ -1,7 +1,7 @@
 // Circle Packing node — largest-fit sphere packing with gradient-controlled radius
 
 function registerCirclePackingNode() {
-  var layout = layoutNodeWithBottomInputs(8, 1);  // 8 widget inputs, 1 non-widget input (gradient)
+  var layout = layoutNodeWithBottomInputs(9, 1);  // 9 widget inputs, 1 non-widget input (gradient)
 
   function CirclePackingNode() {
     addWidgetInputs(this, [
@@ -12,6 +12,7 @@ function registerCirclePackingNode() {
       { name: "max_radius",      type: 0, widgetType: "number", default: 20,    options: { min: 1,    max: 100,  step: 1   } },
       { name: "attempts",        type: 0, widgetType: "number", default: 2000,  options: { min: 100,  max: 10000, step: 100 } },
       { name: "stroke",          type: 0, widgetType: "string", default: "#000000" },
+      { name: "stroke_width",    type: 0, widgetType: "number", default: 1,     options: { min: 0.1,  max: 10,   step: 0.1 } },
       { name: "seed",            type: 0, widgetType: "number", default: 0,     options: { min: 0,    max: 2147483647, step: 1 } },
     ]);
 
@@ -34,8 +35,9 @@ function registerCirclePackingNode() {
     var maxRadius   = getWidgetInputValue(this, 4);
     var attempts    = Math.max(10, Math.round(getWidgetInputValue(this, 5)));
     var stroke      = getWidgetInputValue(this, 6);
-    var seed        = Math.floor(getWidgetInputValue(this, 7));
-    var gradient    = this.getInputData(8);  // Optional gradient (after 8 widget inputs)
+    var strokeWidth = getWidgetInputValue(this, 7);
+    var seed        = Math.floor(getWidgetInputValue(this, 8));
+    var gradient    = this.getInputData(9);  // Optional gradient (after 9 widget inputs)
 
     var circles = CirclePackingNode.buildCircles(
       width, height, margin, attempts, minRadius, maxRadius, stroke, gradient, seed
@@ -47,7 +49,7 @@ function registerCirclePackingNode() {
       cells.push({
         d: CirclePackingNode.circlePath(c.cx, c.cy, c.radius),
         stroke: stroke,
-        strokeWidth: "1"
+        strokeWidth: strokeWidth.toFixed(2)
       });
     }
 
@@ -71,7 +73,7 @@ function registerCirclePackingNode() {
     return (
       "M " + (cx + r).toFixed(2) + " " + cyFixed + " " +
       "A " + rFixed + " " + rFixed + " 0 1 0 " + (cx - r).toFixed(2) + " " + cyFixed + " " +
-      "A " + rFixed + " " + rFixed + " 0 1 0 " + (cx + r).toFixed(2) + " " + cyFixed
+      "A " + rFixed + " " + rFixed + " 0 1 0 " + (cx + r).toFixed(2) + " " + cyFixed + " Z"
     );
   };
 
