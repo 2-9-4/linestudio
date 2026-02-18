@@ -2,7 +2,7 @@
 // Subdivision depth per triangle controlled by gradient sampled at triangle centroid
 
 function registerTriSubdivNode() {
-  var layout = layoutNodeWithBottomInputs(6, 1);
+  var layout = layoutNodeWithBottomInputs(8, 1);
 
   function TriSubdivNode() {
     addWidgetInputs(this, [
@@ -12,6 +12,8 @@ function registerTriSubdivNode() {
       { name: "max_level",    type: 0, widgetType: "number", default: 4, options: { min: 0, max: 8, step: 1 } },
       { name: "stroke",       type: 0, widgetType: "string", default: "#000000" },
       { name: "stroke_width", type: 0, widgetType: "number", default: 0.5, options: { min: 0.1, max: 10, step: 0.1 } },
+      { name: "cx",           type: 0, widgetType: "number", default: 0, options: { min: -2000, max: 2000, step: 10 } },
+      { name: "cy",           type: 0, widgetType: "number", default: 0, options: { min: -2000, max: 2000, step: 10 } },
     ]);
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
@@ -76,7 +78,9 @@ function registerTriSubdivNode() {
     var maxLevel = Math.max(0, Math.round(getWidgetInputValue(this, 3)));
     var stroke = getWidgetInputValue(this, 4);
     var sw = getWidgetInputValue(this, 5);
-    var gradient = this.getInputData(6);
+    var cx = getWidgetInputValue(this, 6);
+    var cy = getWidgetInputValue(this, 7);
+    var gradient = this.getInputData(8);
 
     // Fallback gradient
     if (!gradient) {
@@ -93,11 +97,11 @@ function registerTriSubdivNode() {
     var numCols = Math.ceil(w / baseSize) + 1;
 
     for (var i = 0; i < numRows; i++) {
-      var y = i * rowHeight;
+      var y = cy + i * rowHeight;
       var isOddRow = (i % 2) !== 0;
 
       for (var j = 0; j < numCols; j++) {
-        var x = j * baseSize;
+        var x = cx + j * baseSize;
 
         // Upward-pointing triangle
         var a1 = [x, y + rowHeight];
