@@ -19,6 +19,7 @@
   registerCellColorsNode();
   registerSquareGridNode();
   registerHexGridNode();
+  registerTriSubdivNode();
   registerMeanderingFillNode();
   registerClipBoundaryNode();
   registerSmoothNode();
