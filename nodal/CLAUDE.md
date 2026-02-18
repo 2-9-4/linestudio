@@ -204,6 +204,114 @@ function registerMyBottomInputNode() {
 - `Voronoi.parsePathPoints(d)` — Extract `[[x,y], ...]` from SVG path data
 - `Voronoi.polygonPath(points)` — Create SVG path data from `[[x,y], ...]`
 - `Voronoi.buildCellSvg(cells)` — Format cell array to `<g>` SVG (used by SVG Output)
+- `Voronoi.clamp(v, lo, hi)` — Clamp a value between lo and hi
+
+### Common Implementation Patterns
+
+#### Gradient Input with Fallback
+
+When a node accepts an optional gradient input, provide a fallback gradient object that returns a constant tone:
+
+```js
+var gradient = this.getInputData(slotIndex);
+if (!gradient) {
+  gradient = { tone: function () { return 0.5; } };
+}
+// Use gradient.tone(x, y) to sample
+var tone = Voronoi.clamp(gradient.tone(cx, cy), 0, 1);
+```
+
+#### Centroid Computation
+
+For point arrays (polygons):
+
+```js
+function computeCentroid(points) {
+  if (!points || points.length === 0) return [0, 0];
+  var cx = 0, cy = 0;
+  for (var i = 0; i < points.length; i++) {
+    cx += points[i][0];
+    cy += points[i][1];
+  }
+  return [cx / points.length, cy / points.length];
+}
+```
+
+#### Midpoint Computation
+
+```js
+function midpoint(a, b) {
+  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+}
+```
+
+#### Point Rotation (Around Center)
+
+```js
+function rotatePoint(pt, cx, cy, angleRad) {
+  var cos = Math.cos(angleRad);
+  var sin = Math.sin(angleRad);
+  var dx = pt[0] - cx;
+  var dy = pt[1] - cy;
+  return [
+    cx + dx * cos - dy * sin,
+    cy + dx * sin + dy * cos
+  ];
+}
+```
+
+#### SVG Path String from Points
+
+For closed polygons (use `.toFixed(2)` for readable coordinates):
+
+```js
+function polygonPath(points) {
+  if (points.length < 2) return "";
+  var d = "M" + points[0][0].toFixed(2) + "," + points[0][1].toFixed(2);
+  for (var i = 1; i < points.length; i++) {
+    d += "L" + points[i][0].toFixed(2) + "," + points[i][1].toFixed(2);
+  }
+  return d + "Z";  // Close path
+}
+```
+
+For open lines (no Z at end):
+
+```js
+function linePath(a, b) {
+  return "M " + a[0].toFixed(2) + " " + a[1].toFixed(2) +
+         " L " + b[0].toFixed(2) + " " + b[1].toFixed(2);
+}
+```
+
+#### Recursive Algorithms
+
+Structure recursive functions to:
+1. Compute properties (centroid, gradient tone, etc.)
+2. Decide termination (if `level >= targetLevel`, emit cell and return)
+3. Otherwise, divide/recurse (compute sub-elements, recurse on each)
+
+Example (triangle subdivision):
+
+```js
+function subdivide(a, b, c, level, maxLevel, gradient, cells, stroke, sw) {
+  var centroid = computeCentroid([a, b, c]);
+  var tone = Voronoi.clamp(gradient.tone(centroid[0], centroid[1]), 0, 1);
+  var targetLevel = Math.round(tone * maxLevel);
+
+  if (level >= targetLevel) {
+    cells.push({ d: trianglePath(a, b, c), stroke: stroke, strokeWidth: String(sw) });
+  } else {
+    var ab = midpoint(a, b);
+    var bc = midpoint(b, c);
+    var ca = midpoint(c, a);
+    subdivide(a, ab, ca, level + 1, maxLevel, gradient, cells, stroke, sw);
+    subdivide(ab, b, bc, level + 1, maxLevel, gradient, cells, stroke, sw);
+    subdivide(ca, bc, c, level + 1, maxLevel, gradient, cells, stroke, sw);
+    subdivide(ab, bc, ca, level + 1, maxLevel, gradient, cells, stroke, sw);
+  }
+}
+```
 
 ### Key Conventions
 
@@ -221,13 +329,17 @@ Nodes are organized by semantic function. When adding a new node, place it in th
 
 - **`generate/*`**: Produce cell object arrays from scratch
   - `VoronoiFracture`: Samples sites, computes Voronoi cells
-  - `SquareGrid`, `HexGrid`: Regular tilings
-  - `Line`: Single line primitive
+  - `SquareGrid`, `HexGrid`, `TriSubdiv`: Regular tilings (square, hex, equilateral triangle)
+  - `Line`, `Spiral`: Line primitives
+  - `CirclePacking`: Largest-fit sphere packing algorithm
 
 - **`deform/*`**: Transform cell geometry in-place
   - `LineCrackle`: Jitters edges based on amplitude gradient + noise texture gradient
   - `Smooth`: Catmull-Rom spline smoothing
   - `ClipBoundary`: Clips cells to rectangular or circular region
+  - `HatchFill`: Fills closed polygons with hatch lines (gradient-controlled angle/spacing)
+  - `Rotate`, `Fisheye`: Spatial transformations
+  - `Meandering`: Adds meandering to edges based on gradients
 
 - **`color/*`**: Modify cell appearance (stroke/fill)
   - `CellColors`: Assigns random palette colors to cells
