@@ -9,6 +9,7 @@
   registerLinearGradientNode();
   registerRadialGradientNode();
   registerGammaNode();
+  registerLogNode();
   registerInvertNode();
   registerSineNode();
   registerPerlinNoiseNode();

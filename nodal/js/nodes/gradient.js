@@ -76,8 +76,8 @@ function registerGammaNode() {
     addWidgetInputs(this, [
       { name: "gamma", type: 0, widgetType: "number", default: 1.2, options: { min: 0.01, max: 10, step: 0.05 } },
     ]);
-    this.addInput("gradient", 0);
-    this.addOutput("gradient", 0);
+    this.addInput("gradient/attribute", 0);
+    this.addOutput("gradient/attribute", 0);
     this.size = [210, layout.minHeight];
   }
 
@@ -92,16 +92,84 @@ function registerGammaNode() {
       this.setOutputData(0, null);
       return;
     }
-    var srcTone = input.tone;
-    this.setOutputData(0, {
-      kind: input.kind + "+gamma",
-      tone: function (x, y) {
-        return Math.pow(Voronoi.clamp(srcTone(x, y), 0, 1), gamma);
+
+    // Check if input is a gradient (has tone method) or attribute array
+    if (input.tone) {
+      // Gradient input
+      var srcTone = input.tone;
+      this.setOutputData(0, {
+        kind: input.kind + "+gamma",
+        tone: function (x, y) {
+          return Math.pow(Voronoi.clamp(srcTone(x, y), 0, 1), gamma);
+        }
+      });
+    } else if (Array.isArray(input)) {
+      // Attribute array input (no clamping — preserve original numeric values)
+      var result = [];
+      for (var i = 0; i < input.length; i++) {
+        result.push(Math.pow(input[i], gamma));
       }
-    });
+      this.setOutputData(0, result);
+    } else {
+      this.setOutputData(0, null);
+    }
   };
 
   LiteGraph.registerNodeType("gradient/Gamma", GammaNode);
+}
+
+function registerLogNode() {
+  var layout = layoutNodeWithBottomInputs(2, 1);
+
+  function LogNode() {
+    addWidgetInputs(this, [
+      { name: "base",      type: 0, widgetType: "number", default: 2.0, options: { min: 1.01, max: 10, step: 0.1 } },
+      { name: "amplitude", type: 0, widgetType: "number", default: 1.0, options: { min: 0.1, max: 10, step: 0.1 } },
+    ]);
+    this.addInput("gradient/attribute", 0);
+    this.addOutput("gradient/attribute", 0);
+    this.size = [210, layout.minHeight];
+  }
+
+  LogNode.title = "Log";
+  LogNode.min_height = layout.minHeight;
+  LogNode.prototype.getConnectionPos = layout.getConnectionPos;
+
+  LogNode.prototype.onExecute = function () {
+    var base = getWidgetInputValue(this, 0);
+    var amplitude = getWidgetInputValue(this, 1);
+    var input = this.getInputData(2);
+    if (!input) {
+      this.setOutputData(0, null);
+      return;
+    }
+
+    var logBase = Math.log(base);
+
+    // Check if input is a gradient (has tone method) or attribute array
+    if (input.tone) {
+      // Gradient input: apply amplitude * log_base(1 + x)
+      var srcTone = input.tone;
+      this.setOutputData(0, {
+        kind: input.kind + "+log",
+        tone: function (x, y) {
+          var val = Voronoi.clamp(srcTone(x, y), 0, 1);
+          return Voronoi.clamp(amplitude * Math.log(1 + val) / logBase, 0, 1);
+        }
+      });
+    } else if (Array.isArray(input)) {
+      // Attribute array input (no clamping — preserve original numeric values)
+      var result = [];
+      for (var i = 0; i < input.length; i++) {
+        result.push(amplitude * Math.log(1 + input[i]) / logBase);
+      }
+      this.setOutputData(0, result);
+    } else {
+      this.setOutputData(0, null);
+    }
+  };
+
+  LiteGraph.registerNodeType("gradient/Log", LogNode);
 }
 
 function registerInvertNode() {
