@@ -27,6 +27,7 @@
   registerColorAssignNode();
   registerHatchFillNode();
   registerSpiralNode();
+  registerCirclePackingNode();
   registerCombineSVGsNode();
   registerFilterMergeSmallSegmentsNode();
   registerOutputNode();
