@@ -388,12 +388,16 @@ function registerGradientPreviewNode() {
 }
 
 function registerRemapNode() {
-  var layout = layoutNodeWithBottomInputs(2, 1);
+  var layout = layoutNodeWithBottomInputs(6, 1);
 
   function RemapNode() {
     addWidgetInputs(this, [
       { name: "out_min", type: 0, widgetType: "number", default: 0, options: { min: -10, max: 10, step: 0.1 } },
       { name: "out_max", type: 0, widgetType: "number", default: 1, options: { min: -10, max: 10, step: 0.1 } },
+      { name: "startx", type: 0, widgetType: "number", default: 0, options: { min: -4000, max: 4000, step: 10 } },
+      { name: "starty", type: 0, widgetType: "number", default: 0, options: { min: -4000, max: 4000, step: 10 } },
+      { name: "width", type: 0, widgetType: "number", default: 1000, options: { min: 1, max: 4000, step: 10 } },
+      { name: "height", type: 0, widgetType: "number", default: 1000, options: { min: 1, max: 4000, step: 10 } },
     ]);
     this.addInput("gradient", 0);
     this.addOutput("gradient", 0);
@@ -407,7 +411,11 @@ function registerRemapNode() {
   RemapNode.prototype.onExecute = function () {
     var outMin = getWidgetInputValue(this, 0);
     var outMax = getWidgetInputValue(this, 1);
-    var input = this.getInputData(2);
+    var startx = getWidgetInputValue(this, 2);
+    var starty = getWidgetInputValue(this, 3);
+    var width = getWidgetInputValue(this, 4);
+    var height = getWidgetInputValue(this, 5);
+    var input = this.getInputData(6);
     if (!input) {
       this.setOutputData(0, null);
       return;
@@ -415,15 +423,14 @@ function registerRemapNode() {
 
     var srcTone = input.tone;
 
-    // Sample gradient to find its min/max across a reasonable region
+    // Sample gradient to find its min/max across the specified bounding area
     var inMin = Infinity;
     var inMax = -Infinity;
     var samples = 20;
-    var region = 1000;
     for (var sy = 0; sy < samples; sy++) {
-      var y = (sy / samples) * region;
+      var y = starty + (sy / samples) * height;
       for (var sx = 0; sx < samples; sx++) {
-        var x = (sx / samples) * region;
+        var x = startx + (sx / samples) * width;
         var val = srcTone(x, y);
         if (val < inMin) inMin = val;
         if (val > inMax) inMax = val;
