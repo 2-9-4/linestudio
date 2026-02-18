@@ -2,7 +2,7 @@
 // Subdivision depth per triangle controlled by gradient sampled at triangle centroid
 
 function registerTriSubdivNode() {
-  var layout = layoutNodeWithBottomInputs(8, 1);
+  var layout = layoutNodeWithBottomInputs(8, 1, 1);
 
   function TriSubdivNode() {
     addWidgetInputs(this, [
@@ -15,6 +15,7 @@ function registerTriSubdivNode() {
       { name: "cx",           type: 0, widgetType: "number", default: 0, options: { min: -2000, max: 2000, step: 10 } },
       { name: "cy",           type: 0, widgetType: "number", default: 0, options: { min: -2000, max: 2000, step: 10 } },
     ]);
+    this.addWidget("combo", "pattern", "triangle", function () {}, { values: ["triangle", "hexagon"] });
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
     this.size = [210, layout.minHeight];
@@ -42,6 +43,21 @@ function registerTriSubdivNode() {
     return "M" + a[0].toFixed(2) + "," + a[1].toFixed(2) +
            "L" + b[0].toFixed(2) + "," + b[1].toFixed(2) +
            "L" + c[0].toFixed(2) + "," + c[1].toFixed(2) + "Z";
+  }
+
+  // Helper: generate 6 triangles from a flat-top hexagon (center to each adjacent vertex pair)
+  function hexagonTriangles(hcx, hcy, size) {
+    var verts = [];
+    for (var vi = 0; vi < 6; vi++) {
+      var angle = (Math.PI / 3) * vi;  // 0°, 60°, 120°, 180°, 240°, 300°
+      verts.push([hcx + size * Math.cos(angle), hcy + size * Math.sin(angle)]);
+    }
+    var center = [hcx, hcy];
+    var tris = [];
+    for (var ti = 0; ti < 6; ti++) {
+      tris.push([center, verts[ti], verts[(ti + 1) % 6]]);
+    }
+    return tris;
   }
 
   // Recursive subdivision
@@ -80,7 +96,8 @@ function registerTriSubdivNode() {
     var sw = getWidgetInputValue(this, 5);
     var cx = getWidgetInputValue(this, 6);
     var cy = getWidgetInputValue(this, 7);
-    var gradient = this.getInputData(8);
+    var pattern = this.widgets[8].value;  // "triangle" or "hexagon"
+    var gradient = this.getInputData(9);
 
     // Fallback gradient
     if (!gradient) {
@@ -89,32 +106,54 @@ function registerTriSubdivNode() {
 
     var cells = [];
 
-    // Row height for equilateral triangles
-    var rowHeight = baseSize * Math.sqrt(3) / 2;
+    if (pattern === "triangle") {
+      // Triangle grid mode (existing code)
+      var rowHeight = baseSize * Math.sqrt(3) / 2;
+      var numRows = Math.ceil(h / rowHeight) + 1;
+      var numCols = Math.ceil(w / baseSize) + 1;
 
-    // Generate grid of equilateral triangles
-    var numRows = Math.ceil(h / rowHeight) + 1;
-    var numCols = Math.ceil(w / baseSize) + 1;
+      for (var i = 0; i < numRows; i++) {
+        var y = cy + i * rowHeight;
+        var isOddRow = (i % 2) !== 0;
 
-    for (var i = 0; i < numRows; i++) {
-      var y = cy + i * rowHeight;
-      var isOddRow = (i % 2) !== 0;
+        for (var j = 0; j < numCols; j++) {
+          var x = cx + j * baseSize;
 
-      for (var j = 0; j < numCols; j++) {
-        var x = cx + j * baseSize;
+          // Upward-pointing triangle
+          var a1 = [x, y + rowHeight];
+          var b1 = [x + baseSize, y + rowHeight];
+          var c1 = [x + baseSize * 0.5, y];
+          subdivide(a1, b1, c1, 0, maxLevel, gradient, cells, stroke, sw);
 
-        // Upward-pointing triangle
-        var a1 = [x, y + rowHeight];
-        var b1 = [x + baseSize, y + rowHeight];
-        var c1 = [x + baseSize * 0.5, y];
-        subdivide(a1, b1, c1, 0, maxLevel, gradient, cells, stroke, sw);
+          // Downward-pointing triangle (only add if within bounds or slightly beyond)
+          if (j < numCols) {
+            var a2 = [x + baseSize * 0.5, y];
+            var b2 = [x + baseSize * 1.5, y];
+            var c2 = [x + baseSize, y + rowHeight];
+            subdivide(a2, b2, c2, 0, maxLevel, gradient, cells, stroke, sw);
+          }
+        }
+      }
+    } else if (pattern === "hexagon") {
+      // Hexagon grid mode (flat-top hex layout)
+      var hexH = baseSize * Math.sqrt(3);
+      var colStep = baseSize * 1.5;
+      var rowStep = hexH;
+      var cols = Math.ceil(w / colStep) + 2;
+      var rows = Math.ceil(h / rowStep) + 2;
 
-        // Downward-pointing triangle (only add if within bounds or slightly beyond)
-        if (j < numCols) {
-          var a2 = [x + baseSize * 0.5, y];
-          var b2 = [x + baseSize * 1.5, y];
-          var c2 = [x + baseSize, y + rowHeight];
-          subdivide(a2, b2, c2, 0, maxLevel, gradient, cells, stroke, sw);
+      for (var col = -1; col < cols; col++) {
+        var hcx = cx + col * colStep;
+        var yOff = (col % 2 !== 0) ? rowStep * 0.5 : 0;
+
+        for (var row = -1; row < rows; row++) {
+          var hcy = cy + row * rowStep + yOff;
+          var tris = hexagonTriangles(hcx, hcy, baseSize);
+
+          for (var ti = 0; ti < tris.length; ti++) {
+            var tri = tris[ti];
+            subdivide(tri[0], tri[1], tri[2], 0, maxLevel, gradient, cells, stroke, sw);
+          }
         }
       }
     }
