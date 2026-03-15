@@ -17,6 +17,7 @@
   registerRemapNode();
   registerGradientQuantizeNode();
   registerVoronoiFractureNode();
+  registerVoronoiSubdivideNode();
   registerLineCrackleNode();
   registerCellColorsNode();
   registerSquareGridNode();
@@ -33,6 +34,12 @@
   registerSpiralNode();
   registerCirclePackingNode();
   registerHalftoneDitherNode();
+  registerFloatNode();
+  registerMinAreaFitnessNode();
+  registerMinAspectFitnessNode();
+  registerFitsSquareFitnessNode();
+  registerAllFitnessNode();
+  registerSwitchNode();
   registerCombineSVGsNode();
   registerFilterMergeSmallSegmentsNode();
   registerAreaAttributeNode();
