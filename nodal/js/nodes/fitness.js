@@ -88,9 +88,8 @@ function registerAllFitnessNode() {
 
 
 // Fits Square — passes if a square of the given side length fits anywhere inside
-// the polygon at any rotation. Uses Minkowski erosion: for each candidate angle,
-// contract each polygon edge inward by the amount the rotated square projects onto
-// that normal. If the contracted region is non-empty, the square fits.
+// the polygon at any rotation. Uses sampling: test candidate center points and
+// check if all 4 corners of the rotated square are inside the polygon.
 function registerFitsSquareFitnessNode() {
   function FitsSquareNode() {
     addWidgetInputs(this, [
@@ -113,60 +112,78 @@ function registerFitsSquareFitnessNode() {
 }
 
 // Check if a square of side s fits inside poly at any rotation.
-// Samples 10 angles 0°–45° (full range due to square symmetry).
+// Samples candidate points and rotations; returns true if any configuration fits.
 function squareFitsInPoly(poly, s) {
   if (poly.length < 3) return false;
-  var edges = polyOutwardEdges(poly);
-  if (edges.length < 3) return false;
-  var STEPS = 10;
-  for (var k = 0; k <= STEPS; k++) {
-    var theta = (k / STEPS) * Math.PI / 4; // 0° to 45°
-    if (squareFitsAtAngle(edges, s, theta)) return true;
+  var area = Math.abs(Voronoi.polygonArea(poly));
+  if (area < s * s) return false; // Too small overall
+  
+  // Compute bounding box for sampling
+  var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (var i = 0; i < poly.length; i++) {
+    if (poly[i][0] < minX) minX = poly[i][0];
+    if (poly[i][1] < minY) minY = poly[i][1];
+    if (poly[i][0] > maxX) maxX = poly[i][0];
+    if (poly[i][1] > maxY) maxY = poly[i][1];
   }
+  
+  // Sample grid of candidate center points
+  var half = s / 2;
+  var maxDiag = Math.sqrt(2) * half; // Distance from center to corner
+  var STEP = Math.max(2, s / 3); // Sample every s/3 units
+  
+  // Sample 5 angles from 0° to 45° (square symmetry)
+  var ANGLES = 5;
+  
+  for (var cx = minX + maxDiag; cx <= maxX - maxDiag; cx += STEP) {
+    for (var cy = minY + maxDiag; cy <= maxY - maxDiag; cy += STEP) {
+      // Quick reject: center must be inside polygon
+      if (!pointInPolygon(cx, cy, poly)) continue;
+      
+      // Test each angle
+      for (var a = 0; a < ANGLES; a++) {
+        var theta = (a / (ANGLES - 1)) * Math.PI / 4; // 0 to 45 degrees
+        if (squareFitsAtPoint(poly, cx, cy, s, theta)) return true;
+      }
+    }
+  }
+  
   return false;
 }
 
-// For a square at rotation theta, the feasible center region is the polygon
-// eroded by the square. Each edge with outward normal (nx,ny) and offset c
-// is contracted by s/2 * (|nx·cosθ + ny·sinθ| + |-nx·sinθ + ny·cosθ|).
-// If the eroded region has positive area, the square fits.
-function squareFitsAtAngle(edges, s, theta) {
-  var cosT = Math.cos(theta), sinT = Math.sin(theta);
+// Check if a square centered at (cx,cy) with side s at rotation theta fits inside poly
+function squareFitsAtPoint(poly, cx, cy, s, theta) {
+  var cosT = Math.cos(theta);
+  var sinT = Math.sin(theta);
   var half = s / 2;
-  var INF = 1e8;
-  var region = [[-INF, -INF], [INF, -INF], [INF, INF], [-INF, INF]];
-  for (var i = 0; i < edges.length; i++) {
-    var nx = edges[i].nx, ny = edges[i].ny;
-    var proj1 = Math.abs(nx * cosT + ny * sinT);
-    var proj2 = Math.abs(-nx * sinT + ny * cosT);
-    var c = edges[i].c - half * (proj1 + proj2);
-    region = Voronoi.clipPolygonHalfplane(region, nx, ny, c);
-    if (region.length < 3) return false;
+  
+  // Compute 4 corners of rotated square
+  var corners = [
+    [cx + half * (cosT - sinT), cy + half * (sinT + cosT)], // top-right
+    [cx + half * (-cosT - sinT), cy + half * (-sinT + cosT)], // top-left
+    [cx + half * (-cosT + sinT), cy + half * (-sinT - cosT)], // bottom-left
+    [cx + half * (cosT + sinT), cy + half * (sinT - cosT)] // bottom-right
+  ];
+  
+  // All corners must be inside polygon
+  for (var i = 0; i < 4; i++) {
+    if (!pointInPolygon(corners[i][0], corners[i][1], poly)) return false;
   }
-  return Math.abs(Voronoi.polygonArea(region)) > 1e-6;
+  
+  return true;
 }
 
-// Extract outward edge normals from a polygon.
-// Handles both CW (screen coords, area > 0) and CCW windings.
-function polyOutwardEdges(poly) {
-  var area = 0;
-  for (var i = 0; i < poly.length; i++) {
-    var j = (i + 1) % poly.length;
-    area += poly[i][0] * poly[j][1] - poly[j][0] * poly[i][1];
+// Ray-casting point-in-polygon test
+function pointInPolygon(x, y, poly) {
+  var inside = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    var xi = poly[i][0], yi = poly[i][1];
+    var xj = poly[j][0], yj = poly[j][1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
+      inside = !inside;
+    }
   }
-  var sign = area > 0 ? 1 : -1; // CW in screen coords → sign=+1 → outward = (dy,-dx)/len
-  var edges = [];
-  for (var i = 0; i < poly.length; i++) {
-    var j = (i + 1) % poly.length;
-    var dx = poly[j][0] - poly[i][0];
-    var dy = poly[j][1] - poly[i][1];
-    var len = Math.sqrt(dx * dx + dy * dy);
-    if (len < 1e-10) continue;
-    var nx = sign * dy / len;
-    var ny = sign * (-dx) / len;
-    edges.push({ nx: nx, ny: ny, c: nx * poly[i][0] + ny * poly[i][1] });
-  }
-  return edges;
+  return inside;
 }
 
 

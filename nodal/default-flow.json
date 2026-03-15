@@ -1,34 +1,105 @@
 {
-  "last_node_id": 13,
-  "last_link_id": 20,
+  "last_node_id": 38,
+  "last_link_id": 111,
   "nodes": [
     {
-      "id": 1,
-      "type": "gradient/Radial",
+      "id": 18,
+      "type": "util/Switch",
       "pos": [
-        50,
-        100
+        1503,
+        610
       ],
       "size": [
-        210,
-        100
+        160,
+        81
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [
         {
-          "name": "cx",
+          "name": "A",
           "type": 0,
           "link": null
         },
         {
-          "name": "cy",
+          "name": "B",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "B"
+      ]
+    },
+    {
+      "id": 26,
+      "type": "gradient/Preview",
+      "pos": [
+        1828,
+        591
+      ],
+      "size": [
+        210,
+        290
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
           "type": 0,
           "link": null
         },
         {
-          "name": "radius",
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 65
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        1000,
+        1000
+      ]
+    },
+    {
+      "id": 25,
+      "type": "gradient/Linear",
+      "pos": [
+        911,
+        648
+      ],
+      "size": [
+        210,
+        80
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "top",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "bottom",
           "type": 0,
           "link": null
         }
@@ -38,30 +109,72 @@
           "name": "gradient",
           "type": 0,
           "links": [
-            1
-          ]
+            65,
+            67
+          ],
+          "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        450,
-        350,
-        300
+        125,
+        1000
+      ]
+    },
+    {
+      "id": 27,
+      "type": "gradient/Gamma",
+      "pos": [
+        1189,
+        582
+      ],
+      "size": [
+        210,
+        56
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "gamma",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient/attribute",
+          "type": 0,
+          "link": 67
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient/attribute",
+          "type": 0,
+          "links": [
+            68
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        5.45
       ]
     },
     {
       "id": 3,
       "type": "generate/VoronoiFracture",
       "pos": [
-        540,
-        50
+        224,
+        74
       ],
       "size": [
         210,
         260
       ],
       "flags": {},
-      "order": 5,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -87,12 +200,12 @@
         {
           "name": "min_dist",
           "type": 0,
-          "link": null
+          "link": 30
         },
         {
           "name": "max_dist",
           "type": 0,
-          "link": null
+          "link": 29
         },
         {
           "name": "seed",
@@ -112,7 +225,7 @@
         {
           "name": "gradient",
           "type": 0,
-          "link": 2
+          "link": null
         }
       ],
       "outputs": [
@@ -120,36 +233,131 @@
           "name": "svg_element",
           "type": 0,
           "links": [
-            4
-          ]
+            74
+          ],
+          "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        900,
-        700,
+        1000,
+        1000,
         30,
         200,
         14,
-        52,
+        26,
         42,
-        "#000000",
+        "#ff0f00",
         0.5
+      ]
+    },
+    {
+      "id": 30,
+      "type": "deform/Offset",
+      "pos": [
+        821,
+        -105
+      ],
+      "size": [
+        210,
+        105
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "distance",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 83
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            84
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Fixed",
+        1
+      ]
+    },
+    {
+      "id": 32,
+      "type": "deform/Offset",
+      "pos": [
+        1911,
+        -32
+      ],
+      "size": [
+        210,
+        105
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "distance",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 98
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            89
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Fixed",
+        1
       ]
     },
     {
       "id": 5,
       "type": "svg/SVGOutput",
       "pos": [
-        1679,
-        96
+        2477,
+        85
       ],
       "size": [
         210,
         150
       ],
       "flags": {},
-      "order": 10,
+      "order": 19,
       "mode": 0,
       "inputs": [
         {
@@ -170,46 +378,56 @@
         {
           "name": "elements",
           "type": 0,
-          "link": 10
+          "link": 90
         }
       ],
       "properties": {},
       "widgets_values": [
-        900,
-        700,
+        1000,
+        1000,
         "0",
         true
       ]
     },
     {
-      "id": 6,
-      "type": "deform/Smooth",
+      "id": 33,
+      "type": "util/CombineSVGs",
       "pos": [
-        1118,
-        76
+        2252,
+        433
       ],
       "size": [
         210,
-        100
+        131
       ],
       "flags": {},
-      "order": 8,
+      "order": 18,
       "mode": 0,
       "inputs": [
         {
-          "name": "iterations",
+          "name": "count",
           "type": 0,
           "link": null
         },
         {
-          "name": "tension",
+          "name": "svg_1",
           "type": 0,
-          "link": null
+          "link": 89
         },
         {
-          "name": "cells",
+          "name": "svg_2",
           "type": 0,
-          "link": 6
+          "link": 93
+        },
+        {
+          "name": "svg_3",
+          "type": 0,
+          "link": 96
+        },
+        {
+          "name": "svg_4",
+          "type": 0,
+          "link": null
         }
       ],
       "outputs": [
@@ -217,74 +435,327 @@
           "name": "svg_element",
           "type": 0,
           "links": [
-            9
+            90
           ],
           "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        2,
-        1
+        3
       ]
     },
     {
-      "id": 2,
-      "type": "gradient/Gamma",
+      "id": 24,
+      "type": "fitness/FitsSquare",
       "pos": [
-        300,
-        140
+        1531,
+        473
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "size",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fitness",
+          "type": 0,
+          "links": [
+            70
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        4
+      ]
+    },
+    {
+      "id": 19,
+      "type": "deform/VoronoiSubdivide",
+      "pos": [
+        1015,
+        163
       ],
       "size": [
         210,
-        60
+        178
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "density",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "stroke",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "stroke_width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 84,
+          "slot_index": 4
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "fitness",
+          "type": 0,
+          "link": null,
+          "slot_index": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            94
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0.6,
+        103,
+        "#00FF00",
+        0.5
+      ]
+    },
+    {
+      "id": 35,
+      "type": "deform/FilletCorners",
+      "pos": [
+        1999,
+        208
+      ],
+      "size": [
+        210,
+        111
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "radius",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "resolution",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 97
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            98
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        1,
+        8
+      ]
+    },
+    {
+      "id": 28,
+      "type": "deform/FilletCorners",
+      "pos": [
+        714,
+        58
+      ],
+      "size": [
+        210,
+        105
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "radius",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "resolution",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 108
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            83,
+            93
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        65,
+        8
+      ]
+    },
+    {
+      "id": 16,
+      "type": "util/Float",
+      "pos": [
+        -70,
+        224
+      ],
+      "size": [
+        160,
+        50
       ],
       "flags": {},
       "order": 3,
       "mode": 0,
       "inputs": [
         {
-          "name": "gamma",
+          "name": "value",
           "type": 0,
           "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 1
         }
       ],
       "outputs": [
         {
-          "name": "gradient",
+          "name": "value",
           "type": 0,
           "links": [
-            2,
-            3
+            29,
+            30
           ],
           "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        1.2
+        107.88
       ]
     },
     {
-      "id": 12,
-      "type": "gradient/Preview",
+      "id": 37,
+      "type": "util/Float",
       "pos": [
-        857,
-        624
+        364,
+        427
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "links": [
+            101,
+            102
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        287.26
+      ]
+    },
+    {
+      "id": 15,
+      "type": "deform/ClipBoundary",
+      "pos": [
+        455,
+        169
       ],
       "size": [
         210,
-        180
+        176
       ],
       "flags": {},
-      "order": 6,
+      "order": 8,
       "mode": 0,
       "inputs": [
+        {
+          "name": "cx",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cy",
+          "type": 0,
+          "link": null
+        },
         {
           "name": "width",
           "type": 0,
@@ -296,182 +767,241 @@
           "link": null
         },
         {
-          "name": "gradient",
+          "name": "cells",
           "type": 0,
-          "link": 18
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        900,
-        700
-      ]
-    },
-    {
-      "id": 10,
-      "type": "gradient/PerlinNoise",
-      "pos": [
-        407,
-        656
-      ],
-      "size": [
-        210,
-        140
-      ],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "seed",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "noise_scale",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "octaves",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "persistence",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "lacunarity",
-          "type": 0,
-          "link": null
+          "link": 74
         }
       ],
       "outputs": [
         {
-          "name": "gradient",
+          "name": "svg_element",
           "type": 0,
           "links": [
-            11
+            108
           ],
           "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        42,
-        1,
-        3,
-        0.5,
-        2
+        500,
+        500,
+        750,
+        750,
+        "circle",
+        "remove"
       ]
     },
     {
-      "id": 11,
-      "type": "gradient/PerlinNoise",
+      "id": 23,
+      "type": "deform/VoronoiSubdivide",
       "pos": [
-        70,
-        380
+        1659,
+        136
       ],
       "size": [
         210,
-        140
+        178
       ],
       "flags": {},
-      "order": 2,
+      "order": 15,
       "mode": 0,
       "inputs": [
+        {
+          "name": "density",
+          "type": 0,
+          "link": null
+        },
         {
           "name": "seed",
           "type": 0,
           "link": null
         },
         {
-          "name": "noise_scale",
+          "name": "stroke",
           "type": 0,
           "link": null
         },
         {
-          "name": "octaves",
+          "name": "stroke_width",
           "type": 0,
           "link": null
         },
         {
-          "name": "persistence",
+          "name": "cells",
           "type": 0,
-          "link": null
+          "link": 111,
+          "slot_index": 4
         },
         {
-          "name": "lacunarity",
+          "name": "gradient",
           "type": 0,
-          "link": null
+          "link": 68
+        },
+        {
+          "name": "fitness",
+          "type": 0,
+          "link": 70,
+          "slot_index": 6
         }
       ],
       "outputs": [
         {
-          "name": "gradient",
+          "name": "svg_element",
           "type": 0,
           "links": [
-            17
+            97
           ],
           "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        19,
-        265,
-        12,
-        0,
+        470,
+        116,
+        "#0000FF",
+        0.5
+      ]
+    },
+    {
+      "id": 34,
+      "type": "deform/FilletCorners",
+      "pos": [
+        1370,
+        148
+      ],
+      "size": [
+        210,
+        105
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "radius",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "resolution",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 94
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            95,
+            96
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        21,
+        8
+      ]
+    },
+    {
+      "id": 31,
+      "type": "deform/Offset",
+      "pos": [
+        1261,
+        -54
+      ],
+      "size": [
+        210,
+        105
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "distance",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 95
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            110
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Fixed",
         1
       ]
     },
     {
-      "id": 4,
-      "type": "deform/LineCrackle",
+      "id": 36,
+      "type": "deform/ClipBoundary",
       "pos": [
-        852,
-        156
+        1371,
+        300
       ],
       "size": [
         210,
-        174
+        176
       ],
       "flags": {},
-      "order": 7,
+      "order": 14,
       "mode": 0,
       "inputs": [
         {
-          "name": "jitter_min",
+          "name": "cx",
           "type": 0,
           "link": null
         },
         {
-          "name": "jitter_max",
+          "name": "cy",
           "type": 0,
           "link": null
         },
         {
-          "name": "segment",
+          "name": "width",
           "type": 0,
-          "link": null
+          "link": 101
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": 102
         },
         {
           "name": "cells",
           "type": 0,
-          "link": 4
-        },
-        {
-          "name": "amplitude",
-          "type": 0,
-          "link": 19,
-          "slot_index": 4
-        },
-        {
-          "name": "noise",
-          "type": 0,
-          "link": 11
+          "link": 110
         }
       ],
       "outputs": [
@@ -479,202 +1009,197 @@
           "name": "svg_element",
           "type": 0,
           "links": [
-            6
+            111
           ],
           "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        0.4,
-        57.9,
-        10
-      ]
-    },
-    {
-      "id": 13,
-      "type": "gradient/Gamma",
-      "pos": [
-        360,
-        435
-      ],
-      "size": [
-        210,
-        60
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "gamma",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 17
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient",
-          "type": 0,
-          "links": [
-            18,
-            19,
-            20
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        2.1
-      ]
-    },
-    {
-      "id": 9,
-      "type": "color/CellColors",
-      "pos": [
-        1406,
-        150
-      ],
-      "size": [
-        210,
-        129
-      ],
-      "flags": {},
-      "order": 9,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "colors",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "seed",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "cells",
-          "type": 0,
-          "link": 9
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 20
-        }
-      ],
-      "outputs": [
-        {
-          "name": "svg_element",
-          "type": 0,
-          "links": [
-            10
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        4,
-        44,
-        "gradient"
+        832,
+        555,
+        100,
+        100,
+        "circle",
+        "remove"
       ]
     }
   ],
   "links": [
     [
-      1,
-      1,
-      0,
-      2,
-      1,
-      0
-    ],
-    [
-      2,
-      2,
+      29,
+      16,
       0,
       3,
-      9,
-      0
-    ],
-    [
-      4,
-      3,
-      0,
-      4,
       5,
       0
     ],
     [
-      6,
-      4,
+      30,
+      16,
       0,
-      6,
-      2,
-      0
-    ],
-    [
-      9,
-      6,
-      0,
-      9,
-      2,
-      0
-    ],
-    [
-      10,
-      9,
-      0,
-      5,
       3,
-      0
-    ],
-    [
-      11,
-      10,
-      0,
       4,
-      5,
       0
     ],
     [
-      17,
-      11,
+      65,
+      25,
       0,
-      13,
+      26,
+      2,
+      0
+    ],
+    [
+      67,
+      25,
+      0,
+      27,
       1,
       0
     ],
     [
-      18,
-      13,
+      68,
+      27,
       0,
-      12,
-      2,
+      23,
+      5,
       0
     ],
     [
+      70,
+      24,
+      0,
+      23,
+      6,
+      0
+    ],
+    [
+      74,
+      3,
+      0,
+      15,
+      4,
+      0
+    ],
+    [
+      83,
+      28,
+      0,
+      30,
+      1,
+      0
+    ],
+    [
+      84,
+      30,
+      0,
       19,
-      13,
-      0,
-      4,
       4,
       0
     ],
     [
-      20,
-      13,
+      89,
+      32,
       0,
-      9,
+      33,
+      1,
+      0
+    ],
+    [
+      90,
+      33,
+      0,
+      5,
       3,
+      0
+    ],
+    [
+      93,
+      28,
+      0,
+      33,
+      2,
+      0
+    ],
+    [
+      94,
+      19,
+      0,
+      34,
+      2,
+      0
+    ],
+    [
+      95,
+      34,
+      0,
+      31,
+      1,
+      0
+    ],
+    [
+      96,
+      34,
+      0,
+      33,
+      3,
+      0
+    ],
+    [
+      97,
+      23,
+      0,
+      35,
+      2,
+      0
+    ],
+    [
+      98,
+      35,
+      0,
+      32,
+      1,
+      0
+    ],
+    [
+      101,
+      37,
+      0,
+      36,
+      2,
+      0
+    ],
+    [
+      102,
+      37,
+      0,
+      36,
+      3,
+      0
+    ],
+    [
+      108,
+      15,
+      0,
+      28,
+      2,
+      0
+    ],
+    [
+      110,
+      31,
+      0,
+      36,
+      4,
+      0
+    ],
+    [
+      111,
+      36,
+      0,
+      23,
+      4,
       0
     ]
   ],
