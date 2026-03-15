@@ -41,6 +41,7 @@
   registerAllFitnessNode();
   registerSwitchNode();
   registerCountNode();
+  registerFilletCornersNode();
   registerCombineSVGsNode();
   registerFilterMergeSmallSegmentsNode();
   registerAreaAttributeNode();
