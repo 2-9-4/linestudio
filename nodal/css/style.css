@@ -100,6 +100,64 @@ body {
   overflow: auto;
 }
 
+/* --- 3D Viewer panel --- */
+
+#viewer3d-panel {
+  display: none;
+  flex-direction: column;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 560px;
+  height: 420px;
+  background: #1a1a2e;
+  border: 1px solid #533483;
+  border-radius: 8px;
+  z-index: 9000;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  resize: both;
+}
+
+#viewer3d-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 10px;
+  background: #16213e;
+  border-bottom: 1px solid #0f3460;
+  color: #ccc;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+#viewer3d-toolbar div {
+  display: flex;
+  gap: 6px;
+}
+
+#viewer3d-toolbar button {
+  padding: 3px 10px;
+  background: #0f3460;
+  color: #e0e0e0;
+  border: 1px solid #533483;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+#viewer3d-toolbar button:hover {
+  background: #533483;
+}
+
+#viewer3d-canvas {
+  flex: 1;
+  min-height: 0;
+}
+
 /* --- Node search panel --- */
 
 #node-search {

@@ -1,9 +1,4 @@
-// FilletCorners — rounds polygon corners using quadratic bezier arcs.
-//
-// Uses the geometrically correct tangent distance R / tan(half_angle).
-// Each corner's tangent distance is clamped to half the shortest adjacent
-// edge, keeping arcs symmetric and preventing self-intersections.  The
-// clamp is continuous so the shape varies smoothly with radius.
+// FilletCorners — rounds polygon corners with sampled circular arcs.
 
 function registerFilletCornersNode() {
   var layout = layoutNodeWithBottomInputs(2, 2);
@@ -29,75 +24,189 @@ function registerFilletCornersNode() {
     return [cx / points.length, cy / points.length];
   }
 
-  // Evaluate a bezier curve at parameter t using de Casteljau's algorithm.
-  // ctrlPts: array of [x, y] control points (any degree).
-  function bezierAt(ctrlPts, t) {
-    var pts = ctrlPts.slice();
-    for (var r = 1; r < ctrlPts.length; r++) {
-      for (var j = 0; j < pts.length - 1; j++) {
-        pts[j] = [(1 - t) * pts[j][0] + t * pts[j + 1][0],
-                  (1 - t) * pts[j][1] + t * pts[j + 1][1]];
+  function filletLength(dx, dy) {
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function filletNormalize(dx, dy) {
+    var len = filletLength(dx, dy);
+    return len > 1e-9 ? [dx / len, dy / len] : null;
+  }
+
+  function filletCross(a, b) {
+    return a[0] * b[1] - a[1] * b[0];
+  }
+
+  function filletDot(a, b) {
+    return a[0] * b[0] + a[1] * b[1];
+  }
+
+  function pointsAlmostEqual(a, b, eps) {
+    var dx = a[0] - b[0];
+    var dy = a[1] - b[1];
+    return dx * dx + dy * dy <= eps * eps;
+  }
+
+  function cleanPolygonPoints(points) {
+    var eps = 1e-6;
+    var clean = [];
+
+    for (var i = 0; i < points.length; i++) {
+      var p = points[i];
+      if (clean.length === 0 || !pointsAlmostEqual(clean[clean.length - 1], p, eps)) {
+        clean.push([p[0], p[1]]);
       }
-      pts.length--;
     }
-    return pts[0];
+
+    if (clean.length > 1 && pointsAlmostEqual(clean[0], clean[clean.length - 1], eps)) {
+      clean.pop();
+    }
+
+    if (clean.length < 3) return clean;
+
+    var reduced = [];
+    for (var j = 0; j < clean.length; j++) {
+      var prev = clean[(j - 1 + clean.length) % clean.length];
+      var curr = clean[j];
+      var next = clean[(j + 1) % clean.length];
+      var inDir = filletNormalize(curr[0] - prev[0], curr[1] - prev[1]);
+      var outDir = filletNormalize(next[0] - curr[0], next[1] - curr[1]);
+      if (!inDir || !outDir) continue;
+
+      var turn = Math.abs(filletCross(inDir, outDir));
+      var align = filletDot(inDir, outDir);
+      if (turn < 1e-6 && align > 0.999999) continue;
+      reduced.push(curr);
+    }
+
+    return reduced.length >= 3 ? reduced : clean;
+  }
+
+  function lineIntersectFromPointDir(p0, d0, p1, d1) {
+    var denom = filletCross(d0, d1);
+    if (Math.abs(denom) < 1e-9) return null;
+    var dx = p1[0] - p0[0];
+    var dy = p1[1] - p0[1];
+    var t = (dx * d1[1] - dy * d1[0]) / denom;
+    return [p0[0] + d0[0] * t, p0[1] + d0[1] * t];
+  }
+
+  function addPoint(result, point) {
+    if (result.length === 0 || !pointsAlmostEqual(result[result.length - 1], point, 1e-6)) {
+      result.push(point);
+    }
   }
 
   function filletPoints(points, radius, resolution) {
-    var n = points.length;
-    if (n < 3) return points;
+    var clean = cleanPolygonPoints(points);
+    var n = clean.length;
+    if (n < 3 || radius <= 1e-9) return clean.length >= 3 ? clean : points;
     var res = Math.max(2, Math.round(resolution));
 
     // Per-edge unit direction and length
     var edir = new Array(n), elen = new Array(n);
     for (var i = 0; i < n; i++) {
-      var a = points[i], b = points[(i + 1) % n];
+      var a = clean[i], b = clean[(i + 1) % n];
       var dx = b[0] - a[0], dy = b[1] - a[1];
-      var L = Math.sqrt(dx * dx + dy * dy);
+      var L = filletLength(dx, dy);
       elen[i] = L;
       edir[i] = L > 1e-9 ? [dx / L, dy / L] : [0, 0];
     }
 
-    // Per-corner ideal tangent distance = R / tan(half_angle).
+    // Per-corner ideal tangent distance = r / tan(theta / 2).  We allow
+    // each corner to use as much of its adjacent edges as possible, then
+    // resolve edge overlap constraints so one long fillet does not force
+    // unrelated corners to shrink to half-edge arbitrarily.
     var td = new Array(n).fill(0);
-    for (var i = 0; i < n; i++) {
-      var din  = edir[(i - 1 + n) % n];
-      var dout = edir[i];
-      var dot  = -(din[0] * dout[0] + din[1] * dout[1]);         // cos(α)
-      var sinA = Math.abs(din[1] * dout[0] - din[0] * dout[1]);  // |sin(α)|
-      if (sinA < 1e-9) continue;   // straight — nothing to round
-      var denom = 1 + dot;          // 1 + cos(α) = 0 at 180° U-turn
-      if (denom < 1e-9) continue;
-      td[i] = radius * denom / sinA;  // R / tan(α/2)
+    var turn = new Array(n).fill(0);
+    var denom = new Array(n).fill(0);
+    for (var c = 0; c < n; c++) {
+      var inEdge = (c - 1 + n) % n;
+      var inDir = edir[inEdge];
+      var outDir = edir[c];
+      var cross = filletCross(inDir, outDir);
+      var turnMag = Math.abs(cross);
+      var dot = filletDot(inDir, outDir);
+      var d = 1 - dot;
+
+      turn[c] = cross;
+      denom[c] = d;
+
+      if (turnMag < 1e-9 || d < 1e-9) continue;
+
+      var ideal = radius * d / turnMag;
+      td[c] = Math.min(ideal, elen[inEdge], elen[c]);
     }
 
-    // Clamp each corner's tangent distance to at most half the shortest
-    // adjacent edge.  This keeps entry/exit symmetric (true circular arc)
-    // and guarantees adjacent corners never overlap — no self-intersections.
-    // The clamp is continuous in radius: td grows linearly until it hits
-    // the cap, then stays constant.
-    var etd = new Array(n);
-    for (var i = 0; i < n; i++) {
-      var inEdge = (i - 1 + n) % n;
-      var maxTd = Math.min(elen[inEdge], elen[i]) * 0.5;
-      etd[i] = Math.min(td[i], maxTd);
-    }
-
-    // Build result: for each corner emit a quadratic bezier arc from
-    // entry point through vertex to exit point.
-    var result = [];
-    for (var i = 0; i < n; i++) {
-      var p    = points[i];
-      var inE  = (i - 1 + n) % n;
-      var din  = edir[inE], dout = edir[i];
-      var entry = [p[0] - din[0] * etd[i], p[1] - din[1] * etd[i]];
-      var exit  = [p[0] + dout[0] * etd[i], p[1] + dout[1] * etd[i]];
-
-      result.push(entry);
-      for (var s = 1; s <= res - 2; s++) {
-        result.push(bezierAt([entry, p, exit], s / (res - 1)));
+    for (var iter = 0; iter < n * 4; iter++) {
+      var changed = false;
+      for (var e = 0; e < n; e++) {
+        var nextCorner = (e + 1) % n;
+        var sum = td[e] + td[nextCorner];
+        if (sum <= elen[e] + 1e-9 || sum <= 1e-9) continue;
+        var scale = elen[e] / sum;
+        td[e] *= scale;
+        td[nextCorner] *= scale;
+        changed = true;
       }
-      result.push(exit);
+      if (!changed) break;
+    }
+
+    var result = [];
+    for (var k = 0; k < n; k++) {
+      var p = clean[k];
+      var inE = (k - 1 + n) % n;
+      var inDir = edir[inE];
+      var outDir = edir[k];
+      var tangentDist = td[k];
+
+      if (tangentDist <= 1e-6 || Math.abs(turn[k]) <= 1e-9 || denom[k] <= 1e-9) {
+        addPoint(result, [p[0], p[1]]);
+        continue;
+      }
+
+      var entry = [p[0] - inDir[0] * tangentDist, p[1] - inDir[1] * tangentDist];
+      var exit = [p[0] + outDir[0] * tangentDist, p[1] + outDir[1] * tangentDist];
+      var actualRadius = tangentDist * Math.abs(turn[k]) / denom[k];
+      var turnSign = turn[k] >= 0 ? 1 : -1;
+      var inNormal = turnSign > 0 ? [-inDir[1], inDir[0]] : [inDir[1], -inDir[0]];
+      var outNormal = turnSign > 0 ? [-outDir[1], outDir[0]] : [outDir[1], -outDir[0]];
+      var center = lineIntersectFromPointDir(
+        [entry[0] + inNormal[0] * actualRadius, entry[1] + inNormal[1] * actualRadius],
+        inDir,
+        [exit[0] + outNormal[0] * actualRadius, exit[1] + outNormal[1] * actualRadius],
+        outDir
+      );
+
+      if (!center || !isFinite(center[0]) || !isFinite(center[1])) {
+        addPoint(result, [p[0], p[1]]);
+        continue;
+      }
+
+      var startVec = [entry[0] - center[0], entry[1] - center[1]];
+      var endVec = [exit[0] - center[0], exit[1] - center[1]];
+      var startAngle = Math.atan2(startVec[1], startVec[0]);
+      var dotRadial = filletDot(startVec, endVec) / (actualRadius * actualRadius);
+      var arcAngle = Math.acos(Voronoi.clamp(dotRadial, -1, 1));
+      if (!isFinite(arcAngle) || arcAngle < 1e-6) {
+        addPoint(result, entry);
+        addPoint(result, exit);
+        continue;
+      }
+
+      if (filletCross(startVec, endVec) < 0) {
+        arcAngle *= -1;
+      }
+
+      addPoint(result, entry);
+      for (var s = 1; s <= res - 2; s++) {
+        var angle = startAngle + arcAngle * (s / (res - 1));
+        addPoint(result, [
+          center[0] + Math.cos(angle) * actualRadius,
+          center[1] + Math.sin(angle) * actualRadius
+        ]);
+      }
+      addPoint(result, exit);
     }
 
     return result.length >= 3 ? result : points;
@@ -123,7 +232,13 @@ function registerFilletCornersNode() {
 
       var pts = filletPoints(points, radius, resolution);
 
-      result.push({ d: Voronoi.polygonPath(pts), stroke: cell.stroke, strokeWidth: cell.strokeWidth });
+      result.push({
+        d: Voronoi.polygonPath(pts),
+        stroke: cell.stroke,
+        strokeWidth: cell.strokeWidth,
+        fill: cell.fill,
+        fillOpacity: cell.fillOpacity
+      });
     }
 
     this.setOutputData(0, result);

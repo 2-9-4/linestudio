@@ -27,6 +27,8 @@ var CellHelpers = (function () {
 
   // Format cell object array to SVG <g><path.../></g> string
   // Cells may have optional `fill` property (defaults to "none")
+  // Cells may have optional `fillOpacity` property (defaults to 1)
+  // Cells may have optional `holes` array of path-data strings (rendered as subpaths)
   function buildCellSvg(cells, defaultStroke, defaultStrokeWidth) {
     var svg = '<g stroke-linejoin="round">';
     for (var i = 0; i < cells.length; i++) {
@@ -34,7 +36,16 @@ var CellHelpers = (function () {
       var s = c.stroke || defaultStroke || "#000";
       var sw = c.strokeWidth || defaultStrokeWidth || "0.5";
       var f = c.fill != null ? c.fill : "none";
-      svg += '<path d="' + c.d + '" fill="' + f + '" stroke="' + s + '" stroke-width="' + sw + '"/>';
+      var fo = c.fillOpacity != null ? c.fillOpacity : 1;
+      var d = c.d;
+      var fillRule = "";
+      if (c.holes && c.holes.length > 0) {
+        for (var h = 0; h < c.holes.length; h++) {
+          d += " " + c.holes[h];
+        }
+        fillRule = ' fill-rule="evenodd"';
+      }
+      svg += '<path d="' + d + '" fill="' + f + '" fill-opacity="' + fo + '" stroke="' + s + '" stroke-width="' + sw + '"' + fillRule + '/>';
     }
     svg += '</g>';
     return svg;

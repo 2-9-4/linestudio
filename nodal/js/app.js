@@ -40,8 +40,19 @@
   registerFitsSquareFitnessNode();
   registerAllFitnessNode();
   registerSwitchNode();
+  registerSeedVariationNode();
+  registerRerouteNode();
+  registerSplitNode();
   registerCountNode();
   registerFilletCornersNode();
+  registerInscribedSquareNode();
+  registerExtrude3dNode();
+  registerExtrude3dViewNode();
+  registerPunchHolesNode();
+  registerTranslate3dNode();
+  registerCombine3dNode();
+  registerViewer3dNode();
+  registerBoolean3dNode();
   registerCombineSVGsNode();
   registerFilterMergeSmallSegmentsNode();
   registerAreaAttributeNode();
@@ -50,6 +61,7 @@
   registerHistogramNode();
   registerBucketColorsNode();
   registerBucketFilterNode();
+  registerFillColorNode();
   registerOutputNode();
 
   // Create graph and canvas
@@ -135,31 +147,150 @@
   // Node search panel (replaces right-click "Add Node" menu on empty canvas)
   setupNodeSearch(canvas, graph);
 
-  // --- Save SVG ---
-  document.getElementById("save-svg-btn").addEventListener("click", function () {
-    var nodes = graph.findNodesByType("svg/SVGOutput");
-    if (nodes.length === 0) return;
-    var svgStr = nodes[0].getSVG();
-    if (!svgStr) return;
-    var blob = new Blob([svgStr], { type: "image/svg+xml" });
+  function downloadBlob(blob, filename) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "output.svg";
+    a.download = filename;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 0);
+  }
+
+  function slugifyFilePart(value, fallback) {
+    var slug = String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return slug || fallback;
+  }
+
+  function padNumber(value, width) {
+    var str = String(value);
+    while (str.length < width) str = "0" + str;
+    return str;
+  }
+
+  function getVariationNodes() {
+    var nodes = graph._nodes || [];
+    var variations = [];
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      var hasLinkedOutput = false;
+      if (node.outputs) {
+        for (var j = 0; j < node.outputs.length; j += 1) {
+          if (node.outputs[j] && node.outputs[j].links && node.outputs[j].links.length > 0) {
+            hasLinkedOutput = true;
+            break;
+          }
+        }
+      }
+      if (typeof node.getVariationCount === "function" && hasLinkedOutput) {
+        variations.push(nodes[i]);
+      }
+    }
+    return variations;
+  }
+
+  function getVariationExportCount() {
+    var variationNodes = getVariationNodes();
+    var count = 1;
+    for (var i = 0; i < variationNodes.length; i += 1) {
+      count = Math.max(count, variationNodes[i].getVariationCount());
+    }
+    return count;
+  }
+
+  function collectSVGExports(variationIndex, variationCount) {
+    var nodes = graph.findNodesByType("svg/SVGOutput");
+    var exports = [];
+    var usedNames = {};
+    var hasVariations = variationCount > 1;
+    var suffixWidth = String(variationCount).length;
+    var variationSuffix = hasVariations
+      ? "-v" + padNumber((variationIndex || 0) + 1, suffixWidth)
+      : "";
+
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      var svgStr = typeof node.getSVG === "function" ? node.getSVG() : "";
+      if (!svgStr) continue;
+
+      var requestedName = typeof node.getExportFileName === "function"
+        ? node.getExportFileName()
+        : node.title;
+      var baseName = slugifyFilePart(requestedName, "output");
+      var occurrence = (usedNames[baseName] || 0) + 1;
+      usedNames[baseName] = occurrence;
+      var dedupedBase = occurrence === 1
+        ? baseName
+        : baseName + "-" + occurrence;
+      var fileName = dedupedBase + variationSuffix + ".svg";
+      exports.push({
+        name: fileName,
+        svg: svgStr
+      });
+    }
+
+    return exports;
+  }
+
+  function renderAllSVGExports() {
+    var variationCount = getVariationExportCount();
+    var exports = [];
+    var previousContext = window.__shadeExportContext || null;
+
+    try {
+      for (var i = 0; i < variationCount; i += 1) {
+        window.__shadeExportContext = {
+          active: variationCount > 1,
+          variationIndex: i,
+          variationCount: variationCount
+        };
+        graph.runStep();
+        var batch = collectSVGExports(i, variationCount);
+        for (var j = 0; j < batch.length; j += 1) {
+          exports.push(batch[j]);
+        }
+      }
+    } finally {
+      window.__shadeExportContext = previousContext;
+      graph.runStep();
+    }
+
+    return exports;
+  }
+
+  // --- Save SVG ---
+  document.getElementById("save-svg-btn").addEventListener("click", function () {
+    var svgExports = renderAllSVGExports();
+    if (svgExports.length === 0) return;
+    if (svgExports.length === 1) {
+      downloadBlob(new Blob([svgExports[0].svg], { type: "image/svg+xml" }), svgExports[0].name);
+      return;
+    }
+    var archive = buildZipArchive(svgExports.map(function (item) {
+      return { name: item.name, data: item.svg };
+    }));
+    downloadBlob(archive, "svgs.zip");
+  });
+
+  // --- Save all SVGs as ZIP ---
+  document.getElementById("save-svg-zip-btn").addEventListener("click", function () {
+    var svgExports = renderAllSVGExports();
+    if (svgExports.length === 0) return;
+    var archive = buildZipArchive(svgExports.map(function (item) {
+      return { name: item.name, data: item.svg };
+    }));
+    downloadBlob(archive, "svgs.zip");
   });
 
   // --- Save Flow (graph JSON) ---
   document.getElementById("save-flow-btn").addEventListener("click", function () {
     var data = JSON.stringify(graph.serialize(), null, 2);
-    var blob = new Blob([data], { type: "application/json" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "flow.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([data], { type: "application/json" }), "flow.json");
   });
 
   // --- Load Flow (graph JSON) ---

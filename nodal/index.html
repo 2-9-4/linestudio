@@ -12,6 +12,7 @@
   <div id="toolbar">
     <h1>SHADE / NODAL</h1>
     <button id="save-svg-btn">Save SVG</button>
+    <button id="save-svg-zip-btn">Save SVG ZIP</button>
     <button id="save-flow-btn">Save Flow</button>
     <button id="load-flow-btn">Load Flow</button>
     <input type="file" id="load-flow-input" accept=".json" style="display:none">
@@ -29,11 +30,27 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/litegraph.js@0.7.18/build/litegraph.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <div id="viewer3d-panel">
+    <div id="viewer3d-toolbar">
+      <span>3D View</span>
+      <div>
+        <button id="viewer3d-export-stl">Export STL</button>
+        <button id="viewer3d-close">&times;</button>
+      </div>
+    </div>
+    <div id="viewer3d-canvas"></div>
+  </div>
+
   <script src="js/engine/svg_builder.js?t=20260314b"></script>
-  <script src="js/engine/cell_helpers.js?t=20260314b"></script>
+  <script src="js/engine/zip_builder.js?t=20260330a"></script>
+  <script src="js/engine/cell_helpers.js?t=20260316a"></script>
   <script src="js/engine/voronoi.js?t=20260314b"></script>
   <script src="js/engine/widget_drag.js?t=20260314b"></script>
   <script src="js/engine/node_helpers.js?t=20260314b"></script>
+  <script src="js/engine/three-bsp-shim.js?t=20260328a"></script>
+  <script src="js/engine/viewer3d.js?t=20260328a"></script>
   <script src="js/nodes/line.js?t=20260314b"></script>
   <script src="js/nodes/gradient.js?t=20260314b"></script>
   <script src="js/nodes/voronoi.js?t=20260314b"></script>
@@ -56,15 +73,25 @@
   <script src="js/nodes/histogram.js?t=20260314b"></script>
   <script src="js/nodes/bucket_colors.js?t=20260314b"></script>
   <script src="js/nodes/bucket_filter.js?t=20260314b"></script>
+  <script src="js/nodes/fill_color.js?t=20260316b"></script>
   <script src="js/nodes/gradient_quantize.js?t=20260314b"></script>
   <script src="js/nodes/float_input.js?t=20260314b"></script>
   <script src="js/nodes/fitness.js?t=20260314b"></script>
   <script src="js/nodes/voronoi_subdivide.js?t=20260314b"></script>
   <script src="js/nodes/switch.js?t=20260314c"></script>
+  <script src="js/nodes/seed_variation.js?t=20260330a"></script>
+  <script src="js/nodes/reroute.js?t=20260330a"></script>
+  <script src="js/nodes/split.js?t=20260330a"></script>
   <script src="js/nodes/count.js?t=20260314d"></script>
-  <script src="js/nodes/fillet.js?t=20260315g"></script>
-  <script src="js/nodes/output.js?t=20260314b"></script>
+  <script src="js/nodes/fillet.js?t=20260330a"></script>
+  <script src="js/nodes/inscribed_square.js?t=20260328a"></script>
+  <script src="js/nodes/extrude3d.js?t=20260328a"></script>
+  <script src="js/nodes/extrude3d_view.js?t=20260328a"></script>
+  <script src="js/nodes/punch_holes.js?t=20260328a"></script>
+  <script src="js/nodes/mesh3d_ops.js?t=20260328a"></script>
+  <script src="js/nodes/boolean3d.js?t=20260328a"></script>
+  <script src="js/nodes/output.js?t=20260330a"></script>
   <script src="js/node_search.js?t=20260314b"></script>
-  <script src="js/app.js?t=20260314b"></script>
+  <script src="js/app.js?t=20260330a"></script>
 </body>
 </html>

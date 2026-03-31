@@ -1,10 +1,11 @@
 // SVG Output node — assembles SVG, renders to preview panel
 
 function registerOutputNode() {
-  var layout = layoutNodeWithBottomInputs(3, 1, 1);  // 3 widget inputs, 1 non-widget, 1 extra toggle row
+  var layout = layoutNodeWithBottomInputs(4, 1, 1);  // 4 widget inputs, 1 non-widget, 1 extra toggle row
 
   function SVGOutputNode() {
     addWidgetInputs(this, [
+      { name: "file_name", type: 0, widgetType: "string", default: "output" },
       { name: "width",    type: 0, widgetType: "number", default: 300,       options: { min: 10, max: 4000, step: 10 } },
       { name: "height",   type: 0, widgetType: "number", default: 200,       options: { min: 10, max: 4000, step: 10 } },
       { name: "bg_color", type: 0, widgetType: "string", default: "#ffffff" },
@@ -20,8 +21,8 @@ function registerOutputNode() {
   SVGOutputNode.prototype.getConnectionPos = layout.getConnectionPos;
 
   SVGOutputNode.prototype.onExecute = function () {
-    // Slot 3 is the elements input — can be cell objects or SVG string
-    var data = this.getInputData(3);
+    // Slot 4 is the elements input — can be cell objects or SVG string
+    var data = this.getInputData(4);
     var inner = "";
 
     if (data) {
@@ -35,10 +36,10 @@ function registerOutputNode() {
       }
     }
 
-    var width   = getWidgetInputValue(this, 0);
-    var height  = getWidgetInputValue(this, 1);
-    var bgColor = getWidgetInputValue(this, 2);
-    var showBg  = this.widgets[3].value;
+    var width   = getWidgetInputValue(this, 1);
+    var height  = getWidgetInputValue(this, 2);
+    var bgColor = getWidgetInputValue(this, 3);
+    var showBg  = this.widgets[4].value;
     var svgStr = svgWrap(width, height, showBg ? bgColor : null, inner);
 
     // Update preview
@@ -60,6 +61,10 @@ function registerOutputNode() {
 
   SVGOutputNode.prototype.getSVG = function () {
     return this._lastSVG || "";
+  };
+
+  SVGOutputNode.prototype.getExportFileName = function () {
+    return this.widgets[0] ? this.widgets[0].value : "output";
   };
 
   LiteGraph.registerNodeType("svg/SVGOutput", SVGOutputNode);
