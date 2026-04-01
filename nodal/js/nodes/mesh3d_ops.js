@@ -1,4 +1,4 @@
-// 3D pipeline nodes — Translate, Combine, and Viewer for mesh3d data.
+// 3D pipeline nodes — Translate, Combine, Noise, Scale, and Viewer for mesh3d data.
 // mesh3d format: [{ pts: [[x,y],...], height: number, stroke: "#hex", holes: [[x,y],...] | null }, ...]
 
 // ---- Translate 3D ----
@@ -123,4 +123,86 @@ function registerViewer3dNode() {
     Viewer3D.update(mesh);
   };
   LiteGraph.registerNodeType("3d/Viewer3D", Viewer3dNode);
+}
+
+
+// ---- Perlin Noise 3D ----
+// Outputs a 2D gradient using 3D Perlin noise. The time input drives the Z
+// axis so the noise field evolves smoothly over time.
+
+function registerNoise3dNode() {
+  function Noise3dNode() {
+    addWidgetInputs(this, [
+      { name: "seed",         type: 0, widgetType: "number", default: 42,   options: { min: 0, max: 99999, step: 1 } },
+      { name: "noise_scale",  type: 0, widgetType: "number", default: 120,  options: { min: 1, max: 1000, step: 1 } },
+      { name: "time_scale",   type: 0, widgetType: "number", default: 1.0,  options: { min: 0.01, max: 10, step: 0.01 } },
+      { name: "octaves",      type: 0, widgetType: "number", default: 3,    options: { min: 1, max: 10, step: 1 } },
+      { name: "persistence",  type: 0, widgetType: "number", default: 0.5,  options: { min: 0, max: 1, step: 0.05 } },
+      { name: "lacunarity",   type: 0, widgetType: "number", default: 2.0,  options: { min: 1, max: 4, step: 0.1 } },
+      { name: "time",         type: 0, widgetType: "number", default: 0,    options: { min: -1000, max: 1000, step: 0.01 } },
+    ]);
+    this.addOutput("gradient", 0);
+    this.size = [210, 190];
+    this._perlin = null;
+    this._lastSeed = -1;
+  }
+  Noise3dNode.title = "Perlin Noise 3D";
+  Noise3dNode.prototype.getConnectionPos = function (is_input, slot, out) {
+    return widgetInputConnectionPos(this, is_input, slot, out);
+  };
+  Noise3dNode.prototype.onExecute = function () {
+    var seed        = Math.floor(getWidgetInputValue(this, 0));
+    var noiseScale  = getWidgetInputValue(this, 1) + 0.001;
+    var timeScale   = getWidgetInputValue(this, 2);
+    var octaves     = Math.round(getWidgetInputValue(this, 3));
+    var persistence = getWidgetInputValue(this, 4);
+    var lacunarity  = getWidgetInputValue(this, 5);
+    var time        = getWidgetInputValue(this, 6);
+
+    if (seed !== this._lastSeed) {
+      this._perlin = new Voronoi.Perlin3D(seed);
+      this._lastSeed = seed;
+    }
+    var perlin = this._perlin;
+    var sc = Math.max(1e-6, noiseScale);
+    var tz = time * timeScale;
+
+    this.setOutputData(0, {
+      kind: "perlin_noise_3d",
+      seed: seed,
+      tone: function (x, y) {
+        var n = Voronoi.fbmNoise3D(perlin, x / sc, y / sc, tz, octaves, persistence, lacunarity);
+        return Voronoi.clamp(n * 0.5 + 0.5, 0, 1);
+      }
+    });
+  };
+  LiteGraph.registerNodeType("gradient/PerlinNoise3D", Noise3dNode);
+}
+
+
+// ---- Multiply ----
+// Multiplies two float inputs together.
+
+function registerScale3dNode() {
+  var layout = layoutNodeWithBottomInputs(0, 2);
+
+  function MultiplyNode() {
+    this.addInput("a", 0);
+    this.addInput("b", 0);
+    this.addOutput("result", 0);
+    this.size = [160, layout.minHeight];
+  }
+  MultiplyNode.title = "Multiply";
+  MultiplyNode.min_height = layout.minHeight;
+  MultiplyNode.prototype.getConnectionPos = layout.getConnectionPos;
+  MultiplyNode.prototype.onExecute = function () {
+    var a = this.getInputData(0);
+    var b = this.getInputData(1);
+    if (a == null || b == null) {
+      this.setOutputData(0, null);
+      return;
+    }
+    this.setOutputData(0, a * b);
+  };
+  LiteGraph.registerNodeType("util/Multiply", MultiplyNode);
 }

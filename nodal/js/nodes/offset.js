@@ -1,9 +1,10 @@
 // Offset/Inset closed polygons by fixed distance or gradient-sampled amount
 function registerOffsetNode() {
-  var layout = layoutNodeWithBottomInputs(1, 2, 1);  // 1 widget input (distance) + 1 extra widget (mode) + 2 non-widget inputs
+  var layout = layoutNodeWithBottomInputs(1, 2, 2);  // 1 widget input (distance) + 2 extra widgets (mode, clamp) + 2 non-widget inputs
 
   function OffsetNode() {
     this.addWidget("combo", "mode", "Fixed", { values: ["Fixed", "Gradient"] });
+    this.addWidget("toggle", "clamp", false);
     addWidgetInputs(this, [
       { name: "distance", type: 0, widgetType: "number", default: -5, options: { min: -100, max: 100, step: 1 } }
     ]);
@@ -19,8 +20,9 @@ function registerOffsetNode() {
 
   OffsetNode.prototype.onExecute = function () {
     var mode = this.widgets[0].value;
+    var clamp = this.widgets[1].value;
     var distanceConnected = this.getInputData(0);
-    var distance = (distanceConnected != null) ? distanceConnected : this.widgets[1].value;
+    var distance = (distanceConnected != null) ? distanceConnected : this.widgets[2].value;
     var cells = this.getInputData(1);
     var gradient = this.getInputData(2);
 
@@ -51,7 +53,7 @@ function registerOffsetNode() {
         offsetDist = distance * tone;
       }
 
-      var offsetPoints = offsetPolygon(points, offsetDist);
+      var offsetPoints = offsetPolygon(points, offsetDist, clamp);
       if (offsetPoints && offsetPoints.length >= 3) {
         result.push({
           d: Voronoi.polygonPath(offsetPoints),
@@ -70,7 +72,7 @@ function registerOffsetNode() {
 
 // --- Polygon offset algorithm ---
 
-function offsetPolygon(points, distance) {
+function offsetPolygon(points, distance, clamp) {
   if (!points || points.length < 3 || distance === 0) return points;
 
   // Clean consecutive duplicate points
@@ -133,8 +135,19 @@ function offsetPolygon(points, distance) {
   if (!result || result.length < 3) return null;
 
   // Final winding check — if it flipped, the polygon fully collapsed
-  var resultSign = offsetSignedArea(result) > 0 ? 1 : -1;
-  if (resultSign !== origSign) return null;
+  var resultArea = offsetSignedArea(result);
+  var resultSign = resultArea > 0 ? 1 : -1;
+  if (resultSign !== origSign) {
+    if (clamp) return null;
+    // Without clamp, allow the inverted shape through
+  }
+
+  if (clamp) {
+    // Drop if any result vertex is outside the original polygon (inversion artifact)
+    for (var i = 0; i < result.length; i++) {
+      if (!offsetPointInPolygon(result[i], clean)) return null;
+    }
+  }
 
   return result;
 }
@@ -215,6 +228,20 @@ function offsetSignedArea(pts) {
     a += p0[0] * p1[1] - p1[0] * p0[1];
   }
   return a * 0.5;
+}
+
+// Ray-casting point-in-polygon test
+function offsetPointInPolygon(pt, poly) {
+  var x = pt[0], y = pt[1];
+  var inside = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    var xi = poly[i][0], yi = poly[i][1];
+    var xj = poly[j][0], yj = poly[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) {
+      inside = !inside;
+    }
+  }
+  return inside;
 }
 
 // Line-line intersection (infinite lines through p0→p1 and p2→p3)

@@ -3,6 +3,9 @@
 (function () {
   // Remove all built-in LiteGraph node types (basic/, math/, widget/, etc.)
   LiteGraph.clearRegisteredTypes();
+  LiteGraph.registerNodeType("graph/subgraph", LiteGraph.Subgraph);
+  LiteGraph.registerNodeType("graph/input", LiteGraph.GraphInput);
+  LiteGraph.registerNodeType("graph/output", LiteGraph.GraphOutput);
 
   // Register node types
   registerLineNode();
@@ -55,6 +58,8 @@
   registerTranslate3dNode();
   registerCombine3dNode();
   registerViewer3dNode();
+  registerNoise3dNode();
+  registerScale3dNode();
   registerBoolean3dNode();
   registerCombineSVGsNode();
   registerFilterMergeSmallSegmentsNode();

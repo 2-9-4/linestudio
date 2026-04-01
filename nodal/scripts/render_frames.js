@@ -480,9 +480,12 @@ function computeFrameRange(totalFrames, args) {
   let end = args.frameEnd != null ? Math.min(totalFrames, Math.floor(args.frameEnd)) : totalFrames;
 
   if (args.shardCount != null) {
-    const shardSize = Math.ceil(totalFrames / args.shardCount);
-    start = args.shardIndex * shardSize;
-    end = Math.min(totalFrames, start + shardSize);
+    const selectedCount = Math.max(0, end - start);
+    const shardSize = Math.ceil(selectedCount / args.shardCount);
+    const shardStart = start + args.shardIndex * shardSize;
+    const shardEnd = Math.min(end, shardStart + shardSize);
+    start = shardStart;
+    end = shardEnd;
   }
 
   if (end < start) end = start;
@@ -525,7 +528,19 @@ async function main() {
       width: args.width,
       height: args.height
     };
-    fs.writeFileSync(path.join(outDir, "render-manifest.json"), JSON.stringify(manifest, null, 2));
+    if (args.shardCount != null) {
+      manifest.shardIndex = args.shardIndex;
+      manifest.shardCount = args.shardCount;
+      fs.writeFileSync(
+        path.join(outDir, "render-manifest-shard-" + args.shardIndex + ".json"),
+        JSON.stringify(manifest, null, 2)
+      );
+      if (args.shardIndex === 0) {
+        fs.writeFileSync(path.join(outDir, "render-manifest.json"), JSON.stringify(manifest, null, 2));
+      }
+    } else {
+      fs.writeFileSync(path.join(outDir, "render-manifest.json"), JSON.stringify(manifest, null, 2));
+    }
 
     for (let frame = frameRange.start; frame < frameRange.end; frame += 1) {
       const renderContext = {

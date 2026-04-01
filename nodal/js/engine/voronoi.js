@@ -53,6 +53,62 @@ var Voronoi = (function () {
     return lerp(x1, x2, v);
   };
 
+  // --- Perlin 3D ---
+  function Perlin3D(seed) {
+    var rng = mulberry32(seed);
+    var p = [];
+    for (var i = 0; i < 256; i++) p[i] = i;
+    for (var i = 255; i > 0; i--) {
+      var j = (rng() * (i + 1)) | 0;
+      var tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+    }
+    this.perm = p.concat(p);
+  }
+
+  Perlin3D.prototype._grad3 = function (h, x, y, z) {
+    h &= 15;
+    var u = h < 8 ? x : y;
+    var v = h < 4 ? y : (h === 12 || h === 14 ? x : z);
+    return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
+  };
+
+  Perlin3D.prototype.noise = function (x, y, z) {
+    var xi = Math.floor(x) & 255;
+    var yi = Math.floor(y) & 255;
+    var zi = Math.floor(z) & 255;
+    var xf = x - Math.floor(x);
+    var yf = y - Math.floor(y);
+    var zf = z - Math.floor(z);
+    var u = fade(xf);
+    var v = fade(yf);
+    var w = fade(zf);
+    var p = this.perm;
+    var A  = p[xi] + yi,     AA = p[A] + zi,     AB = p[A + 1] + zi;
+    var B  = p[xi + 1] + yi, BA = p[B] + zi,     BB = p[B + 1] + zi;
+    return lerp(
+      lerp(
+        lerp(this._grad3(p[AA], xf, yf, zf),       this._grad3(p[BA], xf - 1, yf, zf), u),
+        lerp(this._grad3(p[AB], xf, yf - 1, zf),   this._grad3(p[BB], xf - 1, yf - 1, zf), u),
+        v),
+      lerp(
+        lerp(this._grad3(p[AA + 1], xf, yf, zf - 1),     this._grad3(p[BA + 1], xf - 1, yf, zf - 1), u),
+        lerp(this._grad3(p[AB + 1], xf, yf - 1, zf - 1), this._grad3(p[BB + 1], xf - 1, yf - 1, zf - 1), u),
+        v),
+      w);
+  };
+
+  function fbmNoise3D(perlin3d, x, y, z, octaves, persistence, lacunarity) {
+    var amp = 1, freq = 1, val = 0, ampSum = 0;
+    octaves = Math.max(1, octaves);
+    for (var i = 0; i < octaves; i++) {
+      val += perlin3d.noise(x * freq, y * freq, z * freq) * amp;
+      ampSum += amp;
+      amp *= persistence;
+      freq *= lacunarity;
+    }
+    return ampSum > 1e-6 ? val / ampSum : 0;
+  }
+
   function fbmNoise(perlin, x, y, octaves, persistence, lacunarity) {
     var amp = 1, freq = 1, val = 0, ampSum = 0;
     octaves = Math.max(1, octaves);
@@ -303,7 +359,9 @@ var Voronoi = (function () {
     clamp: clamp,
     lerp: lerp,
     Perlin2D: Perlin2D,
+    Perlin3D: Perlin3D,
     fbmNoise: fbmNoise,
+    fbmNoise3D: fbmNoise3D,
     mulberry32: mulberry32,
     sampleSites: sampleSites,
     makeBoundaryRect: makeBoundaryRect,
