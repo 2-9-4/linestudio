@@ -6,7 +6,7 @@ const { spawnSync } = require("child_process");
 
 function usage() {
   console.log(
-    "Usage: node scripts/stitch_svgs_to_mp4.js --in <frames_dir> [--base <name> | --all] [--out <file.mp4> | --out-dir <dir>] [--fps <n>] [--crf <n>] [--preset <name>] [--width <px> --height <px>]"
+    "Usage: node scripts/stitch_svgs_to_mp4.js --in <frames_dir> [--base <name> | --all] [--out <file.mp4> | --out-dir <dir>] [--fps <n>] [--crf <n> | --bitrate <value>] [--preset <name>] [--width <px> --height <px>]"
   );
 }
 
@@ -18,7 +18,8 @@ function parseArgs(argv) {
     out: null,
     outDir: null,
     fps: null,
-    crf: 18,
+    crf: null,
+    bitrate: null,
     preset: "slow",
     width: null,
     height: null
@@ -46,6 +47,9 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === "--crf") {
       args.crf = Number(next);
+      i += 1;
+    } else if (arg === "--bitrate") {
+      args.bitrate = next;
       i += 1;
     } else if (arg === "--preset") {
       args.preset = next;
@@ -76,8 +80,17 @@ function parseArgs(argv) {
   if (args.width != null && (!(args.width > 0) || !(args.height > 0))) {
     throw new Error("--width and --height must be > 0");
   }
-  if (!(args.crf >= 0)) {
+  if (args.crf != null && !(args.crf >= 0)) {
     throw new Error("--crf must be >= 0");
+  }
+  if (args.crf != null && args.bitrate != null) {
+    throw new Error("Use either --crf or --bitrate, not both");
+  }
+  if (args.bitrate != null && !String(args.bitrate).trim()) {
+    throw new Error("--bitrate must be a non-empty ffmpeg bitrate value");
+  }
+  if (args.crf == null && args.bitrate == null) {
+    args.crf = 18;
   }
 
   return args;
@@ -168,11 +181,19 @@ function runFfmpeg(inDir, base, sequence, outPath, args, fps) {
     "-frames:v", String(info.count),
     "-vf", buildVideoFilter(args),
     "-c:v", "libx264",
-    "-preset", String(args.preset),
-    "-crf", String(args.crf),
+    "-preset", String(args.preset)
+  ];
+
+  if (args.bitrate != null) {
+    ffmpegArgs.push("-b:v", String(args.bitrate));
+  } else {
+    ffmpegArgs.push("-crf", String(args.crf));
+  }
+
+  ffmpegArgs.push(
     "-movflags", "+faststart",
     outPath
-  ];
+  );
 
   const result = spawnSync("ffmpeg", ffmpegArgs, {
     stdio: "inherit"

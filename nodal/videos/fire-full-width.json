@@ -1,6 +1,6 @@
 {
-  "last_node_id": 93,
-  "last_link_id": 193,
+  "last_node_id": 94,
+  "last_link_id": 195,
   "nodes": [
     {
       "id": 44,
@@ -14,7 +14,7 @@
         105
       ],
       "flags": {},
-      "order": 18,
+      "order": 19,
       "mode": 0,
       "inputs": [
         {
@@ -50,78 +50,6 @@
       ]
     },
     {
-      "id": 17,
-      "type": "gradient/Remap",
-      "pos": [
-        323,
-        116
-      ],
-      "size": [
-        210,
-        176
-      ],
-      "flags": {},
-      "order": 17,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "out_min",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "out_max",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "starty",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "width",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "height",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 115
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient",
-          "type": 0,
-          "links": [
-            105,
-            123
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        0,
-        1,
-        0,
-        0,
-        250,
-        250
-      ]
-    },
-    {
       "id": 43,
       "type": "gradient/Invert",
       "pos": [
@@ -133,7 +61,7 @@
         40
       ],
       "flags": {},
-      "order": 20,
+      "order": 21,
       "mode": 0,
       "inputs": [
         {
@@ -168,7 +96,7 @@
         129
       ],
       "flags": {},
-      "order": 25,
+      "order": 26,
       "mode": 0,
       "inputs": [
         {
@@ -216,7 +144,7 @@
         129
       ],
       "flags": {},
-      "order": 29,
+      "order": 30,
       "mode": 0,
       "inputs": [
         {
@@ -264,7 +192,7 @@
         56
       ],
       "flags": {},
-      "order": 30,
+      "order": 31,
       "mode": 0,
       "inputs": [
         {
@@ -305,7 +233,7 @@
         56
       ],
       "flags": {},
-      "order": 27,
+      "order": 28,
       "mode": 0,
       "inputs": [
         {
@@ -346,7 +274,7 @@
         57
       ],
       "flags": {},
-      "order": 10,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -384,7 +312,7 @@
         80
       ],
       "flags": {},
-      "order": 16,
+      "order": 17,
       "mode": 0,
       "inputs": [
         {
@@ -431,7 +359,7 @@
         57
       ],
       "flags": {},
-      "order": 11,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -458,156 +386,6 @@
       "properties": {}
     },
     {
-      "id": 88,
-      "type": "gradient/FlameNoise",
-      "pos": [
-        -206,
-        179
-      ],
-      "size": [
-        210,
-        210
-      ],
-      "flags": {},
-      "order": 14,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "seed",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "scale",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "stretch",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "rise_speed",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "time",
-          "type": 0,
-          "link": 182
-        },
-        {
-          "name": "octaves",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "persistence",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "lacunarity",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient",
-          "type": 0,
-          "links": [
-            180
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        42,
-        637,
-        3,
-        1,
-        0,
-        5,
-        1,
-        1.8
-      ]
-    },
-    {
-      "id": 92,
-      "type": "util/Float",
-      "pos": [
-        -765,
-        622
-      ],
-      "size": [
-        160,
-        50
-      ],
-      "flags": {},
-      "order": 0,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "value",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "value",
-          "type": 0,
-          "links": [
-            189
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        -10
-      ]
-    },
-    {
-      "id": 90,
-      "type": "util/Float",
-      "pos": [
-        -734,
-        471
-      ],
-      "size": [
-        160,
-        50
-      ],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "value",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "value",
-          "type": 0,
-          "links": [
-            184
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        0.005
-      ]
-    },
-    {
       "id": 52,
       "type": "util/Time",
       "pos": [
@@ -619,7 +397,7 @@
         100
       ],
       "flags": {},
-      "order": 2,
+      "order": 0,
       "mode": 0,
       "inputs": [
         {
@@ -667,43 +445,6 @@
       ]
     },
     {
-      "id": 15,
-      "type": "gradient/Preview",
-      "pos": [
-        1512,
-        521
-      ],
-      "size": [
-        210,
-        290
-      ],
-      "flags": {},
-      "order": 21,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "width",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "height",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 107
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        400,
-        400
-      ]
-    },
-    {
       "id": 53,
       "type": "gradient/Preview",
       "pos": [
@@ -715,7 +456,7 @@
         290
       ],
       "flags": {},
-      "order": 19,
+      "order": 20,
       "mode": 0,
       "inputs": [
         {
@@ -741,127 +482,6 @@
       ]
     },
     {
-      "id": 42,
-      "type": "gradient/Preview",
-      "pos": [
-        1040,
-        964
-      ],
-      "size": [
-        210,
-        238
-      ],
-      "flags": {},
-      "order": 12,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "width",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "height",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 95
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        600,
-        400
-      ]
-    },
-    {
-      "id": 41,
-      "type": "gradient/Linear",
-      "pos": [
-        484,
-        849
-      ],
-      "size": [
-        210,
-        80
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "top",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "bottom",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient",
-          "type": 0,
-          "links": [
-            95,
-            109
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        200,
-        0
-      ]
-    },
-    {
-      "id": 13,
-      "type": "gradient/Gamma",
-      "pos": [
-        100,
-        441
-      ],
-      "size": [
-        210,
-        60
-      ],
-      "flags": {},
-      "order": 15,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "gamma",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 180
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient",
-          "type": 0,
-          "links": [
-            116
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        7
-      ]
-    },
-    {
       "id": 83,
       "type": "color/ColorAssign",
       "pos": [
@@ -873,7 +493,7 @@
         56
       ],
       "flags": {},
-      "order": 32,
+      "order": 33,
       "mode": 0,
       "inputs": [
         {
@@ -914,7 +534,7 @@
         182
       ],
       "flags": {},
-      "order": 35,
+      "order": 36,
       "mode": 0,
       "inputs": [
         {
@@ -973,7 +593,7 @@
         131
       ],
       "flags": {},
-      "order": 33,
+      "order": 34,
       "mode": 0,
       "inputs": [
         {
@@ -1030,7 +650,7 @@
         248
       ],
       "flags": {},
-      "order": 4,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -1114,7 +734,7 @@
         248
       ],
       "flags": {},
-      "order": 5,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -1198,7 +818,7 @@
         248
       ],
       "flags": {},
-      "order": 6,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -1282,7 +902,7 @@
         129
       ],
       "flags": {},
-      "order": 22,
+      "order": 23,
       "mode": 0,
       "inputs": [
         {
@@ -1330,7 +950,7 @@
         50
       ],
       "flags": {},
-      "order": 7,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -1366,7 +986,7 @@
         129
       ],
       "flags": {},
-      "order": 24,
+      "order": 25,
       "mode": 0,
       "inputs": [
         {
@@ -1414,7 +1034,7 @@
         50
       ],
       "flags": {},
-      "order": 8,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -1450,7 +1070,7 @@
         129
       ],
       "flags": {},
-      "order": 28,
+      "order": 29,
       "mode": 0,
       "inputs": [
         {
@@ -1498,7 +1118,7 @@
         50
       ],
       "flags": {},
-      "order": 9,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -1534,7 +1154,7 @@
         129
       ],
       "flags": {},
-      "order": 31,
+      "order": 32,
       "mode": 0,
       "inputs": [
         {
@@ -1582,7 +1202,7 @@
         176
       ],
       "flags": {},
-      "order": 34,
+      "order": 35,
       "mode": 0,
       "inputs": [
         {
@@ -1643,7 +1263,7 @@
         152
       ],
       "flags": {},
-      "order": 36,
+      "order": 37,
       "mode": 0,
       "inputs": [
         {
@@ -1682,47 +1302,6 @@
       ]
     },
     {
-      "id": 45,
-      "type": "gradient/Gamma",
-      "pos": [
-        712,
-        774
-      ],
-      "size": [
-        210,
-        56
-      ],
-      "flags": {},
-      "order": 13,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "gamma",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient/attribute",
-          "type": 0,
-          "link": 109
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient/attribute",
-          "type": 0,
-          "links": [
-            110
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        1
-      ]
-    },
-    {
       "id": 79,
       "type": "gradient/Math",
       "pos": [
@@ -1734,7 +1313,7 @@
         105
       ],
       "flags": {},
-      "order": 23,
+      "order": 24,
       "mode": 0,
       "inputs": [
         {
@@ -1782,7 +1361,7 @@
         105
       ],
       "flags": {},
-      "order": 26,
+      "order": 27,
       "mode": 0,
       "inputs": [
         {
@@ -1816,6 +1395,474 @@
         "scale",
         1.6
       ]
+    },
+    {
+      "id": 90,
+      "type": "util/Float",
+      "pos": [
+        -734,
+        471
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "links": [
+            184
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0.003
+      ]
+    },
+    {
+      "id": 92,
+      "type": "util/Float",
+      "pos": [
+        -765,
+        622
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "links": [
+            189
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        -7.5
+      ]
+    },
+    {
+      "id": 88,
+      "type": "gradient/FlameNoise",
+      "pos": [
+        -206,
+        179
+      ],
+      "size": [
+        210,
+        210
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "seed",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "scale",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "stretch",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "rise_speed",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "time",
+          "type": 0,
+          "link": 182
+        },
+        {
+          "name": "octaves",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "persistence",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "lacunarity",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            180
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        42,
+        637,
+        3,
+        1,
+        0,
+        2,
+        1,
+        4
+      ]
+    },
+    {
+      "id": 13,
+      "type": "gradient/Gamma",
+      "pos": [
+        100,
+        441
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "gamma",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 180
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            116
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0.3
+      ]
+    },
+    {
+      "id": 45,
+      "type": "gradient/Gamma",
+      "pos": [
+        712,
+        774
+      ],
+      "size": [
+        210,
+        56
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "gamma",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient/attribute",
+          "type": 0,
+          "link": 109
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient/attribute",
+          "type": 0,
+          "links": [
+            110,
+            194
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        1
+      ]
+    },
+    {
+      "id": 15,
+      "type": "gradient/Preview",
+      "pos": [
+        1512,
+        521
+      ],
+      "size": [
+        210,
+        290
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 107
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        878,
+        878
+      ]
+    },
+    {
+      "id": 42,
+      "type": "gradient/Preview",
+      "pos": [
+        1040,
+        964
+      ],
+      "size": [
+        210,
+        290
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 195
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        878,
+        878
+      ]
+    },
+    {
+      "id": 94,
+      "type": "gradient/Math",
+      "pos": [
+        978.718594637784,
+        793.7148423628373
+      ],
+      "size": [
+        210,
+        105
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient_a",
+          "type": 0,
+          "link": 194
+        },
+        {
+          "name": "gradient_b",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            195
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "scale",
+        1
+      ]
+    },
+    {
+      "id": 41,
+      "type": "gradient/Linear",
+      "pos": [
+        484,
+        849
+      ],
+      "size": [
+        210,
+        80
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "top",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "bottom",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            109
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        878,
+        0
+      ]
+    },
+    {
+      "id": 17,
+      "type": "gradient/Remap",
+      "pos": [
+        323,
+        116
+      ],
+      "size": [
+        210,
+        176
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "out_min",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "out_max",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "starty",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 115
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            105,
+            123
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0,
+        1,
+        0,
+        0,
+        878,
+        4732
+      ]
     }
   ],
   "links": [
@@ -1841,14 +1888,6 @@
       0,
       29,
       0,
-      0
-    ],
-    [
-      95,
-      41,
-      0,
-      42,
-      2,
       0
     ],
     [
@@ -2129,6 +2168,22 @@
       0,
       5,
       4,
+      0
+    ],
+    [
+      194,
+      45,
+      0,
+      94,
+      1,
+      0
+    ],
+    [
+      195,
+      94,
+      0,
+      42,
+      2,
       0
     ]
   ],
