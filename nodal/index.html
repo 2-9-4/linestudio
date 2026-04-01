@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shade — Nodal SVG</title>
-  <link rel="stylesheet" href="css/style.css?t=20260401d">
+  <link rel="stylesheet" href="css/style.css?t=20260401e">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/litegraph.js@0.7.18/css/litegraph.css">
 </head>
 <body>
@@ -26,6 +26,10 @@
     <div id="panel-resizer"></div>
     <div id="preview-panel">
       <h2>Preview</h2>
+      <div id="preview-video-controls">
+        <label>Duration <input id="preview-video-duration" type="number" value="1" min="0.5" max="30" step="0.5">s</label>
+        <label>Skip <input id="preview-video-skip" type="number" value="1" min="1" max="30" step="1"> frames</label>
+      </div>
       <div id="preview-status">Live preview</div>
       <div id="preview"></div>
     </div>
@@ -45,56 +49,56 @@
     <div id="viewer3d-canvas"></div>
   </div>
 
-  <script src="js/engine/svg_builder.js?t=20260401c"></script>
-  <script src="js/engine/zip_builder.js?t=20260401c"></script>
-  <script src="js/engine/cell_helpers.js?t=20260401c"></script>
-  <script src="js/engine/voronoi.js?t=20260401c"></script>
-  <script src="js/engine/widget_drag.js?t=20260401c"></script>
-  <script src="js/engine/node_helpers.js?t=20260401c"></script>
-  <script src="js/engine/three-bsp-shim.js?t=20260401c"></script>
-  <script src="js/engine/viewer3d.js?t=20260401c"></script>
-  <script src="js/nodes/line.js?t=20260401c"></script>
-  <script src="js/nodes/gradient.js?t=20260401c"></script>
-  <script src="js/nodes/voronoi.js?t=20260401c"></script>
-  <script src="js/nodes/grid.js?t=20260401c"></script>
-  <script src="js/nodes/clip.js?t=20260401c"></script>
-  <script src="js/nodes/smooth.js?t=20260401c"></script>
-  <script src="js/nodes/fisheye.js?t=20260401c"></script>
-  <script src="js/nodes/combine.js?t=20260401c"></script>
-  <script src="js/nodes/meandering_fill.js?t=20260401c"></script>
-  <script src="js/nodes/rotate.js?t=20260401c"></script>
-  <script src="js/nodes/color_assign.js?t=20260401c"></script>
-  <script src="js/nodes/hatch_fill.js?t=20260401c"></script>
-  <script src="js/nodes/spiral.js?t=20260401c"></script>
-  <script src="js/nodes/circle_packing.js?t=20260401c"></script>
-  <script src="js/nodes/filter_merge_segments.js?t=20260401c"></script>
-  <script src="js/nodes/halftone_dither.js?t=20260401c"></script>
-  <script src="js/nodes/tri_subdiv.js?t=20260401c"></script>
-  <script src="js/nodes/offset.js?t=20260401c"></script>
-  <script src="js/nodes/attribute.js?t=20260401c"></script>
-  <script src="js/nodes/histogram.js?t=20260401c"></script>
-  <script src="js/nodes/bucket_colors.js?t=20260401c"></script>
-  <script src="js/nodes/bucket_filter.js?t=20260401c"></script>
-  <script src="js/nodes/fill_color.js?t=20260401c"></script>
-  <script src="js/nodes/gradient_quantize.js?t=20260401c"></script>
-  <script src="js/nodes/float_input.js?t=20260401c"></script>
-  <script src="js/nodes/fitness.js?t=20260401c"></script>
-  <script src="js/nodes/voronoi_subdivide.js?t=20260401c"></script>
-  <script src="js/nodes/switch.js?t=20260401c"></script>
-  <script src="js/nodes/time.js?t=20260401c"></script>
-  <script src="js/nodes/seed_variation.js?t=20260401c"></script>
-  <script src="js/nodes/reroute.js?t=20260401c"></script>
-  <script src="js/nodes/split.js?t=20260401c"></script>
-  <script src="js/nodes/count.js?t=20260401c"></script>
-  <script src="js/nodes/fillet.js?t=20260401c"></script>
-  <script src="js/nodes/inscribed_square.js?t=20260401c"></script>
-  <script src="js/nodes/extrude3d.js?t=20260401c"></script>
-  <script src="js/nodes/extrude3d_view.js?t=20260401c"></script>
-  <script src="js/nodes/punch_holes.js?t=20260401c"></script>
-  <script src="js/nodes/mesh3d_ops.js?t=20260401c"></script>
-  <script src="js/nodes/boolean3d.js?t=20260401c"></script>
-  <script src="js/nodes/output.js?t=20260401d"></script>
-  <script src="js/node_search.js?t=20260401c"></script>
-  <script src="js/app.js?t=20260401d"></script>
+  <script src="js/engine/svg_builder.js?t=20260401e"></script>
+  <script src="js/engine/zip_builder.js?t=20260401e"></script>
+  <script src="js/engine/cell_helpers.js?t=20260401e"></script>
+  <script src="js/engine/voronoi.js?t=20260401e"></script>
+  <script src="js/engine/widget_drag.js?t=20260401e"></script>
+  <script src="js/engine/node_helpers.js?t=20260401e"></script>
+  <script src="js/engine/three-bsp-shim.js?t=20260401e"></script>
+  <script src="js/engine/viewer3d.js?t=20260401e"></script>
+  <script src="js/nodes/line.js?t=20260401e"></script>
+  <script src="js/nodes/gradient.js?t=20260401e"></script>
+  <script src="js/nodes/voronoi.js?t=20260401e"></script>
+  <script src="js/nodes/grid.js?t=20260401e"></script>
+  <script src="js/nodes/clip.js?t=20260401e"></script>
+  <script src="js/nodes/smooth.js?t=20260401e"></script>
+  <script src="js/nodes/fisheye.js?t=20260401e"></script>
+  <script src="js/nodes/combine.js?t=20260401e"></script>
+  <script src="js/nodes/meandering_fill.js?t=20260401e"></script>
+  <script src="js/nodes/rotate.js?t=20260401e"></script>
+  <script src="js/nodes/color_assign.js?t=20260401e"></script>
+  <script src="js/nodes/hatch_fill.js?t=20260401e"></script>
+  <script src="js/nodes/spiral.js?t=20260401e"></script>
+  <script src="js/nodes/circle_packing.js?t=20260401e"></script>
+  <script src="js/nodes/filter_merge_segments.js?t=20260401e"></script>
+  <script src="js/nodes/halftone_dither.js?t=20260401e"></script>
+  <script src="js/nodes/tri_subdiv.js?t=20260401e"></script>
+  <script src="js/nodes/offset.js?t=20260401e"></script>
+  <script src="js/nodes/attribute.js?t=20260401e"></script>
+  <script src="js/nodes/histogram.js?t=20260401e"></script>
+  <script src="js/nodes/bucket_colors.js?t=20260401e"></script>
+  <script src="js/nodes/bucket_filter.js?t=20260401e"></script>
+  <script src="js/nodes/fill_color.js?t=20260401e"></script>
+  <script src="js/nodes/gradient_quantize.js?t=20260401e"></script>
+  <script src="js/nodes/float_input.js?t=20260401e"></script>
+  <script src="js/nodes/fitness.js?t=20260401e"></script>
+  <script src="js/nodes/voronoi_subdivide.js?t=20260401e"></script>
+  <script src="js/nodes/switch.js?t=20260401e"></script>
+  <script src="js/nodes/time.js?t=20260401e"></script>
+  <script src="js/nodes/seed_variation.js?t=20260401e"></script>
+  <script src="js/nodes/reroute.js?t=20260401e"></script>
+  <script src="js/nodes/split.js?t=20260401e"></script>
+  <script src="js/nodes/count.js?t=20260401e"></script>
+  <script src="js/nodes/fillet.js?t=20260401e"></script>
+  <script src="js/nodes/inscribed_square.js?t=20260401e"></script>
+  <script src="js/nodes/extrude3d.js?t=20260401e"></script>
+  <script src="js/nodes/extrude3d_view.js?t=20260401e"></script>
+  <script src="js/nodes/punch_holes.js?t=20260401e"></script>
+  <script src="js/nodes/mesh3d_ops.js?t=20260401e"></script>
+  <script src="js/nodes/boolean3d.js?t=20260401e"></script>
+  <script src="js/nodes/output.js?t=20260401e"></script>
+  <script src="js/node_search.js?t=20260401e"></script>
+  <script src="js/app.js?t=20260401e"></script>
 </body>
 </html>

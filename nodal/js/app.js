@@ -126,7 +126,8 @@
   var previewEl = document.getElementById("preview");
   var previewStatusEl = document.getElementById("preview-status");
   var previewVideoBtn = document.getElementById("preview-video-btn");
-  var VIDEO_PREVIEW_SAMPLE_COUNT = 30;
+  var previewDurationInput = document.getElementById("preview-video-duration");
+  var previewSkipInput = document.getElementById("preview-video-skip");
   var videoPreviewState = {
     active: false,
     rendering: false,
@@ -186,7 +187,7 @@
     stopVideoPreviewLoop();
     updateVideoPreviewButton();
     setPreviewStatus(options.status || "Live preview");
-    if (options.restoreLive !== false) runGraphPasses(2);
+    if (options.restoreLive !== false) runGraphPasses(1);
   }
 
   function getVideoPreviewConfig() {
@@ -199,15 +200,20 @@
       duration = Math.max(0.01, Number(getWidgetInputValue(timeNodes[0], 1)) || duration);
     }
 
+    var previewDuration = Math.max(0.5, Math.min(Number(previewDurationInput.value) || 3, duration));
+    var skip = Math.max(1, Math.round(Number(previewSkipInput.value) || 1));
+
     var totalFrames = Math.max(1, Math.round(duration * fps));
-    var sampleCount = Math.max(1, Math.min(VIDEO_PREVIEW_SAMPLE_COUNT, totalFrames));
+    var previewFrames = Math.max(1, Math.round(previewDuration * fps));
+    var sampleCount = Math.max(1, Math.ceil(previewFrames / skip));
 
     return {
       fps: fps,
       duration: duration,
       totalFrames: totalFrames,
       sampleCount: sampleCount,
-      playbackFps: Math.max(1, sampleCount / duration)
+      skip: skip,
+      playbackFps: Math.max(1, fps / skip)
     };
   }
 
@@ -264,7 +270,7 @@
       canvas.ds.reset();
     }
     canvas.setDirty(true, true);
-    runGraphPasses(2);
+    runGraphPasses(1);
     syncGraphChangeState();
   }
 
@@ -295,7 +301,7 @@
         if (videoPreviewState.active || videoPreviewState.rendering) {
           stopVideoPreview({ restoreLive: false, status: "Live preview" });
         }
-        runGraphPasses(2);
+        runGraphPasses(1);
         lastVersion = graph._version;
         lastWidgetSignature = getWidgetSignature();
       }
@@ -412,7 +418,7 @@
           variationIndex: i,
           variationCount: variationCount
         };
-        runGraphPasses(2);
+        runGraphPasses(1);
         var batch = collectSVGExports(i, variationCount);
         for (var j = 0; j < batch.length; j += 1) {
           exports.push(batch[j]);
@@ -421,7 +427,7 @@
     } finally {
       window.__shadeExportContext = previousContext;
       window.__shadeRenderContext = previousRenderContext;
-      runGraphPasses(2);
+      runGraphPasses(1);
     }
 
     return exports;
@@ -484,13 +490,27 @@
       videoPreviewState.rendering = false;
       updateVideoPreviewButton();
       setPreviewStatus("Video preview failed");
-      runGraphPasses(2);
+      runGraphPasses(1);
+    }
+
+    var previousRenderContext = window.__shadeRenderContext || null;
+    var previousExportContext = window.__shadeExportContext || null;
+    var variationCount = getVariationExportCount();
+
+    function finish() {
+      window.__shadeRenderContext = previousRenderContext;
+      window.__shadeExportContext = previousExportContext;
+      runGraphPasses(1);
     }
 
     function renderNextFrame() {
-      if (token !== videoPreviewState.token) return;
+      if (token !== videoPreviewState.token) {
+        finish();
+        return;
+      }
 
       if (frameIndex >= config.sampleCount) {
+        finish();
         window.__shadeSuppressPreviewUpdates = false;
         startVideoPreviewLoop(frames, config, outputCount, token);
         return;
@@ -498,11 +518,10 @@
 
       setPreviewStatus("Rendering video preview " + (frameIndex + 1) + "/" + config.sampleCount);
 
-      var progress = config.sampleCount > 1 ? frameIndex / (config.sampleCount - 1) : 0;
-      var actualFrame = config.totalFrames > 1
-        ? Math.round(progress * (config.totalFrames - 1))
-        : 0;
-      var renderContext = {
+      var actualFrame = Math.min(frameIndex * config.skip, config.totalFrames - 1);
+      var progress = config.totalFrames > 1 ? actualFrame / (config.totalFrames - 1) : 0;
+
+      window.__shadeRenderContext = {
         active: true,
         fps: config.fps,
         durationSeconds: config.duration,
@@ -513,11 +532,24 @@
       };
 
       try {
-        var svgExports = renderAllSVGExports(renderContext);
-        if (!svgExports.length) throw new Error("No SVG output nodes produced preview frames");
-        outputCount = svgExports.length;
-        frames.push(svgExports[0].svg);
+        var exports = [];
+        for (var i = 0; i < variationCount; i += 1) {
+          window.__shadeExportContext = {
+            active: variationCount > 1,
+            variationIndex: i,
+            variationCount: variationCount
+          };
+          runGraphPasses(1);
+          var batch = collectSVGExports(i, variationCount);
+          for (var j = 0; j < batch.length; j += 1) {
+            exports.push(batch[j]);
+          }
+        }
+        if (!exports.length) throw new Error("No SVG output nodes produced preview frames");
+        outputCount = exports.length;
+        frames.push(exports[0].svg);
       } catch (err) {
+        finish();
         fail(err);
         return;
       }
