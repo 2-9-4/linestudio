@@ -87,8 +87,18 @@ function offsetPolygon(points, distance, clamp) {
   if (clean.length < 3) return null;
 
   var origArea = offsetSignedArea(clean);
+  if (Math.abs(origArea) < 1e-10) return null;
   var origSign = origArea > 0 ? 1 : -1;
+  var insetAmount = distance * origSign;
+  var inset = insetAmount > 0;
 
+  if (!clamp) return buildOffsetPolygon(clean, distance, origSign);
+
+  var result = buildOffsetPolygon(clean, distance, origSign);
+  return offsetPolygonPassesClamp(clean, result, origArea, origSign, inset, insetAmount) ? result : null;
+}
+
+function buildOffsetPolygon(clean, distance, origSign) {
   // Step 1: Compute raw offset — parallel-shift each edge, intersect adjacent pairs
   var n = clean.length;
   var normals = [];
@@ -131,25 +141,49 @@ function offsetPolygon(points, distance, clamp) {
 
   // Step 2: Remove self-intersections by detecting non-adjacent edge crossings
   var result = removeSelfIntersections(raw, origSign);
+  return (result && result.length >= 3) ? result : null;
+}
 
-  if (!result || result.length < 3) return null;
+function offsetPolygonPassesClamp(original, result, origArea, origSign, inset, insetAmount) {
+  if (!result || result.length < 3) return false;
 
-  // Final winding check — if it flipped, the polygon fully collapsed
   var resultArea = offsetSignedArea(result);
-  var resultSign = resultArea > 0 ? 1 : -1;
-  if (resultSign !== origSign) {
-    if (clamp) return null;
-    // Without clamp, allow the inverted shape through
+  if (Math.abs(resultArea) < 1e-8) return false;
+  if ((resultArea > 0 ? 1 : -1) !== origSign) return false;
+
+  if (!inset) return true;
+  if (Math.abs(resultArea) > Math.abs(origArea) + 1e-6) return false;
+  if (!offsetPolygonSatisfiesInsetHalfPlanes(original, result, insetAmount, origSign)) return false;
+
+  for (var i = 0; i < result.length; i++) {
+    if (!offsetPointInPolygonOrOnEdge(result[i], original)) return false;
   }
 
-  if (clamp) {
-    // Drop if any result vertex is outside the original polygon (inversion artifact)
-    for (var i = 0; i < result.length; i++) {
-      if (!offsetPointInPolygon(result[i], clean)) return null;
+  return true;
+}
+
+function offsetPolygonSatisfiesInsetHalfPlanes(original, result, insetDistance, origSign) {
+  var eps = 1e-6;
+
+  for (var ei = 0; ei < original.length; ei++) {
+    var p0 = original[ei];
+    var p1 = original[(ei + 1) % original.length];
+    var dx = p1[0] - p0[0];
+    var dy = p1[1] - p0[1];
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-12) continue;
+
+    var nx = -dy / len;
+    var ny = dx / len;
+
+    for (var vi = 0; vi < result.length; vi++) {
+      var pt = result[vi];
+      var signedInset = origSign * ((pt[0] - p0[0]) * nx + (pt[1] - p0[1]) * ny);
+      if (signedInset < insetDistance - eps) return false;
     }
   }
 
-  return result;
+  return true;
 }
 
 // Iteratively find and resolve self-intersections.
@@ -242,6 +276,36 @@ function offsetPointInPolygon(pt, poly) {
     }
   }
   return inside;
+}
+
+function offsetPointInPolygonOrOnEdge(pt, poly) {
+  if (offsetPointOnPolygonEdge(pt, poly)) return true;
+  return offsetPointInPolygon(pt, poly);
+}
+
+function offsetPointOnPolygonEdge(pt, poly) {
+  for (var i = 0; i < poly.length; i++) {
+    if (offsetPointOnSegment(pt, poly[i], poly[(i + 1) % poly.length], 1e-6)) return true;
+  }
+  return false;
+}
+
+function offsetPointOnSegment(pt, a, b, eps) {
+  var dx = b[0] - a[0];
+  var dy = b[1] - a[1];
+  var len2 = dx * dx + dy * dy;
+  if (len2 < eps * eps) {
+    return (pt[0] - a[0]) * (pt[0] - a[0]) + (pt[1] - a[1]) * (pt[1] - a[1]) <= eps * eps;
+  }
+
+  var t = ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / len2;
+  if (t < -eps || t > 1 + eps) return false;
+
+  var projX = a[0] + dx * t;
+  var projY = a[1] + dy * t;
+  var errX = pt[0] - projX;
+  var errY = pt[1] - projY;
+  return errX * errX + errY * errY <= eps * eps;
 }
 
 // Line-line intersection (infinite lines through p0→p1 and p2→p3)
