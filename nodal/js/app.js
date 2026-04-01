@@ -16,6 +16,7 @@
   registerInvertNode();
   registerSineNode();
   registerPerlinNoiseNode();
+  registerFlameNoiseNode();
   registerGradientMathNode();
   registerGradientOffsetNode();
   registerGradientPreviewNode();
@@ -122,6 +123,96 @@
   // Create default graph from default-flow.json
   var lastVersion = 0;
   var lastWidgetSignature = "";
+  var previewEl = document.getElementById("preview");
+  var previewStatusEl = document.getElementById("preview-status");
+  var previewVideoBtn = document.getElementById("preview-video-btn");
+  var VIDEO_PREVIEW_SAMPLE_COUNT = 30;
+  var videoPreviewState = {
+    active: false,
+    rendering: false,
+    frames: [],
+    rafId: 0,
+    token: 0,
+    startedAt: 0,
+    frameDurationMs: 0
+  };
+
+  window.__shadeSuppressPreviewUpdates = false;
+
+  function setPreviewSVG(svgStr) {
+    if (!previewEl) return;
+    previewEl.innerHTML = svgStr || "";
+    var svgEl = previewEl.querySelector("svg");
+    if (svgEl) {
+      svgEl.removeAttribute("width");
+      svgEl.removeAttribute("height");
+      svgEl.style.width = "100%";
+      svgEl.style.height = "100%";
+      svgEl.style.objectFit = "contain";
+    }
+  }
+
+  function setPreviewStatus(text) {
+    if (previewStatusEl) previewStatusEl.textContent = text;
+  }
+
+  function updateVideoPreviewButton() {
+    if (!previewVideoBtn) return;
+    if (videoPreviewState.rendering) {
+      previewVideoBtn.textContent = "Cancel Video";
+    } else if (videoPreviewState.active) {
+      previewVideoBtn.textContent = "Stop Video";
+    } else {
+      previewVideoBtn.textContent = "Preview Video";
+    }
+  }
+
+  function stopVideoPreviewLoop() {
+    if (videoPreviewState.rafId) {
+      cancelAnimationFrame(videoPreviewState.rafId);
+      videoPreviewState.rafId = 0;
+    }
+  }
+
+  function stopVideoPreview(options) {
+    options = options || {};
+    videoPreviewState.token += 1;
+    videoPreviewState.rendering = false;
+    videoPreviewState.active = false;
+    videoPreviewState.frames = [];
+    videoPreviewState.startedAt = 0;
+    videoPreviewState.frameDurationMs = 0;
+    window.__shadeSuppressPreviewUpdates = false;
+    stopVideoPreviewLoop();
+    updateVideoPreviewButton();
+    setPreviewStatus(options.status || "Live preview");
+    if (options.restoreLive !== false) runGraphPasses(2);
+  }
+
+  function getVideoPreviewConfig() {
+    var fps = 30;
+    var duration = 1;
+    var timeNodes = graph.findNodesByType("util/Time");
+
+    if (timeNodes.length > 0) {
+      fps = Math.max(1, Number(getWidgetInputValue(timeNodes[0], 0)) || fps);
+      duration = Math.max(0.01, Number(getWidgetInputValue(timeNodes[0], 1)) || duration);
+    }
+
+    var totalFrames = Math.max(1, Math.round(duration * fps));
+    var sampleCount = Math.max(1, Math.min(VIDEO_PREVIEW_SAMPLE_COUNT, totalFrames));
+
+    return {
+      fps: fps,
+      duration: duration,
+      totalFrames: totalFrames,
+      sampleCount: sampleCount,
+      playbackFps: Math.max(1, sampleCount / duration)
+    };
+  }
+
+  updateVideoPreviewButton();
+  setPreviewStatus("Live preview");
 
   function getWidgetSignature() {
     var nodes = graph._nodes || [];
@@ -163,6 +254,9 @@
   }
 
   function loadGraphData(data, resetView) {
+    if (videoPreviewState.active || videoPreviewState.rendering) {
+      stopVideoPreview({ restoreLive: false, status: "Live preview" });
+    }
     data = sanitizeGraphData(data);
     graph.configure(data);
     applyGraphConfig();
@@ -198,6 +292,9 @@
       requestAnimationFrame(checkForChanges);
       var widgetSignature = getWidgetSignature();
       if (graph._version !== lastVersion || widgetSignature !== lastWidgetSignature) {
+        if (videoPreviewState.active || videoPreviewState.rendering) {
+          stopVideoPreview({ restoreLive: false, status: "Live preview" });
+        }
         runGraphPasses(2);
         lastVersion = graph._version;
         lastWidgetSignature = getWidgetSignature();
@@ -330,6 +427,110 @@
     return exports;
   }
 
+  function startVideoPreviewLoop(frames, config, outputCount, token) {
+    if (token !== videoPreviewState.token) return;
+
+    videoPreviewState.rendering = false;
+    videoPreviewState.active = true;
+    videoPreviewState.frames = frames.slice();
+    videoPreviewState.startedAt = performance.now();
+    videoPreviewState.frameDurationMs = 1000 / config.playbackFps;
+    updateVideoPreviewButton();
+    setPreviewStatus(
+      "Looping " + frames.length + " frames" + (outputCount > 1 ? " (first SVG output)" : "")
+    );
+
+    var lastIndex = -1;
+
+    function tick(now) {
+      if (!videoPreviewState.active || token !== videoPreviewState.token) return;
+
+      var elapsed = now - videoPreviewState.startedAt;
+      var index = frames.length <= 1
+        ? 0
+        : Math.floor(elapsed / videoPreviewState.frameDurationMs) % frames.length;
+
+      if (index !== lastIndex) {
+        setPreviewSVG(frames[index]);
+        lastIndex = index;
+      }
+
+      videoPreviewState.rafId = requestAnimationFrame(tick);
+    }
+
+    setPreviewSVG(frames[0]);
+    videoPreviewState.rafId = requestAnimationFrame(tick);
+  }
+
+  function beginVideoPreviewRender() {
+    var config = getVideoPreviewConfig();
+    var token = videoPreviewState.token + 1;
+    var frames = [];
+    var frameIndex = 0;
+    var outputCount = 0;
+
+    stopVideoPreviewLoop();
+    videoPreviewState.token = token;
+    videoPreviewState.rendering = true;
+    videoPreviewState.active = false;
+    videoPreviewState.frames = [];
+    window.__shadeSuppressPreviewUpdates = true;
+    updateVideoPreviewButton();
+    setPreviewStatus("Rendering video preview 0/" + config.sampleCount);
+
+    function fail(err) {
+      console.error("Video preview failed:", err);
+      window.__shadeSuppressPreviewUpdates = false;
+      videoPreviewState.rendering = false;
+      updateVideoPreviewButton();
+      setPreviewStatus("Video preview failed");
+      runGraphPasses(2);
+    }
+
+    function renderNextFrame() {
+      if (token !== videoPreviewState.token) return;
+
+      if (frameIndex >= config.sampleCount) {
+        window.__shadeSuppressPreviewUpdates = false;
+        startVideoPreviewLoop(frames, config, outputCount, token);
+        return;
+      }
+
+      setPreviewStatus("Rendering video preview " + (frameIndex + 1) + "/" + config.sampleCount);
+
+      var progress = config.sampleCount > 1 ? frameIndex / (config.sampleCount - 1) : 0;
+      var actualFrame = config.totalFrames > 1
+        ? Math.round(progress * (config.totalFrames - 1))
+        : 0;
+      var renderContext = {
+        active: true,
+        fps: config.fps,
+        durationSeconds: config.duration,
+        frameCount: config.totalFrames,
+        frame: actualFrame,
+        timeSeconds: progress * config.duration,
+        progress: progress
+      };
+
+      try {
+        var svgExports = renderAllSVGExports(renderContext);
+        if (!svgExports.length) throw new Error("No SVG output nodes produced preview frames");
+        outputCount = svgExports.length;
+        frames.push(svgExports[0].svg);
+      } catch (err) {
+        fail(err);
+        return;
+      }
+
+      frameIndex += 1;
+      requestAnimationFrame(renderNextFrame);
+    }
+
+    requestAnimationFrame(renderNextFrame);
+  }
+
+  window.__shadeSetPreviewSVG = setPreviewSVG;
+
   window.ShadeApp = {
     waitUntilReady: function () {
       return window.__shadeReady;
@@ -368,6 +569,15 @@
       return { name: item.name, data: item.svg };
     }));
     downloadBlob(archive, "svgs.zip");
+  });
+
+  // --- Preview Video ---
+  previewVideoBtn.addEventListener("click", function () {
+    if (videoPreviewState.active || videoPreviewState.rendering) {
+      stopVideoPreview({ restoreLive: true, status: "Live preview" });
+      return;
+    }
+    beginVideoPreviewRender();
   });
 
   // --- Save Flow (graph JSON) ---

@@ -299,6 +299,66 @@ function registerPerlinNoiseNode() {
   LiteGraph.registerNodeType("gradient/PerlinNoise", PerlinNoiseNode);
 }
 
+function registerFlameNoiseNode() {
+  function FlameNoiseNode() {
+    addWidgetInputs(this, [
+      { name: "seed",        type: 0, widgetType: "number", default: 42,   options: { min: 0, max: 99999, step: 1 } },
+      { name: "scale",       type: 0, widgetType: "number", default: 100,  options: { min: 1, max: 1000, step: 1 } },
+      { name: "stretch",     type: 0, widgetType: "number", default: 3.0,  options: { min: 1, max: 10, step: 0.1 } },
+      { name: "rise_speed",  type: 0, widgetType: "number", default: 80,   options: { min: 0, max: 500, step: 5 } },
+      { name: "time",        type: 0, widgetType: "number", default: 0,    options: { min: -100, max: 100, step: 0.01 } },
+      { name: "octaves",     type: 0, widgetType: "number", default: 5,    options: { min: 1, max: 10, step: 1 } },
+      { name: "persistence", type: 0, widgetType: "number", default: 0.45, options: { min: 0, max: 1, step: 0.05 } },
+      { name: "lacunarity",  type: 0, widgetType: "number", default: 2.2,  options: { min: 1, max: 4, step: 0.1 } },
+    ]);
+    this.addOutput("gradient", 0);
+    this.size = [210, 210];
+    this._perlin = null;
+    this._lastSeed = -1;
+  }
+
+  FlameNoiseNode.title = "Flame Noise";
+
+  FlameNoiseNode.prototype.getConnectionPos = function (is_input, slot, out) {
+    return widgetInputConnectionPos(this, is_input, slot, out);
+  };
+
+  FlameNoiseNode.prototype.onExecute = function () {
+    var seed = getWidgetInputValue(this, 0);
+    var scale = Math.max(1e-6, getWidgetInputValue(this, 1));
+    var stretch = getWidgetInputValue(this, 2);
+    var riseSpeed = getWidgetInputValue(this, 3);
+    var time = getWidgetInputValue(this, 4);
+    var octaves = getWidgetInputValue(this, 5);
+    var persistence = getWidgetInputValue(this, 6);
+    var lacunarity = getWidgetInputValue(this, 7);
+
+    if (this._lastSeed !== seed) {
+      this._perlin = new Voronoi.Perlin3D(seed);
+      this._lastSeed = seed;
+    }
+
+    var perlin = this._perlin;
+
+    this.setOutputData(0, {
+      kind: "flame_noise",
+      tone: function (x, y) {
+        // Stretch y for tall flame shapes, drift upward with time
+        var nx = x / scale;
+        var ny = (y - riseSpeed * time) / (scale * stretch);
+        var nz = time * 0.8;
+        // Billowing noise: abs() creates rounded bubble/flame shapes
+        var nval = Voronoi.fbmNoise3D(perlin, nx, ny, nz, octaves, persistence, lacunarity);
+        var billow = Math.abs(nval);
+        // Invert so bright areas become the flame body
+        return 1.0 - Voronoi.clamp(billow * 2, 0, 1);
+      }
+    });
+  };
+
+  LiteGraph.registerNodeType("gradient/FlameNoise", FlameNoiseNode);
+}
+
 function registerGradientMathNode() {
   var layout = layoutNodeWithBottomInputs(1, 2, 1);
 

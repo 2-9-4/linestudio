@@ -48,16 +48,22 @@ function registerOutputNode() {
     var svgStr = svgWrap(width, height, showBg ? bgColor : null, inner);
 
     // Update preview
-    var preview = document.getElementById("preview");
-    if (preview) {
-      preview.innerHTML = svgStr;
-      var svgEl = preview.querySelector("svg");
-      if (svgEl) {
-        svgEl.removeAttribute("width");
-        svgEl.removeAttribute("height");
-        svgEl.style.width = "100%";
-        svgEl.style.height = "100%";
-        svgEl.style.objectFit = "contain";
+    if (!window.__shadeSuppressPreviewUpdates) {
+      if (typeof window.__shadeSetPreviewSVG === "function") {
+        window.__shadeSetPreviewSVG(svgStr);
+      } else {
+        var preview = document.getElementById("preview");
+        if (preview) {
+          preview.innerHTML = svgStr;
+          var svgEl = preview.querySelector("svg");
+          if (svgEl) {
+            svgEl.removeAttribute("width");
+            svgEl.removeAttribute("height");
+            svgEl.style.width = "100%";
+            svgEl.style.height = "100%";
+            svgEl.style.objectFit = "contain";
+          }
+        }
       }
     }
 

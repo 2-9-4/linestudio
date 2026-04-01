@@ -1,4 +1,4 @@
-body, #toolbar, #main, #graph-panel, #preview-panel, #preview, #panel-resizer, h1, h2 {
+body, #toolbar, #main, #graph-panel, #preview-panel, #preview, #panel-resizer, h1, h2, #preview-status {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -89,6 +89,14 @@ body {
   border-bottom: 1px solid #0f3460;
   text-transform: uppercase;
   letter-spacing: 1px;
+}
+
+#preview-status {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #8fa6d8;
+  border-bottom: 1px solid rgba(15, 52, 96, 0.65);
+  letter-spacing: 0.3px;
 }
 
 #preview {
