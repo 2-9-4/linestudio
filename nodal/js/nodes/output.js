@@ -36,8 +36,13 @@ function registerOutputNode() {
       }
     }
 
-    var width   = getWidgetInputValue(this, 1);
-    var height  = getWidgetInputValue(this, 2);
+    var renderContext = window.__shadeRenderContext || null;
+    var width   = (renderContext && renderContext.active && renderContext.outputWidth != null)
+      ? renderContext.outputWidth
+      : getWidgetInputValue(this, 1);
+    var height  = (renderContext && renderContext.active && renderContext.outputHeight != null)
+      ? renderContext.outputHeight
+      : getWidgetInputValue(this, 2);
     var bgColor = getWidgetInputValue(this, 3);
     var showBg  = this.widgets[4].value;
     var svgStr = svgWrap(width, height, showBg ? bgColor : null, inner);

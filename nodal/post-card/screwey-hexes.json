@@ -1,0 +1,1188 @@
+{
+  "last_node_id": 33,
+  "last_link_id": 98,
+  "nodes": [
+    {
+      "id": 14,
+      "type": "generate/HexGrid",
+      "pos": [
+        519,
+        -72
+      ],
+      "size": [
+        210,
+        180
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "size",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "stroke",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "stroke_width",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            72
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        840,
+        700,
+        13,
+        "#000000",
+        0.5,
+        "hexagon"
+      ]
+    },
+    {
+      "id": 18,
+      "type": "deform/ClipBoundary",
+      "pos": [
+        1661,
+        331
+      ],
+      "size": [
+        210,
+        176
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "cx",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cy",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 75
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            48
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        300,
+        200,
+        600,
+        400,
+        "rectangle",
+        "remove"
+      ]
+    },
+    {
+      "id": 23,
+      "type": "color/CellColors",
+      "pos": [
+        800,
+        -68
+      ],
+      "size": [
+        210,
+        129
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "colors",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 72
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 73
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            74
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        3,
+        44,
+        "gradient"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "svg/SVGOutput",
+      "pos": [
+        1677,
+        96
+      ],
+      "size": [
+        210,
+        152
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "bg_color",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "elements",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "elements",
+          "type": 0,
+          "link": 48
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        700,
+        600,
+        400,
+        "false",
+        false
+      ]
+    },
+    {
+      "id": 17,
+      "type": "gradient/Linear",
+      "pos": [
+        227,
+        778
+      ],
+      "size": [
+        210,
+        80
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "top",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "bottom",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            41
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        -1000,
+        7000000000
+      ]
+    },
+    {
+      "id": 27,
+      "type": "gradient/Preview",
+      "pos": [
+        1023,
+        838
+      ],
+      "size": [
+        210,
+        238
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 80
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        600,
+        400
+      ]
+    },
+    {
+      "id": 28,
+      "type": "gradient/Remap",
+      "pos": [
+        709,
+        576
+      ],
+      "size": [
+        210,
+        176
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "out_min",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "out_max",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "startx",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "starty",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 82
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            83
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0,
+        1,
+        0,
+        0,
+        1000,
+        1000
+      ]
+    },
+    {
+      "id": 25,
+      "type": "gradient/PerlinNoise",
+      "pos": [
+        471,
+        688
+      ],
+      "size": [
+        210,
+        140
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "seed",
+          "type": 0,
+          "link": 84
+        },
+        {
+          "name": "noise_scale",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "octaves",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "persistence",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "lacunarity",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            80,
+            82
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        42,
+        13,
+        -14,
+        48.9,
+        -25.7
+      ]
+    },
+    {
+      "id": 19,
+      "type": "gradient/Quantize",
+      "pos": [
+        607,
+        311
+      ],
+      "size": [
+        210,
+        56
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "levels",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 95
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            73,
+            90
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        3
+      ]
+    },
+    {
+      "id": 30,
+      "type": "gradient/Math",
+      "pos": [
+        872,
+        418
+      ],
+      "size": [
+        210,
+        105
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient_a",
+          "type": 0,
+          "link": 90
+        },
+        {
+          "name": "gradient_b",
+          "type": 0,
+          "link": 87
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            92
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "add",
+        1
+      ]
+    },
+    {
+      "id": 12,
+      "type": "gradient/Preview",
+      "pos": [
+        1322,
+        470
+      ],
+      "size": [
+        210,
+        238
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 93
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        600,
+        400
+      ]
+    },
+    {
+      "id": 31,
+      "type": "gradient/Remap",
+      "pos": [
+        1085,
+        554
+      ],
+      "size": [
+        210,
+        176
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "out_min",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "out_max",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "starty",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 92
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            93,
+            94
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0,
+        1,
+        0,
+        0,
+        600,
+        400
+      ]
+    },
+    {
+      "id": 29,
+      "type": "gradient/Math",
+      "pos": [
+        568,
+        449
+      ],
+      "size": [
+        210,
+        105
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient_a",
+          "type": 0,
+          "link": 96
+        },
+        {
+          "name": "gradient_b",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            87
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "scale",
+        0.1
+      ]
+    },
+    {
+      "id": 11,
+      "type": "gradient/PerlinNoise",
+      "pos": [
+        -22,
+        357
+      ],
+      "size": [
+        210,
+        140
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "seed",
+          "type": 0,
+          "link": 77
+        },
+        {
+          "name": "noise_scale",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "octaves",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "persistence",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "lacunarity",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            53
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        33,
+        121,
+        12,
+        0,
+        1
+      ]
+    },
+    {
+      "id": 33,
+      "type": "util/Reroute",
+      "pos": [
+        485,
+        328
+      ],
+      "size": [
+        80,
+        26
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "in",
+          "type": 0,
+          "link": 98
+        }
+      ],
+      "outputs": [
+        {
+          "name": "out",
+          "type": 0,
+          "links": [
+            95,
+            96
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {}
+    },
+    {
+      "id": 15,
+      "type": "gradient/Remap",
+      "pos": [
+        186,
+        315
+      ],
+      "size": [
+        210,
+        176
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "out_min",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "out_max",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "starty",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 53
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            97
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0,
+        1,
+        0,
+        0,
+        600,
+        400
+      ]
+    },
+    {
+      "id": 32,
+      "type": "gradient/Gamma",
+      "pos": [
+        340,
+        164
+      ],
+      "size": [
+        210,
+        56
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "gamma",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient/attribute",
+          "type": 0,
+          "link": 97
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient/attribute",
+          "type": 0,
+          "links": [
+            98
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        1.5
+      ]
+    },
+    {
+      "id": 24,
+      "type": "util/SeedVariations",
+      "pos": [
+        -246,
+        408
+      ],
+      "size": [
+        190,
+        120
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "base",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "count",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "step",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "preview",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "links": [
+            77,
+            84
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0,
+        30,
+        1,
+        14
+      ]
+    },
+    {
+      "id": 4,
+      "type": "deform/LineCrackle",
+      "pos": [
+        1041,
+        158
+      ],
+      "size": [
+        210,
+        174
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "jitter_min",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "jitter_max",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "segment",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 74
+        },
+        {
+          "name": "amplitude",
+          "type": 0,
+          "link": 94,
+          "slot_index": 4
+        },
+        {
+          "name": "noise",
+          "type": 0,
+          "link": 83
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            75
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        -10.6,
+        11.3,
+        10
+      ]
+    }
+  ],
+  "links": [
+    [
+      41,
+      17,
+      0,
+      4,
+      5,
+      0
+    ],
+    [
+      48,
+      18,
+      0,
+      5,
+      4,
+      0
+    ],
+    [
+      53,
+      11,
+      0,
+      15,
+      6,
+      0
+    ],
+    [
+      72,
+      14,
+      0,
+      23,
+      2,
+      0
+    ],
+    [
+      73,
+      19,
+      0,
+      23,
+      3,
+      0
+    ],
+    [
+      74,
+      23,
+      0,
+      4,
+      3,
+      0
+    ],
+    [
+      75,
+      4,
+      0,
+      18,
+      4,
+      0
+    ],
+    [
+      77,
+      24,
+      0,
+      11,
+      0,
+      0
+    ],
+    [
+      80,
+      25,
+      0,
+      27,
+      2,
+      0
+    ],
+    [
+      82,
+      25,
+      0,
+      28,
+      6,
+      0
+    ],
+    [
+      83,
+      28,
+      0,
+      4,
+      5,
+      0
+    ],
+    [
+      84,
+      24,
+      0,
+      25,
+      0,
+      0
+    ],
+    [
+      87,
+      29,
+      0,
+      30,
+      2,
+      0
+    ],
+    [
+      90,
+      19,
+      0,
+      30,
+      1,
+      0
+    ],
+    [
+      92,
+      30,
+      0,
+      31,
+      6,
+      0
+    ],
+    [
+      93,
+      31,
+      0,
+      12,
+      2,
+      0
+    ],
+    [
+      94,
+      31,
+      0,
+      4,
+      4,
+      0
+    ],
+    [
+      95,
+      33,
+      0,
+      19,
+      1,
+      0
+    ],
+    [
+      96,
+      33,
+      0,
+      29,
+      1,
+      0
+    ],
+    [
+      97,
+      15,
+      0,
+      32,
+      1,
+      0
+    ],
+    [
+      98,
+      32,
+      0,
+      33,
+      0,
+      0
+    ]
+  ],
+  "groups": [],
+  "config": {
+    "links_ontop": false
+  },
+  "extra": {},
+  "version": 0.4
+}

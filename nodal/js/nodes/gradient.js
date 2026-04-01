@@ -299,6 +299,109 @@ function registerPerlinNoiseNode() {
   LiteGraph.registerNodeType("gradient/PerlinNoise", PerlinNoiseNode);
 }
 
+function registerGradientMathNode() {
+  var layout = layoutNodeWithBottomInputs(1, 2, 1);
+
+  function GradientMathNode() {
+    this.addWidget("combo", "mode", "add", function () {}, {
+      values: ["add", "subtract", "scale", "add scalar"]
+    });
+    addWidgetInputs(this, [
+      { name: "value", type: 0, widgetType: "number", default: 1, options: { min: -10, max: 10, step: 0.05 } },
+    ]);
+    this.addInput("gradient_a", 0);
+    this.addInput("gradient_b", 0);
+    this.addOutput("gradient", 0);
+    this.size = [210, layout.minHeight];
+  }
+
+  GradientMathNode.title = "Gradient Math";
+  GradientMathNode.min_height = layout.minHeight;
+  GradientMathNode.prototype.getConnectionPos = layout.getConnectionPos;
+
+  GradientMathNode.prototype.onExecute = function () {
+    var mode = this.widgets[0].value;
+    var valueInput = this.getInputData(0);
+    var value = valueInput != null ? valueInput : this.widgets[1].value;
+    var gradA = this.getInputData(1);
+    var gradB = this.getInputData(2);
+
+    if (!gradA || !gradA.tone) {
+      this.setOutputData(0, null);
+      return;
+    }
+
+    if ((mode === "add" || mode === "subtract") && (!gradB || !gradB.tone)) {
+      this.setOutputData(0, null);
+      return;
+    }
+
+    var toneA = gradA.tone;
+    var toneB = gradB && gradB.tone;
+
+    this.setOutputData(0, {
+      kind: "gradient_math:" + mode,
+      tone: function (x, y) {
+        var a = toneA(x, y);
+        var b;
+
+        if (mode === "add") {
+          b = toneB(x, y);
+          return Voronoi.clamp(a + b, 0, 1);
+        }
+        if (mode === "subtract") {
+          b = toneB(x, y);
+          return Voronoi.clamp(a - b, 0, 1);
+        }
+        if (mode === "scale") {
+          return Voronoi.clamp(a * value, 0, 1);
+        }
+        return Voronoi.clamp(a + value, 0, 1);
+      }
+    });
+  };
+
+  LiteGraph.registerNodeType("gradient/Math", GradientMathNode);
+}
+
+function registerGradientOffsetNode() {
+  var layout = layoutNodeWithBottomInputs(2, 1);
+
+  function GradientOffsetNode() {
+    addWidgetInputs(this, [
+      { name: "offset_x", type: 0, widgetType: "number", default: 0, options: { min: -4000, max: 4000, step: 1 } },
+      { name: "offset_y", type: 0, widgetType: "number", default: 0, options: { min: -4000, max: 4000, step: 1 } },
+    ]);
+    this.addInput("gradient", 0);
+    this.addOutput("gradient", 0);
+    this.size = [210, layout.minHeight];
+  }
+
+  GradientOffsetNode.title = "Gradient Offset";
+  GradientOffsetNode.min_height = layout.minHeight;
+  GradientOffsetNode.prototype.getConnectionPos = layout.getConnectionPos;
+
+  GradientOffsetNode.prototype.onExecute = function () {
+    var offsetX = getWidgetInputValue(this, 0);
+    var offsetY = getWidgetInputValue(this, 1);
+    var input = this.getInputData(2);
+    if (!input || !input.tone) {
+      this.setOutputData(0, null);
+      return;
+    }
+
+    var srcTone = input.tone;
+    this.setOutputData(0, {
+      kind: input.kind + "+offset",
+      tone: function (x, y) {
+        return srcTone(x - offsetX, y - offsetY);
+      }
+    });
+  };
+
+  LiteGraph.registerNodeType("gradient/Offset", GradientOffsetNode);
+}
+
 
 function registerGradientPreviewNode() {
   var layout = layoutNodeWithBottomInputs(2, 1);

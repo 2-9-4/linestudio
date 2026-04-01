@@ -13,6 +13,8 @@
   registerInvertNode();
   registerSineNode();
   registerPerlinNoiseNode();
+  registerGradientMathNode();
+  registerGradientOffsetNode();
   registerGradientPreviewNode();
   registerRemapNode();
   registerGradientQuantizeNode();
@@ -40,6 +42,7 @@
   registerFitsSquareFitnessNode();
   registerAllFitnessNode();
   registerSwitchNode();
+  registerAnimationTimeNode();
   registerSeedVariationNode();
   registerRerouteNode();
   registerSplitNode();
@@ -68,6 +71,11 @@
   var graph = new LGraph();
   var canvasEl = document.getElementById("graph-canvas");
   var canvas = new LGraphCanvas(canvasEl, graph);
+  var readyResolved = false;
+  var readyResolve;
+  window.__shadeReady = new Promise(function (resolve) {
+    readyResolve = resolve;
+  });
 
   // Expose for console debugging
   window._graph = graph;
@@ -108,18 +116,67 @@
 
   // Create default graph from default-flow.json
   var lastVersion = 0;
+  var lastWidgetSignature = "";
+
+  function getWidgetSignature() {
+    var nodes = graph._nodes || [];
+    var parts = [];
+
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      if (!node.widgets || !node.widgets.length) continue;
+
+      parts.push(String(node.id));
+      for (var j = 0; j < node.widgets.length; j += 1) {
+        var widget = node.widgets[j];
+        var value = widget ? widget.value : "";
+        if (typeof value === "function") value = "[function]";
+        parts.push((widget ? widget.name : "widget") + "=" + String(value));
+      }
+    }
+
+    return parts.join("|");
+  }
+
+  function runGraphPasses(passCount) {
+    var passes = Math.max(1, passCount || 2);
+    for (var i = 0; i < passes; i += 1) {
+      graph.runStep();
+    }
+  }
+
+  function syncGraphChangeState() {
+    lastVersion = graph._version;
+    lastWidgetSignature = getWidgetSignature();
+  }
+
+  function markReady() {
+    if (!readyResolved && readyResolve) {
+      readyResolved = true;
+      readyResolve(true);
+    }
+  }
+
+  function loadGraphData(data, resetView) {
+    data = sanitizeGraphData(data);
+    graph.configure(data);
+    applyGraphConfig();
+    if (resetView && canvas.ds && typeof canvas.ds.reset === "function") {
+      canvas.ds.reset();
+    }
+    canvas.setDirty(true, true);
+    runGraphPasses(2);
+    syncGraphChangeState();
+  }
+
   function createDefaultGraph() {
     graph.clear();
 
     fetch("default-flow.json?t=" + Date.now())
       .then(function (response) { return response.json(); })
       .then(function (data) {
-        data = sanitizeGraphData(data);
-        graph.configure(data);
-        applyGraphConfig();
-        canvas.setDirty(true, true);
-        graph.runStep();
-        lastVersion = graph._version;
+        loadGraphData(data, false);
+        markReady();
         // Start change-watching loop
         startChangeWatch();
       })
@@ -134,9 +191,11 @@
   function startChangeWatch() {
     function checkForChanges() {
       requestAnimationFrame(checkForChanges);
-      if (graph._version !== lastVersion) {
+      var widgetSignature = getWidgetSignature();
+      if (graph._version !== lastVersion || widgetSignature !== lastWidgetSignature) {
+        runGraphPasses(2);
         lastVersion = graph._version;
-        graph.runStep();
+        lastWidgetSignature = getWidgetSignature();
       }
     }
     requestAnimationFrame(checkForChanges);
@@ -237,19 +296,21 @@
     return exports;
   }
 
-  function renderAllSVGExports() {
+  function renderAllSVGExports(renderContext) {
     var variationCount = getVariationExportCount();
     var exports = [];
     var previousContext = window.__shadeExportContext || null;
+    var previousRenderContext = window.__shadeRenderContext || null;
 
     try {
+      window.__shadeRenderContext = renderContext || null;
       for (var i = 0; i < variationCount; i += 1) {
         window.__shadeExportContext = {
           active: variationCount > 1,
           variationIndex: i,
           variationCount: variationCount
         };
-        graph.runStep();
+        runGraphPasses(2);
         var batch = collectSVGExports(i, variationCount);
         for (var j = 0; j < batch.length; j += 1) {
           exports.push(batch[j]);
@@ -257,11 +318,28 @@
       }
     } finally {
       window.__shadeExportContext = previousContext;
-      graph.runStep();
+      window.__shadeRenderContext = previousRenderContext;
+      runGraphPasses(2);
     }
 
     return exports;
   }
+
+  window.ShadeApp = {
+    waitUntilReady: function () {
+      return window.__shadeReady;
+    },
+    loadGraphData: function (data) {
+      loadGraphData(data, true);
+      return true;
+    },
+    renderSVGExports: function (renderContext) {
+      return renderAllSVGExports(renderContext || null);
+    },
+    serializeGraph: function () {
+      return graph.serialize();
+    }
+  };
 
   // --- Save SVG ---
   document.getElementById("save-svg-btn").addEventListener("click", function () {
@@ -305,13 +383,7 @@
     reader.onload = function (ev) {
       try {
         var data = JSON.parse(ev.target.result);
-        data = sanitizeGraphData(data);
-        graph.configure(data);
-        applyGraphConfig();
-        // Reset canvas view to fit graph
-        canvas.ds.reset();
-        canvas.setDirty(true, true);
-        graph.runStep();
+        loadGraphData(data, true);
       } catch (err) {
         console.error("Failed to load flow:", err);
       }
