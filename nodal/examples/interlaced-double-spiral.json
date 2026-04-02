@@ -1,6 +1,6 @@
 {
-  "last_node_id": 16,
-  "last_link_id": 24,
+  "last_node_id": 17,
+  "last_link_id": 29,
   "nodes": [
     {
       "id": 6,
@@ -14,7 +14,7 @@
         100
       ],
       "flags": {},
-      "order": 7,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -48,49 +48,6 @@
       ]
     },
     {
-      "id": 13,
-      "type": "gradient/Gamma",
-      "pos": [
-        360,
-        435
-      ],
-      "size": [
-        210,
-        60
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "gamma",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 17
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient",
-          "type": 0,
-          "links": [
-            18,
-            19,
-            20
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        2.1
-      ]
-    },
-    {
       "id": 12,
       "type": "gradient/Preview",
       "pos": [
@@ -99,10 +56,10 @@
       ],
       "size": [
         210,
-        180
+        290
       ],
       "flags": {},
-      "order": 5,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -139,13 +96,13 @@
         140
       ],
       "flags": {},
-      "order": 0,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
           "name": "seed",
           "type": 0,
-          "link": null
+          "link": 29
         },
         {
           "name": "noise_scale",
@@ -188,78 +145,18 @@
       ]
     },
     {
-      "id": 10,
-      "type": "gradient/PerlinNoise",
-      "pos": [
-        334,
-        641
-      ],
-      "size": [
-        210,
-        140
-      ],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "seed",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "noise_scale",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "octaves",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "persistence",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "lacunarity",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient",
-          "type": 0,
-          "links": [
-            11
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        42,
-        74,
-        3,
-        0.5,
-        2
-      ]
-    },
-    {
       "id": 14,
       "type": "generate/MeanderingFill",
       "pos": [
-        464,
-        118
+        520,
+        -10
       ],
       "size": [
         210,
         170
       ],
       "flags": {},
-      "order": 2,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {
@@ -312,47 +209,56 @@
       ]
     },
     {
-      "id": 5,
-      "type": "svg/SVGOutput",
+      "id": 9,
+      "type": "color/CellColors",
       "pos": [
-        1679,
-        96
+        1406,
+        150
       ],
       "size": [
         210,
-        150
+        129
       ],
       "flags": {},
       "order": 9,
       "mode": 0,
       "inputs": [
         {
-          "name": "width",
+          "name": "colors",
           "type": 0,
           "link": null
         },
         {
-          "name": "height",
+          "name": "seed",
           "type": 0,
           "link": null
         },
         {
-          "name": "bg_color",
+          "name": "cells",
           "type": 0,
-          "link": null
+          "link": 28
         },
         {
-          "name": "elements",
+          "name": "gradient",
           "type": 0,
-          "link": 10
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            25
+          ],
+          "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        250,
-        250,
-        "0",
-        false
+        2,
+        44,
+        "random"
       ]
     },
     {
@@ -367,7 +273,7 @@
         174
       ],
       "flags": {},
-      "order": 6,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -388,7 +294,7 @@
         {
           "name": "cells",
           "type": 0,
-          "link": 22
+          "link": 27
         },
         {
           "name": "amplitude",
@@ -408,7 +314,7 @@
           "type": 0,
           "links": [
             6,
-            24
+            28
           ],
           "slot_index": 0
         }
@@ -416,76 +322,230 @@
       "properties": {},
       "widgets_values": [
         0.4,
-        66,
+        47.1,
         1
       ]
     },
     {
-      "id": 9,
-      "type": "color/CellColors",
+      "id": 5,
+      "type": "svg/SVGOutput",
       "pos": [
-        1406,
-        150
+        1679,
+        96
       ],
       "size": [
         210,
-        129
+        152
       ],
       "flags": {},
-      "order": 8,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
-          "name": "colors",
+          "name": "width",
           "type": 0,
           "link": null
         },
         {
-          "name": "seed",
+          "name": "height",
           "type": 0,
           "link": null
         },
         {
-          "name": "cells",
+          "name": "bg_color",
           "type": 0,
-          "link": 24
+          "link": null
         },
         {
-          "name": "gradient",
+          "name": "elements",
           "type": 0,
-          "link": 20
+          "link": null
+        },
+        {
+          "name": "elements",
+          "type": 0,
+          "link": 25
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        250,
+        600,
+        400,
+        "#000000",
+        false
+      ]
+    },
+    {
+      "id": 17,
+      "type": "util/SeedVariations",
+      "pos": [
+        -263,
+        239
+      ],
+      "size": [
+        210,
+        125.75015502929693
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "base",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "count",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "step",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "preview",
+          "type": 0,
+          "link": null
         }
       ],
       "outputs": [
         {
-          "name": "svg_element",
+          "name": "value",
           "type": 0,
           "links": [
-            10
+            29
           ],
           "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        2,
-        44,
-        "random"
+        42,
+        8,
+        1,
+        0
+      ]
+    },
+    {
+      "id": 13,
+      "type": "gradient/Gamma",
+      "pos": [
+        358,
+        427
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "gamma",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            18,
+            19,
+            20
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        -71.6
+      ]
+    },
+    {
+      "id": 10,
+      "type": "gradient/PerlinNoise",
+      "pos": [
+        287,
+        677
+      ],
+      "size": [
+        210,
+        140
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "seed",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "noise_scale",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "octaves",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "persistence",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "lacunarity",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            11
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        42,
+        137,
+        3,
+        0.5,
+        2
       ]
     },
     {
       "id": 16,
       "type": "generate/Spiral",
       "pos": [
-        127,
-        154
+        152,
+        -19
       ],
       "size": [
         210,
         240
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -532,6 +592,11 @@
           "name": "stroke_width",
           "type": 0,
           "link": null
+        },
+        {
+          "name": "stroke_width",
+          "type": 0,
+          "link": null
         }
       ],
       "outputs": [
@@ -539,22 +604,23 @@
           "name": "svg_element",
           "type": 0,
           "links": [
-            22
+            27
           ],
           "slot_index": 0
         }
       ],
       "properties": {},
       "widgets_values": [
-        125,
-        125,
+        300,
+        200,
         2,
-        64,
-        0,
-        125,
-        500,
-        "#000000",
-        0.3
+        43,
+        2,
+        175,
+        300,
+        1,
+        "#ffFFFF",
+        0.5
       ]
     }
   ],
@@ -565,14 +631,6 @@
       0,
       6,
       2,
-      0
-    ],
-    [
-      10,
-      9,
-      0,
-      5,
-      3,
       0
     ],
     [
@@ -616,7 +674,15 @@
       0
     ],
     [
-      22,
+      25,
+      9,
+      0,
+      5,
+      4,
+      0
+    ],
+    [
+      27,
       16,
       0,
       4,
@@ -624,11 +690,19 @@
       0
     ],
     [
-      24,
+      28,
       4,
       0,
       9,
       2,
+      0
+    ],
+    [
+      29,
+      17,
+      0,
+      11,
+      0,
       0
     ]
   ],

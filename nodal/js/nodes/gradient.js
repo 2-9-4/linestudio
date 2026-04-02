@@ -551,12 +551,14 @@ function registerGradientPreviewNode() {
 }
 
 function registerRemapNode() {
-  var layout = layoutNodeWithBottomInputs(6, 1);
+  var layout = layoutNodeWithBottomInputs(8, 1);
 
   function RemapNode() {
     addWidgetInputs(this, [
       { name: "out_min", type: 0, widgetType: "number", default: 0, options: { min: -10, max: 10, step: 0.1 } },
       { name: "out_max", type: 0, widgetType: "number", default: 1, options: { min: -10, max: 10, step: 0.1 } },
+      { name: "in_min", type: 0, widgetType: "number", default: 0, options: { min: -10, max: 10, step: 0.01 } },
+      { name: "in_max", type: 0, widgetType: "number", default: 0, options: { min: -10, max: 10, step: 0.01 } },
       { name: "startx", type: 0, widgetType: "number", default: 0, options: { min: -4000, max: 4000, step: 10 } },
       { name: "starty", type: 0, widgetType: "number", default: 0, options: { min: -4000, max: 4000, step: 10 } },
       { name: "width", type: 0, widgetType: "number", default: 1000, options: { min: 1, max: 4000, step: 10 } },
@@ -574,29 +576,38 @@ function registerRemapNode() {
   RemapNode.prototype.onExecute = function () {
     var outMin = getWidgetInputValue(this, 0);
     var outMax = getWidgetInputValue(this, 1);
-    var startx = getWidgetInputValue(this, 2);
-    var starty = getWidgetInputValue(this, 3);
-    var width = getWidgetInputValue(this, 4);
-    var height = getWidgetInputValue(this, 5);
-    var input = this.getInputData(6);
+    var manualInMin = getWidgetInputValue(this, 2);
+    var manualInMax = getWidgetInputValue(this, 3);
+    var startx = getWidgetInputValue(this, 4);
+    var starty = getWidgetInputValue(this, 5);
+    var width = getWidgetInputValue(this, 6);
+    var height = getWidgetInputValue(this, 7);
+    var input = this.getInputData(8);
     if (!input) {
       this.setOutputData(0, null);
       return;
     }
 
     var srcTone = input.tone;
+    var inMin, inMax;
 
-    // Sample gradient to find its min/max across the specified bounding area
-    var inMin = Infinity;
-    var inMax = -Infinity;
-    var samples = 20;
-    for (var sy = 0; sy < samples; sy++) {
-      var y = starty + (sy / samples) * height;
-      for (var sx = 0; sx < samples; sx++) {
-        var x = startx + (sx / samples) * width;
-        var val = srcTone(x, y);
-        if (val < inMin) inMin = val;
-        if (val > inMax) inMax = val;
+    if (manualInMin !== 0 || manualInMax !== 0) {
+      // Manual in_min/in_max: deterministic, no flickering in parallel rendering
+      inMin = manualInMin;
+      inMax = manualInMax;
+    } else {
+      // Auto-sample gradient to find its min/max across the specified bounding area
+      inMin = Infinity;
+      inMax = -Infinity;
+      var samples = 20;
+      for (var sy = 0; sy < samples; sy++) {
+        var y = starty + (sy / samples) * height;
+        for (var sx = 0; sx < samples; sx++) {
+          var x = startx + (sx / samples) * width;
+          var val = srcTone(x, y);
+          if (val < inMin) inMin = val;
+          if (val > inMax) inMax = val;
+        }
       }
     }
 

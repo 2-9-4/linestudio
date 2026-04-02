@@ -1,6 +1,6 @@
 {
   "last_node_id": 87,
-  "last_link_id": 179,
+  "last_link_id": 180,
   "nodes": [
     {
       "id": 42,
@@ -206,7 +206,7 @@
           "name": "gradient",
           "type": 0,
           "links": [
-            115
+            180
           ],
           "slot_index": 0
         }
@@ -256,78 +256,6 @@
       "properties": {},
       "widgets_values": [
         0.25
-      ]
-    },
-    {
-      "id": 17,
-      "type": "gradient/Remap",
-      "pos": [
-        323,
-        116
-      ],
-      "size": [
-        210,
-        176
-      ],
-      "flags": {},
-      "order": 13,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "out_min",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "out_max",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "starty",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "width",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "height",
-          "type": 0,
-          "link": null
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": 115
-        }
-      ],
-      "outputs": [
-        {
-          "name": "gradient",
-          "type": 0,
-          "links": [
-            105,
-            123
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        0,
-        1,
-        0,
-        0,
-        250,
-        250
       ]
     },
     {
@@ -1601,6 +1529,90 @@
         true,
         2.5
       ]
+    },
+    {
+      "id": 17,
+      "type": "gradient/Remap",
+      "pos": [
+        323,
+        116
+      ],
+      "size": [
+        210,
+        224
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "out_min",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "out_max",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "starty",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 180
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "type": 0,
+          "links": [
+            105,
+            123
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0,
+        1,
+        0,
+        0,
+        250,
+        250,
+        1000,
+        1000
+      ]
     }
   ],
   "links": [
@@ -1690,14 +1702,6 @@
       0,
       44,
       2,
-      0
-    ],
-    [
-      115,
-      50,
-      0,
-      17,
-      6,
       0
     ],
     [
@@ -1866,6 +1870,14 @@
       0,
       18,
       4,
+      0
+    ],
+    [
+      180,
+      50,
+      0,
+      17,
+      8,
       0
     ]
   ],

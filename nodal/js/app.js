@@ -41,6 +41,7 @@
   registerCirclePackingNode();
   registerHalftoneDitherNode();
   registerFloatNode();
+  registerFloatMathNode();
   registerMinAreaFitnessNode();
   registerMinAspectFitnessNode();
   registerFitsSquareFitnessNode();

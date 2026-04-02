@@ -1,6 +1,6 @@
 {
   "last_node_id": 94,
-  "last_link_id": 195,
+  "last_link_id": 197,
   "nodes": [
     {
       "id": 44,
@@ -274,7 +274,7 @@
         57
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -336,7 +336,7 @@
           "name": "gradient",
           "type": 0,
           "links": [
-            115
+            197
           ],
           "slot_index": 0
         }
@@ -359,7 +359,7 @@
         57
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -650,7 +650,7 @@
         248
       ],
       "flags": {},
-      "order": 2,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {
@@ -734,7 +734,7 @@
         248
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -818,7 +818,7 @@
         248
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -950,7 +950,7 @@
         50
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -1034,7 +1034,7 @@
         50
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -1118,7 +1118,7 @@
         50
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -1408,7 +1408,7 @@
         50
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -1444,7 +1444,7 @@
         50
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -1480,7 +1480,7 @@
         210
       ],
       "flags": {},
-      "order": 14,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -1558,7 +1558,7 @@
         60
       ],
       "flags": {},
-      "order": 16,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
@@ -1599,7 +1599,7 @@
         56
       ],
       "flags": {},
-      "order": 10,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -1678,7 +1678,7 @@
         290
       ],
       "flags": {},
-      "order": 15,
+      "order": 16,
       "mode": 0,
       "inputs": [
         {
@@ -1715,7 +1715,7 @@
         105
       ],
       "flags": {},
-      "order": 13,
+      "order": 14,
       "mode": 0,
       "inputs": [
         {
@@ -1762,7 +1762,7 @@
         80
       ],
       "flags": {},
-      "order": 1,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -1801,7 +1801,7 @@
       ],
       "size": [
         210,
-        176
+        224
       ],
       "flags": {},
       "order": 18,
@@ -1840,7 +1840,17 @@
         {
           "name": "gradient",
           "type": 0,
-          "link": 115
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": 197
         }
       ],
       "outputs": [
@@ -1858,6 +1868,8 @@
       "widgets_values": [
         0,
         1,
+        0.6,
+        0.94,
         0,
         0,
         878,
@@ -1936,14 +1948,6 @@
       0,
       44,
       2,
-      0
-    ],
-    [
-      115,
-      50,
-      0,
-      17,
-      6,
       0
     ],
     [
@@ -2184,6 +2188,14 @@
       0,
       42,
       2,
+      0
+    ],
+    [
+      197,
+      50,
+      0,
+      17,
+      8,
       0
     ]
   ],
