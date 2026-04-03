@@ -126,9 +126,12 @@
   var lastWidgetSignature = "";
   var previewEl = document.getElementById("preview");
   var previewStatusEl = document.getElementById("preview-status");
+  var previewOutputSelect = document.getElementById("preview-output-select");
   var previewVideoBtn = document.getElementById("preview-video-btn");
   var previewDurationInput = document.getElementById("preview-video-duration");
   var previewSkipInput = document.getElementById("preview-video-skip");
+  var livePreviewExports = [];
+  var selectedPreviewOutputId = "";
   var videoPreviewState = {
     active: false,
     rendering: false,
@@ -188,7 +191,7 @@
     stopVideoPreviewLoop();
     updateVideoPreviewButton();
     setPreviewStatus(options.status || "Live preview");
-    if (options.restoreLive !== false) runGraphPasses(1);
+    if (options.restoreLive !== false) runLiveGraphPasses(1);
   }
 
   function getVideoPreviewConfig() {
@@ -248,6 +251,74 @@
     }
   }
 
+  function getSelectedPreviewExport(exports) {
+    var list = exports || livePreviewExports;
+    if (!list.length) return null;
+
+    for (var i = 0; i < list.length; i += 1) {
+      if (String(list[i].nodeId) === String(selectedPreviewOutputId)) {
+        return list[i];
+      }
+    }
+
+    return list[0];
+  }
+
+  function syncPreviewOutputOptions(exports) {
+    livePreviewExports = exports.slice();
+
+    if (!previewOutputSelect) return;
+
+    var nextSelectedId = selectedPreviewOutputId;
+    var hasSelected = false;
+
+    previewOutputSelect.innerHTML = "";
+
+    if (!exports.length) {
+      var emptyOption = document.createElement("option");
+      emptyOption.value = "";
+      emptyOption.textContent = "No SVG outputs";
+      previewOutputSelect.appendChild(emptyOption);
+      previewOutputSelect.disabled = true;
+      selectedPreviewOutputId = "";
+      return;
+    }
+
+    for (var i = 0; i < exports.length; i += 1) {
+      var item = exports[i];
+      var option = document.createElement("option");
+      option.value = String(item.nodeId);
+      option.textContent = item.name;
+      previewOutputSelect.appendChild(option);
+      if (String(item.nodeId) === String(nextSelectedId)) {
+        hasSelected = true;
+      }
+    }
+
+    if (!hasSelected) {
+      nextSelectedId = String(exports[0].nodeId);
+    }
+
+    selectedPreviewOutputId = nextSelectedId;
+    previewOutputSelect.value = nextSelectedId;
+    previewOutputSelect.disabled = exports.length <= 1;
+  }
+
+  function refreshLivePreviewFromOutputs() {
+    if (window.__shadeSuppressPreviewUpdates) return;
+
+    var exports = collectSVGExports(0, 1);
+    syncPreviewOutputOptions(exports);
+
+    var selected = getSelectedPreviewExport(exports);
+    setPreviewSVG(selected ? selected.svg : "");
+  }
+
+  function runLiveGraphPasses(passCount) {
+    runGraphPasses(passCount);
+    refreshLivePreviewFromOutputs();
+  }
+
   function syncGraphChangeState() {
     lastVersion = graph._version;
     lastWidgetSignature = getWidgetSignature();
@@ -271,7 +342,7 @@
       canvas.ds.reset();
     }
     canvas.setDirty(true, true);
-    runGraphPasses(1);
+    runLiveGraphPasses(1);
     syncGraphChangeState();
   }
 
@@ -302,7 +373,7 @@
         if (videoPreviewState.active || videoPreviewState.rendering) {
           stopVideoPreview({ restoreLive: false, status: "Live preview" });
         }
-        runGraphPasses(1);
+        runLiveGraphPasses(1);
         lastVersion = graph._version;
         lastWidgetSignature = getWidgetSignature();
       }
@@ -397,6 +468,7 @@
         : baseName + "-" + occurrence;
       var fileName = dedupedBase + variationSuffix + ".svg";
       exports.push({
+        nodeId: node.id,
         name: fileName,
         svg: svgStr
       });
@@ -428,7 +500,7 @@
     } finally {
       window.__shadeExportContext = previousContext;
       window.__shadeRenderContext = previousRenderContext;
-      runGraphPasses(1);
+      runLiveGraphPasses(1);
     }
 
     return exports;
@@ -444,7 +516,7 @@
     videoPreviewState.frameDurationMs = 1000 / config.playbackFps;
     updateVideoPreviewButton();
     setPreviewStatus(
-      "Looping " + frames.length + " frames" + (outputCount > 1 ? " (first SVG output)" : "")
+      "Looping " + frames.length + " frames" + (outputCount > 1 ? " (selected SVG output)" : "")
     );
 
     var lastIndex = -1;
@@ -491,7 +563,7 @@
       videoPreviewState.rendering = false;
       updateVideoPreviewButton();
       setPreviewStatus("Video preview failed");
-      runGraphPasses(1);
+      runLiveGraphPasses(1);
     }
 
     var previousRenderContext = window.__shadeRenderContext || null;
@@ -548,7 +620,8 @@
         }
         if (!exports.length) throw new Error("No SVG output nodes produced preview frames");
         outputCount = exports.length;
-        frames.push(exports[0].svg);
+        var selected = getSelectedPreviewExport(exports);
+        frames.push((selected || exports[0]).svg);
       } catch (err) {
         finish();
         fail(err);
@@ -563,6 +636,20 @@
   }
 
   window.__shadeSetPreviewSVG = setPreviewSVG;
+
+  if (previewOutputSelect) {
+    previewOutputSelect.addEventListener("change", function () {
+      selectedPreviewOutputId = previewOutputSelect.value || "";
+
+      if (videoPreviewState.active || videoPreviewState.rendering) {
+        beginVideoPreviewRender();
+        return;
+      }
+
+      var selected = getSelectedPreviewExport();
+      setPreviewSVG(selected ? selected.svg : "");
+    });
+  }
 
   window.ShadeApp = {
     waitUntilReady: function () {

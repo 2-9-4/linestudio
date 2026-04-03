@@ -1,13 +1,16 @@
 // FilletCorners — rounds polygon corners with sampled circular arcs.
 
 function registerFilletCornersNode() {
-  var layout = layoutNodeWithBottomInputs(2, 2);
+  var layout = layoutNodeWithBottomInputs(2, 2, 1);
 
   function FilletCornersNode() {
     addWidgetInputs(this, [
       { name: "radius",     type: 0, widgetType: "number", default: 10, options: { min: 0,   max: 200, step: 0.5 } },
       { name: "resolution", type: 0, widgetType: "number", default: 8,  options: { min: 2,   max: 32,  step: 1   } },
     ]);
+    this.addWidget("combo", "mode", "proportional", function () {}, {
+      values: ["proportional", "stable", "merge"]
+    });
     this.addInput("cells", 0);
     this.addInput("gradient", 0);
     this.addOutput("svg_element", 0);
@@ -97,11 +100,70 @@ function registerFilletCornersNode() {
     }
   }
 
-  function filletPoints(points, radius, resolution) {
+  // "merge" mode pre-processor: repeatedly drop the least-sharp vertex on any
+  // edge where the two adjacent fillet arcs would overlap, until no edge is
+  // over-subscribed.  This lets the remaining corners reach the full radius
+  // instead of being capped by a nearby neighbour.
+  function mergeForRadius(points, radius) {
+    var pts = points.map(function (p) { return [p[0], p[1]]; });
+
+    for (var iter = 0; iter < pts.length * 4; iter++) {
+      var n = pts.length;
+      if (n < 3) return points; // degenerate – bail to original
+
+      var edir = [], elen = [];
+      for (var i = 0; i < n; i++) {
+        var a = pts[i], b = pts[(i + 1) % n];
+        var dx = b[0] - a[0], dy = b[1] - a[1];
+        var L = filletLength(dx, dy);
+        elen[i] = L;
+        edir[i] = L > 1e-9 ? [dx / L, dy / L] : [0, 0];
+      }
+
+      // Ideal (uncapped) tangent distance for each corner.
+      var idealTd = [];
+      for (var c = 0; c < n; c++) {
+        var inE = (c - 1 + n) % n;
+        var cross = filletCross(edir[inE], edir[c]);
+        var dot   = filletDot(edir[inE], edir[c]);
+        var d     = 1 - dot;
+        idealTd[c] = (Math.abs(cross) > 1e-9 && d > 1e-9) ? radius * d / Math.abs(cross) : 0;
+      }
+
+      // Find the edge with the largest arc-overlap (two arc tangent distances
+      // summing to more than the edge length).
+      var worstEdge = -1, worstExcess = 1e-9;
+      for (var e = 0; e < n; e++) {
+        var excess = idealTd[e] + idealTd[(e + 1) % n] - elen[e];
+        if (excess > worstExcess) { worstExcess = excess; worstEdge = e; }
+      }
+
+      if (worstEdge < 0) break; // converged – no more violations
+
+      // Drop whichever endpoint of the violated edge has the smaller idealTd
+      // (the "less important" / shallower corner).
+      var va = worstEdge, vb = (worstEdge + 1) % n;
+      pts.splice(idealTd[va] <= idealTd[vb] ? va : vb, 1);
+    }
+
+    return pts.length >= 3 ? pts : points;
+  }
+
+  function filletPoints(points, radius, resolution, mode) {
     var clean = cleanPolygonPoints(points);
     var n = clean.length;
     if (n < 3 || radius <= 1e-9) return clean.length >= 3 ? clean : points;
     var res = Math.max(2, Math.round(resolution));
+    var stableMode = mode === "stable";
+    var mergeMode  = mode === "merge";
+
+    // Merge mode: collapse vertices that are too close for the target radius
+    // before filleting so the remaining corners aren't capped.
+    if (mergeMode) {
+      clean = mergeForRadius(clean, radius);
+      n = clean.length;
+      if (n < 3) return points;
+    }
 
     // Per-edge unit direction and length
     var edir = new Array(n), elen = new Array(n);
@@ -113,10 +175,13 @@ function registerFilletCornersNode() {
       edir[i] = L > 1e-9 ? [dx / L, dy / L] : [0, 0];
     }
 
-    // Per-corner ideal tangent distance = r / tan(theta / 2).  We allow
-    // each corner to use as much of its adjacent edges as possible, then
-    // resolve edge overlap constraints so one long fillet does not force
-    // unrelated corners to shrink to half-edge arbitrarily.
+    // Per-corner ideal tangent distance = r / tan(theta / 2).
+    // "proportional" preserves the current behavior by solving shared-edge
+    // overlap proportionally between adjacent corners.
+    // "stable" caps each corner locally to half of each adjacent edge so a
+    // nearby corner cannot drag this one down further.
+    // "merge" pre-removed offending vertices, so proportional sharing runs
+    // cleanly on the reduced polygon.
     var td = new Array(n).fill(0);
     var turn = new Array(n).fill(0);
     var denom = new Array(n).fill(0);
@@ -135,21 +200,24 @@ function registerFilletCornersNode() {
       if (turnMag < 1e-9 || d < 1e-9) continue;
 
       var ideal = radius * d / turnMag;
-      td[c] = Math.min(ideal, elen[inEdge], elen[c]);
+      var edgeFactor = stableMode ? 0.5 : 1;
+      td[c] = Math.min(ideal, elen[inEdge] * edgeFactor, elen[c] * edgeFactor);
     }
 
-    for (var iter = 0; iter < n * 4; iter++) {
-      var changed = false;
-      for (var e = 0; e < n; e++) {
-        var nextCorner = (e + 1) % n;
-        var sum = td[e] + td[nextCorner];
-        if (sum <= elen[e] + 1e-9 || sum <= 1e-9) continue;
-        var scale = elen[e] / sum;
-        td[e] *= scale;
-        td[nextCorner] *= scale;
-        changed = true;
+    if (!stableMode) {
+      for (var iter = 0; iter < n * 4; iter++) {
+        var changed = false;
+        for (var e = 0; e < n; e++) {
+          var nextCorner = (e + 1) % n;
+          var sum = td[e] + td[nextCorner];
+          if (sum <= elen[e] + 1e-9 || sum <= 1e-9) continue;
+          var scale = elen[e] / sum;
+          td[e] *= scale;
+          td[nextCorner] *= scale;
+          changed = true;
+        }
+        if (!changed) break;
       }
-      if (!changed) break;
     }
 
     var result = [];
@@ -215,6 +283,7 @@ function registerFilletCornersNode() {
   FilletCornersNode.prototype.onExecute = function () {
     var maxRadius  = getWidgetInputValue(this, 0);
     var resolution = getWidgetInputValue(this, 1);
+    var mode       = this.widgets[2] ? this.widgets[2].value : "proportional";
     var cells      = this.getInputData(2);
     var gradient   = this.getInputData(3) || { tone: function () { return 1; } };
 
@@ -230,7 +299,7 @@ function registerFilletCornersNode() {
       var tone   = Voronoi.clamp(gradient.tone(c[0], c[1]), 0, 1);
       var radius = tone * maxRadius;
 
-      var pts = filletPoints(points, radius, resolution);
+      var pts = filletPoints(points, radius, resolution, mode);
 
       result.push({
         d: Voronoi.polygonPath(pts),

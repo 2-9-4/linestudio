@@ -91,13 +91,42 @@ body {
   letter-spacing: 1px;
 }
 
+#preview-output-controls,
 #preview-video-controls {
   display: flex;
-  gap: 12px;
   padding: 6px 12px;
   font-size: 11px;
   color: #8fa6d8;
   border-bottom: 1px solid rgba(15, 52, 96, 0.65);
+}
+
+#preview-output-controls {
+  align-items: center;
+  gap: 8px;
+}
+
+#preview-output-controls label {
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+}
+
+#preview-output-select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  background: #0f3460;
+  color: #e0e0e0;
+  border: 1px solid #533483;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+#preview-output-select:disabled {
+  opacity: 0.65;
+}
+
+#preview-video-controls {
+  gap: 12px;
 }
 
 #preview-video-controls label {

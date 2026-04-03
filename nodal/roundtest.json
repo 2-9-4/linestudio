@@ -1,0 +1,190 @@
+{
+  "last_node_id": 36,
+  "last_link_id": 102,
+  "nodes": [
+    {
+      "id": 34,
+      "type": "svg/SVGOutput",
+      "pos": [
+        934.7810857666823,
+        -480.66943709001475
+      ],
+      "size": [
+        210,
+        152
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "file_name",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "bg_color",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "elements",
+          "type": 0,
+          "link": 102
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "output",
+        300,
+        200,
+        "#ffffff",
+        true
+      ]
+    },
+    {
+      "id": 35,
+      "type": "generate/HexGrid",
+      "pos": [
+        500,
+        -584
+      ],
+      "size": [
+        210,
+        180
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "size",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "stroke",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "stroke_width",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            101
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        1170,
+        730,
+        31,
+        "#000000",
+        0.5,
+        "hexagon"
+      ]
+    },
+    {
+      "id": 36,
+      "type": "deform/Offset",
+      "pos": [
+        755,
+        -263
+      ],
+      "size": [
+        210,
+        153
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "distance",
+          "type": 0,
+          "link": null
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 101
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            102
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Fixed",
+        false,
+        true,
+        -10
+      ]
+    }
+  ],
+  "links": [
+    [
+      101,
+      35,
+      0,
+      36,
+      1,
+      0
+    ],
+    [
+      102,
+      36,
+      0,
+      34,
+      4,
+      0
+    ]
+  ],
+  "groups": [],
+  "config": {
+    "links_ontop": false
+  },
+  "extra": {},
+  "version": 0.4
+}
