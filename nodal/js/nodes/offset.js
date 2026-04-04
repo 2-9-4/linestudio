@@ -104,24 +104,6 @@ function offsetPolygon(points, distance, clamp, round, resolution) {
   return offsetPolygonPassesClamp(clean, result, origArea, origSign, inset, insetAmount) ? result : null;
 }
 
-// Emit arc points sweeping from startAngle to endAngle.
-// sweepDir: +1 = CCW, -1 = CW. Includes both endpoints.
-function buildArcPoints(center, radius, startAngle, endAngle, sweepDir, res) {
-  var diff;
-  if (sweepDir > 0) {
-    diff = endAngle - startAngle;
-    if (diff <= 0) diff += Math.PI * 2;
-  } else {
-    diff = endAngle - startAngle;
-    if (diff >= 0) diff -= Math.PI * 2;
-  }
-  var pts = [];
-  for (var s = 0; s <= res; s++) {
-    var a = startAngle + diff * (s / res);
-    pts.push([center[0] + Math.cos(a) * radius, center[1] + Math.sin(a) * radius]);
-  }
-  return pts;
-}
 
 function buildOffsetPolygon(clean, distance, origSign, round, resolution) {
   // Step 1: Compute raw offset — parallel-shift each edge, intersect adjacent pairs
@@ -153,52 +135,37 @@ function buildOffsetPolygon(clean, distance, origSign, round, resolution) {
     });
   }
 
-  var absDist = Math.abs(distance);
-  // Outward offset (Minkowski sum): normals * distance point away from polygon interior.
-  // This is true when distance and origSign have opposite signs.
-  var isOutward = (distance * origSign < 0);
-
-  // Build raw polygon. For outward offset with round=true, replace sharp convex
-  // corners with arcs centred on the original vertex (Minkowski sum with disk).
-  // For inward offset, build sharp corners now and fillet afterward.
+  // Always build sharp corners first — inserting arcs before self-intersection
+  // removal causes the resolver to split mid-arc, leaving spike remnants.
   var raw = [];
   for (var i = 0; i < n; i++) {
     var inEdge = (i - 1 + n) % n;
     var e1 = oEdges[inEdge];
     var e2 = oEdges[i];
     var pt = offsetLineIntersect(e1.p0, e1.p1, e2.p0, e2.p1) || e1.p1;
-
-    if (round && isOutward && absDist > 1e-9) {
-      var ox = pt[0] - clean[i][0], oy = pt[1] - clean[i][1];
-      if (ox * ox + oy * oy > absDist * absDist + 1e-6) {
-        // Convex corner — arc centred on original vertex from e1.p1 to e2.p0.
-        var startVec = [e1.p1[0] - clean[i][0], e1.p1[1] - clean[i][1]];
-        var endVec   = [e2.p0[0] - clean[i][0], e2.p0[1] - clean[i][1]];
-        var cross = startVec[0] * endVec[1] - startVec[1] * endVec[0];
-        var sweepDir = cross > 0 ? 1 : -1;
-        var arcPts = buildArcPoints(
-          clean[i], absDist,
-          Math.atan2(startVec[1], startVec[0]),
-          Math.atan2(endVec[1],   endVec[0]),
-          sweepDir, resolution || 8
-        );
-        for (var k = 0; k < arcPts.length; k++) raw.push(arcPts[k]);
-        continue;
-      }
-    }
-
     raw.push(pt);
   }
 
   if (raw.length < 3) return null;
 
-  // Step 2: Remove self-intersections
+  // Step 2: Remove self-intersections on the sharp polygon — clean topology first.
   var result = removeSelfIntersections(raw, origSign);
   if (!result || result.length < 3) return null;
 
-  // Step 3: For inward offset with round, fillet the sharp inset corners.
-  if (round && !isOutward && absDist > 1e-9) {
-    result = offsetFillet(result, absDist, resolution || 8);
+  // Step 2b: Remove hairpin vertices — near-antiparallel consecutive edges that
+  // slipped through the intersection resolver (near-endpoint crossing, eps miss).
+  // Run a second intersection pass afterward in case hairpin removal exposes new ones.
+  result = removeHairpins(result);
+  if (!result || result.length < 3) return null;
+  result = removeSelfIntersections(result, origSign);
+  if (!result || result.length < 3) return null;
+
+  // Step 3: Round corners on the already-clean polygon.
+  // offsetFillet handles both convex outward bumps and inset concave corners
+  // equally: it only rounds corners where the tangent distance fits within the
+  // adjacent edges, so it's safe regardless of offset direction.
+  if (round && Math.abs(distance) > 1e-9) {
+    result = offsetFillet(result, Math.abs(distance), resolution || 8);
   }
 
   return (result && result.length >= 3) ? result : null;
@@ -337,11 +304,44 @@ function offsetPolygonSatisfiesInsetHalfPlanes(original, result, insetDistance, 
   return true;
 }
 
+// Remove hairpin vertices: consecutive edges that nearly reverse direction.
+// These are always spike artifacts in offset polygons — the intersection
+// resolver misses them when the crossing is within eps of a segment endpoint.
+// We iteratively remove any vertex whose incoming and outgoing edges have
+// dot product < -0.9 (turn angle > ~154°) until none remain.
+function removeHairpins(points) {
+  var pts = points.slice();
+  var changed = true;
+  while (changed && pts.length >= 3) {
+    changed = false;
+    var next = [];
+    var n = pts.length;
+    for (var i = 0; i < n; i++) {
+      var prev = pts[(i - 1 + n) % n];
+      var curr = pts[i];
+      var nx   = pts[(i + 1) % n];
+      var ax = curr[0] - prev[0], ay = curr[1] - prev[1];
+      var bx = nx[0]  - curr[0], by = nx[1]  - curr[1];
+      var la = Math.sqrt(ax*ax + ay*ay), lb = Math.sqrt(bx*bx + by*by);
+      if (la < 1e-9 || lb < 1e-9) continue; // degenerate edge — skip vertex
+      var dot = (ax*bx + ay*by) / (la * lb);
+      if (dot < -0.9) {
+        // Hairpin — drop this vertex
+        changed = true;
+      } else {
+        next.push(curr);
+      }
+    }
+    if (changed) pts = next;
+  }
+  return pts.length >= 3 ? pts : points;
+}
+
 // Iteratively find and resolve self-intersections.
 // When two non-adjacent edges cross, split into two loops and keep the one
 // with the correct winding (same as original). Repeat until clean.
 function removeSelfIntersections(points, origSign) {
-  var maxIter = points.length;  // safety bound
+  var maxIter = points.length * 4;  // safety bound — arcs can add many intersection opportunities
 
   for (var iter = 0; iter < maxIter; iter++) {
     var n = points.length;
@@ -477,7 +477,9 @@ function offsetSegmentIntersect(a, b, c, d) {
   var t = ((c[0] - a[0]) * dy2 - (c[1] - a[1]) * dx2) / denom;
   var u = ((c[0] - a[0]) * dy1 - (c[1] - a[1]) * dx1) / denom;
 
-  var eps = 1e-6;
+  // Use a relaxed epsilon so near-endpoint crossings aren't silently skipped.
+  // Too tight and floating-point near-misses produce hairpin spike vertices.
+  var eps = 1e-4;
   if (t > eps && t < 1 - eps && u > eps && u < 1 - eps) {
     return [a[0] + t * dx1, a[1] + t * dy1];
   }
