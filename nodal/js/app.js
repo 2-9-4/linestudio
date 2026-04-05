@@ -73,6 +73,7 @@
   registerBucketFilterNode();
   registerFillColorNode();
   registerOutputNode();
+  registerGradientPngOutputNode();
 
   // Create graph and canvas
   var graph = new LGraph();
@@ -477,6 +478,46 @@
     return exports;
   }
 
+  function collectPngExports(variationIndex, variationCount) {
+    var nodes = graph.findNodesByType("output/GradientPNG");
+    var exports = [];
+    var usedNames = {};
+    var hasVariations = variationCount > 1;
+    var suffixWidth = String(variationCount).length;
+    var variationSuffix = hasVariations
+      ? "-v" + padNumber((variationIndex || 0) + 1, suffixWidth)
+      : "";
+
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      var dataUrl = typeof node.getPngDataUrl === "function" ? node.getPngDataUrl() : "";
+      if (!dataUrl) continue;
+
+      var requestedName = typeof node.getExportFileName === "function"
+        ? node.getExportFileName()
+        : node.title;
+      var baseName = slugifyFilePart(requestedName, "gradient");
+      var occurrence = (usedNames[baseName] || 0) + 1;
+      usedNames[baseName] = occurrence;
+      var dedupedBase = occurrence === 1
+        ? baseName
+        : baseName + "-" + occurrence;
+      var fileName = dedupedBase + variationSuffix + ".png";
+
+      // Extract base64 data from data URL
+      var commaIdx = dataUrl.indexOf(",");
+      var base64Data = dataUrl.substring(commaIdx + 1);
+
+      exports.push({
+        nodeId: node.id,
+        name: fileName,
+        data: base64Data
+      });
+    }
+
+    return exports;
+  }
+
   function renderAllSVGExports(renderContext) {
     var variationCount = getVariationExportCount();
     var exports = [];
@@ -684,10 +725,18 @@
   // --- Save all SVGs as ZIP ---
   document.getElementById("save-svg-zip-btn").addEventListener("click", function () {
     var svgExports = renderAllSVGExports();
-    if (svgExports.length === 0) return;
-    var archive = buildZipArchive(svgExports.map(function (item) {
+    var pngExports = collectPngExports();
+    if (svgExports.length === 0 && pngExports.length === 0) return;
+
+    var files = svgExports.map(function (item) {
       return { name: item.name, data: item.svg };
-    }));
+    });
+
+    pngExports.forEach(function (item) {
+      files.push({ name: item.name, data: item.data, base64: true });
+    });
+
+    var archive = buildZipArchive(files);
     downloadBlob(archive, "svgs.zip");
   });
 

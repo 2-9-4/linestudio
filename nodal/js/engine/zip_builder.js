@@ -59,6 +59,15 @@
     return combined;
   }
 
+  function decodeBase64ToBytes(base64Str) {
+    var binaryString = atob(base64Str);
+    var bytes = new Uint8Array(binaryString.length);
+    for (var i = 0; i < binaryString.length; i += 1) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    return bytes;
+  }
+
   function buildZipArchive(files) {
     if (!Array.isArray(files) || files.length === 0) {
       return new Blob([], { type: "application/zip" });
@@ -72,7 +81,12 @@
     for (var i = 0; i < files.length; i += 1) {
       var file = files[i];
       var nameBytes = textEncoder.encode(file.name);
-      var dataBytes = typeof file.data === "string" ? textEncoder.encode(file.data) : file.data;
+      var dataBytes;
+      if (file.base64) {
+        dataBytes = decodeBase64ToBytes(file.data);
+      } else {
+        dataBytes = typeof file.data === "string" ? textEncoder.encode(file.data) : file.data;
+      }
       var crc = crc32(dataBytes);
 
       var localHeader = concatChunks([
