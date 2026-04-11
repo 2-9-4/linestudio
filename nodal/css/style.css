@@ -160,7 +160,44 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  overflow: auto;
+  overflow: hidden;
+  position: relative;
+  cursor: grab;
+}
+
+#preview.preview-panning {
+  cursor: grabbing;
+}
+
+#preview svg {
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#preview-reset-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 4px 10px;
+  background: rgba(15, 52, 96, 0.85);
+  color: #e0e0e0;
+  border: 1px solid #533483;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+#preview:hover #preview-reset-btn {
+  opacity: 1;
+}
+
+#preview-reset-btn:hover {
+  background: #533483;
 }
 
 /* --- 3D Viewer panel --- */

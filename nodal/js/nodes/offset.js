@@ -90,6 +90,17 @@ function offsetPolygon(points, distance, clamp, round, resolution) {
       clean.push(p);
     }
   }
+  // Remove closing duplicate: fillet polygons land entry[0] == exit[last] when
+  // td values fully consume a shared edge. The last point equals the first but
+  // they aren't adjacent in the array, so the loop above misses it. That
+  // zero-length wrap-around edge gets normal [0,0], which breaks the miter at
+  // vertex 0 and produces a spike at the original unshifted position.
+  if (clean.length > 1) {
+    var lp = clean[clean.length - 1], fp = clean[0];
+    if ((lp[0]-fp[0])*(lp[0]-fp[0]) + (lp[1]-fp[1])*(lp[1]-fp[1]) <= 1e-9) {
+      clean.pop();
+    }
+  }
   if (clean.length < 3) return null;
 
   var origArea = offsetSignedArea(clean);
@@ -135,15 +146,38 @@ function buildOffsetPolygon(clean, distance, origSign, round, resolution) {
     });
   }
 
-  // Always build sharp corners first — inserting arcs before self-intersection
-  // removal causes the resolver to split mid-arc, leaving spike remnants.
+  // For inset operations, detect concave corners where the miter would extend
+  // as a spike outside the polygon. At those corners use a bevel (the two
+  // offset-edge endpoints) instead of the miter point. This prevents huge
+  // spikes whose crossings land near segment endpoints and are then missed by
+  // the self-intersection resolver (especially at mild / nearly-straight corners).
+  var isInset = distance * origSign > 0;
+
   var raw = [];
   for (var i = 0; i < n; i++) {
     var inEdge = (i - 1 + n) % n;
     var e1 = oEdges[inEdge];
     var e2 = oEdges[i];
-    var pt = offsetLineIntersect(e1.p0, e1.p1, e2.p0, e2.p1) || e1.p1;
-    raw.push(pt);
+    var pt = offsetLineIntersect(e1.p0, e1.p1, e2.p0, e2.p1);
+
+    // Miter is valid when: intersection exists AND (we are outsetting, OR the
+    // miter falls on the correct offset side of the original vertex).
+    var useMiter = pt && (!isInset || (
+      ((pt[0] - clean[i][0]) * normals[i][0] +
+       (pt[1] - clean[i][1]) * normals[i][1]) * distance >= 0
+    ));
+
+    if (useMiter) {
+      raw.push(pt);
+    } else {
+      // Bevel: push the two offset-edge endpoints. For nearly-parallel normals
+      // these are nearly identical; for anti-parallel (180° turn) they span
+      // the gap cleanly. Any residual crossings are handled by the resolver.
+      raw.push(e1.p1);
+      if (Math.abs(e1.p1[0] - e2.p0[0]) > 1e-9 || Math.abs(e1.p1[1] - e2.p0[1]) > 1e-9) {
+        raw.push(e2.p0);
+      }
+    }
   }
 
   if (raw.length < 3) return null;
@@ -237,9 +271,11 @@ function offsetFillet(pts, radius, res) {
     var ts = turn[k] >= 0 ? 1 : -1;
     var inN  = ts > 0 ? [-id2[1], id2[0]] : [id2[1], -id2[0]];
     var outN = ts > 0 ? [-od2[1], od2[0]] : [od2[1], -od2[0]];
+    var c0 = [entry[0] + inN[0]*actualR, entry[1] + inN[1]*actualR];
+    var c2 = [exit[0]  + outN[0]*actualR, exit[1]  + outN[1]*actualR];
     var center = offsetLineIntersect(
-      [entry[0] + inN[0]*actualR, entry[1] + inN[1]*actualR], id2,
-      [exit[0]  + outN[0]*actualR, exit[1]  + outN[1]*actualR], od2
+      c0, [c0[0] + id2[0], c0[1] + id2[1]],
+      c2, [c2[0] + od2[0], c2[1] + od2[1]]
     );
     if (!center || !isFinite(center[0])) { addPt([p[0],p[1]]); continue; }
 

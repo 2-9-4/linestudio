@@ -131,6 +131,7 @@
   var previewVideoBtn = document.getElementById("preview-video-btn");
   var previewDurationInput = document.getElementById("preview-video-duration");
   var previewSkipInput = document.getElementById("preview-video-skip");
+  var previewResetBtn = document.getElementById("preview-reset-btn");
   var livePreviewExports = [];
   var selectedPreviewOutputId = "";
   var videoPreviewState = {
@@ -142,6 +143,101 @@
     startedAt: 0,
     frameDurationMs: 0
   };
+
+  // SVG preview pan/zoom state
+  var previewPanZoom = {
+    scale: 1,
+    panX: 0,
+    panY: 0,
+    isPanning: false,
+    startPanX: 0,
+    startPanY: 0
+  };
+
+  function applyPreviewTransform() {
+    if (!previewEl) return;
+    var svgEl = previewEl.querySelector("svg");
+    if (svgEl) {
+      svgEl.style.transform = "translate(" + previewPanZoom.panX + "px, " + previewPanZoom.panY + "px) scale(" + previewPanZoom.scale + ")";
+    }
+    // Show/hide reset button based on transform
+    if (previewResetBtn) {
+      var needsReset = previewPanZoom.scale !== 1 || previewPanZoom.panX !== 0 || previewPanZoom.panY !== 0;
+      previewResetBtn.style.display = needsReset ? "block" : "none";
+    }
+  }
+
+  function resetPreviewView() {
+    previewPanZoom.scale = 1;
+    previewPanZoom.panX = 0;
+    previewPanZoom.panY = 0;
+    applyPreviewTransform();
+  }
+
+  function setupPreviewPanZoom() {
+    if (!previewEl) return;
+
+    // Mouse wheel zoom
+    previewEl.addEventListener("wheel", function(e) {
+      e.preventDefault();
+      var rect = previewEl.getBoundingClientRect();
+      var mouseX = e.clientX - rect.left;
+      var mouseY = e.clientY - rect.top;
+
+      var zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+      var newScale = Math.max(0.1, Math.min(50, previewPanZoom.scale * zoomFactor));
+
+      // Adjust pan to zoom towards cursor
+      var scaleRatio = newScale / previewPanZoom.scale;
+      previewPanZoom.panX = mouseX - scaleRatio * (mouseX - previewPanZoom.panX);
+      previewPanZoom.panY = mouseY - scaleRatio * (mouseY - previewPanZoom.panY);
+      previewPanZoom.scale = newScale;
+
+      applyPreviewTransform();
+    }, { passive: false });
+
+    // Mouse drag pan
+    previewEl.addEventListener("mousedown", function(e) {
+      // Ignore if clicking on the reset button
+      if (e.target === previewResetBtn) return;
+      if (e.button !== 0) return; // Only left mouse button
+
+      previewPanZoom.isPanning = true;
+      previewPanZoom.startPanX = e.clientX - previewPanZoom.panX;
+      previewPanZoom.startPanY = e.clientY - previewPanZoom.panY;
+      previewEl.classList.add("preview-panning");
+      e.preventDefault();
+    });
+
+    window.addEventListener("mousemove", function(e) {
+      if (!previewPanZoom.isPanning) return;
+
+      previewPanZoom.panX = e.clientX - previewPanZoom.startPanX;
+      previewPanZoom.panY = e.clientY - previewPanZoom.startPanY;
+      applyPreviewTransform();
+    });
+
+    window.addEventListener("mouseup", function(e) {
+      if (previewPanZoom.isPanning) {
+        previewPanZoom.isPanning = false;
+        previewEl.classList.remove("preview-panning");
+      }
+    });
+
+    // Double-click to reset
+    previewEl.addEventListener("dblclick", function(e) {
+      if (e.target === previewResetBtn) return;
+      resetPreviewView();
+    });
+
+    // Reset button click
+    if (previewResetBtn) {
+      previewResetBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        resetPreviewView();
+      });
+    }
+  }
 
   window.__shadeSuppressPreviewUpdates = false;
 
@@ -156,6 +252,12 @@
       svgEl.style.height = "100%";
       svgEl.style.objectFit = "contain";
     }
+    // Re-append reset button if it was removed
+    if (previewResetBtn && !previewEl.contains(previewResetBtn)) {
+      previewEl.appendChild(previewResetBtn);
+    }
+    // Reset view when new SVG is loaded
+    resetPreviewView();
   }
 
   function setPreviewStatus(text) {
@@ -381,6 +483,9 @@
     }
     requestAnimationFrame(checkForChanges);
   }
+
+  // Initialize pan/zoom for preview
+  setupPreviewPanZoom();
 
   createDefaultGraph();
 
