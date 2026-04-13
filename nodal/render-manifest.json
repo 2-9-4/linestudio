@@ -1,0 +1,11 @@
+{
+  "flow": "/mnt/files/projects/plotter/shade/nodal/roundtest.json",
+  "output": "/mnt/files/projects/plotter/shade/nodal",
+  "fps": 1,
+  "duration": 1,
+  "totalFrames": 1,
+  "frameStart": 0,
+  "frameEnd": 1,
+  "width": null,
+  "height": null
+}

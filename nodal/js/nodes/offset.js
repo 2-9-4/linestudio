@@ -43,7 +43,7 @@ function registerOffsetNode() {
 
     for (var i = 0; i < cells.length; i++) {
       var cell = cells[i];
-      var points = Voronoi.parsePathPoints(cell.d);
+      var points = cell.points || Voronoi.parsePathPoints(cell.d);
 
       if (!points || points.length < 3) {
         result.push(cell);
@@ -61,6 +61,7 @@ function registerOffsetNode() {
       if (offsetPoints && offsetPoints.length >= 3) {
         result.push({
           d: Voronoi.polygonPath(offsetPoints),
+          points: offsetPoints,
           stroke: cell.stroke,
           strokeWidth: cell.strokeWidth,
           fill: cell.fill,
@@ -76,7 +77,98 @@ function registerOffsetNode() {
   LiteGraph.registerNodeType("deform/Offset", OffsetNode);
 }
 
+function registerTopoRoundNode() {
+  var layout = layoutNodeWithBottomInputs(1, 1, 2);  // 1 widget input (radius) + 2 extra widgets (mode, resolution) + 1 non-widget input
+
+  function TopoRoundNode() {
+    this.addWidget("combo", "mode", "Out-In", function () {}, { values: ["Out-In", "In-Out"] });
+    this.addWidget("number", "resolution", 8, function () {}, { min: 2, max: 32, step: 1 });
+    addWidgetInputs(this, [
+      { name: "radius", type: 0, widgetType: "number", default: 10, options: { min: 0, max: 200, step: 0.5 } },
+    ]);
+    this.addInput("cells", 0);
+    this.addOutput("svg_element", 0);
+    this.size = [210, layout.minHeight];
+  }
+
+  TopoRoundNode.title = "TopoRound";
+  TopoRoundNode.min_height = layout.minHeight;
+  TopoRoundNode.prototype.getConnectionPos = layout.getConnectionPos;
+
+  TopoRoundNode.prototype.onExecute = function () {
+    var mode = this.widgets[0].value;
+    var resolution = Math.max(2, Math.round(this.widgets[1].value));
+    var radiusConn = this.getInputData(0);
+    var radius = Math.max(0, radiusConn != null ? radiusConn : this.widgets[2].value);
+    var cells = this.getInputData(1);
+
+    if (!cells || !cells.length) {
+      this.setOutputData(0, []);
+      return;
+    }
+
+    if (radius <= 1e-9) {
+      this.setOutputData(0, cells);
+      return;
+    }
+
+    var result = [];
+
+    for (var i = 0; i < cells.length; i++) {
+      var cell = cells[i];
+      var points = cell.points || Voronoi.parsePathPoints(cell.d);
+
+      if (!points || points.length < 3) {
+        result.push(cell);
+        continue;
+      }
+
+      var roundedPoints = topologicalRoundPolygon(points, radius, mode, resolution);
+      if (roundedPoints && roundedPoints.length >= 3) {
+        result.push({
+          d: Voronoi.polygonPath(roundedPoints),
+          points: roundedPoints,
+          stroke: cell.stroke,
+          strokeWidth: cell.strokeWidth,
+          fill: cell.fill,
+          fillOpacity: cell.fillOpacity
+        });
+      }
+    }
+
+    this.setOutputData(0, result);
+  };
+
+  LiteGraph.registerNodeType("deform/TopoRound", TopoRoundNode);
+}
+
 // --- Polygon offset algorithm ---
+
+function topologicalRoundPolygon(points, radius, mode, resolution) {
+  if (!points || points.length < 3) return points;
+
+  var amount = Math.abs(radius);
+  if (amount <= 1e-9) return points;
+
+  var firstDir = mode === "In-Out" ? "in" : "out";
+  var secondDir = firstDir === "out" ? "in" : "out";
+
+  var firstPass = topologicalRoundStep(points, amount, firstDir, true, resolution);
+  if (!firstPass || firstPass.length < 3) return null;
+
+  var secondPass = topologicalRoundStep(firstPass, amount, secondDir, false, resolution);
+  return (secondPass && secondPass.length >= 3) ? secondPass : null;
+}
+
+function topologicalRoundStep(points, amount, direction, round, resolution) {
+  var area = offsetSignedArea(points);
+  if (Math.abs(area) < 1e-10) return null;
+
+  var sign = area > 0 ? 1 : -1;
+  var distance = (direction === "out" ? -sign : sign) * amount;
+  var clamp = distance * sign > 0;
+  return offsetPolygon(points, distance, clamp, round, resolution);
+}
 
 function offsetPolygon(points, distance, clamp, round, resolution) {
   if (!points || points.length < 3 || distance === 0) return points;
@@ -160,12 +252,19 @@ function buildOffsetPolygon(clean, distance, origSign, round, resolution) {
     var e2 = oEdges[i];
     var pt = offsetLineIntersect(e1.p0, e1.p1, e2.p0, e2.p1);
 
-    // Miter is valid when: intersection exists AND (we are outsetting, OR the
-    // miter falls on the correct offset side of the original vertex).
-    var useMiter = pt && (!isInset || (
-      ((pt[0] - clean[i][0]) * normals[i][0] +
-       (pt[1] - clean[i][1]) * normals[i][1]) * distance >= 0
-    ));
+    // Miter is valid when:
+    //  1. Intersection exists.
+    //  2. Miter stays within the miter limit (10× offset distance). This
+    //     prevents extreme spikes at near-straight corners — including the
+    //     fillet-polygon junction points where exit[k]==entry[k+1] ideally
+    //     but floating-point leaves a tiny (~2°) turn whose miter ratio is
+    //     ~57×, which the self-intersection resolver cannot fully clean up.
+    //  3. For inset: the miter must also fall on the correct (inset) side.
+    var mdx = pt ? pt[0] - clean[i][0] : 0;
+    var mdy = pt ? pt[1] - clean[i][1] : 0;
+    var useMiter = pt &&
+      (mdx * mdx + mdy * mdy) <= distance * distance * 100 &&  // 10× limit
+      (!isInset || (mdx * normals[i][0] + mdy * normals[i][1]) * distance >= 0);
 
     if (useMiter) {
       raw.push(pt);
@@ -173,8 +272,18 @@ function buildOffsetPolygon(clean, distance, origSign, round, resolution) {
       // Bevel: push the two offset-edge endpoints. For nearly-parallel normals
       // these are nearly identical; for anti-parallel (180° turn) they span
       // the gap cleanly. Any residual crossings are handled by the resolver.
-      raw.push(e1.p1);
-      if (Math.abs(e1.p1[0] - e2.p0[0]) > 1e-9 || Math.abs(e1.p1[1] - e2.p0[1]) > 1e-9) {
+      //
+      // If the bevel gap is tiny relative to the offset distance (< 10% of
+      // |distance|), collapse it to the midpoint. This prevents near-collinear
+      // junction vertices in fillet polygons from creating tiny micro-edges
+      // that produce large near-endpoint intersections the resolver misses.
+      var bDx = e2.p0[0] - e1.p1[0], bDy = e2.p0[1] - e1.p1[1];
+      var bGap2 = bDx * bDx + bDy * bDy;
+      var gapThresh = distance * distance * 0.01;  // (0.1 × |distance|)²
+      if (bGap2 < gapThresh) {
+        raw.push([(e1.p1[0] + e2.p0[0]) * 0.5, (e1.p1[1] + e2.p0[1]) * 0.5]);
+      } else {
+        raw.push(e1.p1);
         raw.push(e2.p0);
       }
     }
@@ -192,6 +301,16 @@ function buildOffsetPolygon(clean, distance, origSign, round, resolution) {
   result = removeHairpins(result);
   if (!result || result.length < 3) return null;
   result = removeSelfIntersections(result, origSign);
+  if (!result || result.length < 3) return null;
+
+  // Step 2c: Remove mild concave artifacts — vertices whose concave turn angle
+  // is < 30°. These are resolver leftovers: when an arc section is fully
+  // collapsed by the inward offset, the 3 polyline vertices form a tiny
+  // near-degenerate triangle whose self-crossings land too close to segment
+  // endpoints for the resolver to detect. The result is a small concave notch
+  // (a "kink") that should not exist in a properly offset convex polygon.
+  // We iterate to catch cascading artifacts exposed by each removal.
+  result = removeConcaveArtifacts(result, origSign);
   if (!result || result.length < 3) return null;
 
   // Step 3: Round corners on the already-clean polygon.
@@ -373,6 +492,48 @@ function removeHairpins(points) {
   return pts.length >= 3 ? pts : points;
 }
 
+// Remove mild concave artifacts left by the self-intersection resolver.
+// When an arc section collapses fully under inward offset, its 3 polyline
+// vertices form a tiny near-degenerate triangle. The crossings inside that
+// triangle land too close to segment endpoints (t ≈ 0 or t ≈ 1) for the
+// resolver to detect, leaving a small concave kink vertex in the output.
+//
+// We drop any vertex whose turn is concave (wrong winding) AND whose
+// |sin(turn)| < sin(30°) ≈ 0.5 — meaning the concave deviation is mild
+// enough to be an artifact rather than genuine geometry. Genuine concave
+// corners in non-convex offset results have larger angles (> 30°).
+// Iterates until stable.
+function removeConcaveArtifacts(points, origSign) {
+  var SIN_THRESH = 0.5; // sin(30°)
+  var pts = points.slice();
+  var changed = true;
+  while (changed && pts.length >= 3) {
+    changed = false;
+    var n = pts.length;
+    var next = [];
+    for (var i = 0; i < n; i++) {
+      var prev = pts[(i - 1 + n) % n];
+      var curr = pts[i];
+      var nxt  = pts[(i + 1) % n];
+      var ax = curr[0] - prev[0], ay = curr[1] - prev[1];
+      var bx = nxt[0]  - curr[0], by = nxt[1]  - curr[1];
+      var cross = ax * by - ay * bx;
+      var la = Math.sqrt(ax * ax + ay * ay);
+      var lb = Math.sqrt(bx * bx + by * by);
+      // Concave = wrong winding. Only remove if the concave angle is mild
+      // (|sin| < 0.5 → turn angle between 0° and 30°).
+      if (cross * origSign < 0 && la > 1e-9 && lb > 1e-9 &&
+          Math.abs(cross) / (la * lb) < SIN_THRESH) {
+        changed = true; // drop this vertex
+      } else {
+        next.push(curr);
+      }
+    }
+    if (changed) pts = next;
+  }
+  return pts.length >= 3 ? pts : points;
+}
+
 // Iteratively find and resolve self-intersections.
 // When two non-adjacent edges cross, split into two loops and keep the one
 // with the correct winding (same as original). Repeat until clean.
@@ -390,8 +551,10 @@ function removeSelfIntersections(points, origSign) {
       var b = points[(i + 1) % n];
 
       for (var j = i + 2; j < n; j++) {
-        // Skip the pair that wraps around (edge n-1 is adjacent to edge 0)
-        if (i === 0 && j === n - 1) continue;
+        // Note: edge 0 and edge n-1 share vertex 0, but offsetSegmentIntersect
+        // uses strict interior parameters (t>0, t<1, u>0, u<1), which naturally
+        // excludes the shared endpoint. We no longer skip this pair so that a
+        // genuine interior crossing at the seam (closing edge) is detected.
 
         var c = points[j];
         var d = points[(j + 1) % n];
@@ -513,13 +676,14 @@ function offsetSegmentIntersect(a, b, c, d) {
   var t = ((c[0] - a[0]) * dy2 - (c[1] - a[1]) * dx2) / denom;
   var u = ((c[0] - a[0]) * dy1 - (c[1] - a[1]) * dx1) / denom;
 
-  // Use a relaxed epsilon so near-endpoint crossings aren't silently skipped.
-  // Too tight and floating-point near-misses produce hairpin spike vertices.
-  var eps = 1e-4;
-  if (t > eps && t < 1 - eps && u > eps && u < 1 - eps) {
+  // Use eps=0 (strict interior) — the adjacency gap (j >= i+2) already
+  // prevents trivially-adjacent shared-vertex false positives. Near-endpoint
+  // crossings are the exact case we need to catch to fix seam kinks.
+  if (t > 0 && t < 1 && u > 0 && u < 1) {
     return [a[0] + t * dx1, a[1] + t * dy1];
   }
   return null;
 }
 
 registerOffsetNode();
+registerTopoRoundNode();

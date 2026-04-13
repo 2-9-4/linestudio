@@ -1,6 +1,6 @@
 {
   "last_node_id": 41,
-  "last_link_id": 119,
+  "last_link_id": 121,
   "nodes": [
     {
       "id": 39,
@@ -238,7 +238,7 @@
         {
           "name": "cells",
           "type": 0,
-          "link": 119
+          "link": 121
         }
       ],
       "outputs": [
@@ -259,6 +259,56 @@
         700,
         "rectangle",
         "remove"
+      ]
+    },
+    {
+      "id": 37,
+      "type": "deform/Offset",
+      "pos": [
+        999,
+        -240
+      ],
+      "size": [
+        210,
+        177
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "distance",
+          "type": 0,
+          "link": 106
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 116
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            121
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Fixed",
+        false,
+        false,
+        8,
+        5
       ]
     },
     {
@@ -307,58 +357,8 @@
         "Fixed",
         true,
         true,
-        5,
+        3,
         -5
-      ]
-    },
-    {
-      "id": 37,
-      "type": "deform/Offset",
-      "pos": [
-        999,
-        -240
-      ],
-      "size": [
-        210,
-        177
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "distance",
-          "type": 0,
-          "link": 106
-        },
-        {
-          "name": "cells",
-          "type": 0,
-          "link": 116
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "svg_element",
-          "type": 0,
-          "links": [
-            119
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        "Fixed",
-        false,
-        false,
-        5,
-        5
       ]
     },
     {
@@ -395,7 +395,7 @@
       ],
       "properties": {},
       "widgets_values": [
-        16.34
+        23.84
       ]
     }
   ],
@@ -449,7 +449,7 @@
       0
     ],
     [
-      119,
+      121,
       37,
       0,
       41,

@@ -14,7 +14,7 @@
         104
       ],
       "flags": {},
-      "order": 13,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -695,7 +695,7 @@
         131
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -1084,7 +1084,7 @@
         104
       ],
       "flags": {},
-      "order": 10,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -1164,7 +1164,7 @@
         50
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -1201,7 +1201,7 @@
         104
       ],
       "flags": {},
-      "order": 16,
+      "order": 19,
       "mode": 0,
       "inputs": [
         {
@@ -1244,7 +1244,7 @@
         290
       ],
       "flags": {},
-      "order": 17,
+      "order": 16,
       "mode": 0,
       "inputs": [
         {
@@ -1281,7 +1281,7 @@
         140
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -1341,7 +1341,7 @@
         224
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -1425,7 +1425,7 @@
         128
       ],
       "flags": {},
-      "order": 18,
+      "order": 17,
       "mode": 0,
       "inputs": [
         {
@@ -1463,58 +1463,6 @@
       ]
     },
     {
-      "id": 104,
-      "type": "deform/Offset",
-      "pos": [
-        4033,
-        101
-      ],
-      "size": [
-        210,
-        177
-      ],
-      "flags": {},
-      "order": 34,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "distance",
-          "type": 0,
-          "link": 289
-        },
-        {
-          "name": "cells",
-          "type": 0,
-          "link": 257
-        },
-        {
-          "name": "gradient",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "svg_element",
-          "type": 0,
-          "links": [
-            260,
-            261,
-            265
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        "Fixed",
-        false,
-        true,
-        8,
-        0.5
-      ]
-    },
-    {
       "id": 100,
       "type": "util/Math",
       "pos": [
@@ -1526,7 +1474,7 @@
         104
       ],
       "flags": {},
-      "order": 19,
+      "order": 18,
       "mode": 0,
       "inputs": [
         {
@@ -1596,80 +1544,6 @@
         0,
         3,
         "+"
-      ]
-    },
-    {
-      "id": 98,
-      "type": "util/Float",
-      "pos": [
-        3648,
-        485.4199914550781
-      ],
-      "size": [
-        160,
-        50
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "value",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "value",
-          "type": 0,
-          "links": [
-            253,
-            262
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        -2
-      ]
-    },
-    {
-      "id": 95,
-      "type": "util/Float",
-      "pos": [
-        2421,
-        715
-      ],
-      "size": [
-        160,
-        50
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "value",
-          "type": 0,
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "value",
-          "type": 0,
-          "links": [
-            249,
-            251
-          ],
-          "slot_index": 0
-        }
-      ],
-      "properties": {},
-      "widgets_values": [
-        -8
       ]
     },
     {
@@ -1818,9 +1692,98 @@
       "widgets_values": [
         "Fixed",
         false,
-        false,
+        true,
         8,
         3
+      ]
+    },
+    {
+      "id": 95,
+      "type": "util/Float",
+      "pos": [
+        2421,
+        715
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "links": [
+            249,
+            251
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        5
+      ]
+    },
+    {
+      "id": 104,
+      "type": "deform/Offset",
+      "pos": [
+        4033,
+        101
+      ],
+      "size": [
+        210,
+        177
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "distance",
+          "type": 0,
+          "link": 289
+        },
+        {
+          "name": "cells",
+          "type": 0,
+          "link": 257
+        },
+        {
+          "name": "gradient",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg_element",
+          "type": 0,
+          "links": [
+            260,
+            261,
+            265
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Fixed",
+        false,
+        false,
+        8,
+        0.5
       ]
     },
     {
@@ -1871,6 +1834,43 @@
         false,
         8,
         0.5
+      ]
+    },
+    {
+      "id": 98,
+      "type": "util/Float",
+      "pos": [
+        3648,
+        485
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "value",
+          "type": 0,
+          "links": [
+            253,
+            262
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        0
       ]
     }
   ],
