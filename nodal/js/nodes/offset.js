@@ -150,6 +150,20 @@ function topologicalRoundPolygon(points, radius, mode, resolution) {
   var amount = Math.abs(radius);
   if (amount <= 1e-9) return points;
 
+  var minAmount = Math.max(1e-4, amount * 0.01);
+  for (var attempt = 0; attempt < 8 && amount >= minAmount; attempt++) {
+    var result = topologicalRoundPolygonOnce(points, amount, mode, resolution);
+    if (result && result.length >= 3) return result;
+    amount *= 0.5;
+  }
+
+  return points;
+}
+
+function topologicalRoundPolygonOnce(points, amount, mode, resolution) {
+  if (!points || points.length < 3) return points;
+  if (amount <= 1e-9) return points;
+
   var firstDir = mode === "In-Out" ? "in" : "out";
   var secondDir = firstDir === "out" ? "in" : "out";
 

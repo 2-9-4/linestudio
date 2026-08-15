@@ -156,9 +156,10 @@ function setupNodeSearch(canvas, graph) {
       e.preventDefault();
 
       var rect = canvas.canvas.getBoundingClientRect();
-      var graphX = (mouseX - rect.left - canvas.ds.offset[0]) / canvas.ds.scale;
-      var graphY = (mouseY - rect.top - canvas.ds.offset[1]) / canvas.ds.scale;
-      show(mouseX, mouseY, graphX, graphY);
+      var canvasX = mouseX - rect.left;
+      var canvasY = mouseY - rect.top;
+      var graphPos = canvas.ds.convertCanvasToOffset([canvasX, canvasY]);
+      show(mouseX, mouseY, graphPos[0], graphPos[1]);
     }
     if (e.key === "Escape" && panel.style.display !== "none") {
       hide();
