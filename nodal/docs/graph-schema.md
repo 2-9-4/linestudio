@@ -1,0 +1,33 @@
+# Graph schema version 1
+
+A saved graph contains authoring state only. Runtime values, generations, timings, and cache entries are never serialized.
+
+```json
+{
+  "schemaVersion": 1,
+  "graphId": "example",
+  "nodes": [{
+    "id": "line",
+    "type": "generate/Line",
+    "typeVersion": 1,
+    "position": { "x": 80, "y": 120 },
+    "parameters": { "x1": 0, "y1": 0, "x2": 100, "y2": 100 }
+  }],
+  "edges": [{
+    "id": "edge-1",
+    "from": { "node": "line", "port": "geometry" },
+    "to": { "node": "output", "port": "geometry" }
+  }],
+  "ui": {
+    "viewport": { "x": 0, "y": 0, "zoom": 1 },
+    "selectedOutput": "output",
+    "pinnedPreviews": []
+  }
+}
+```
+
+Node IDs, node type keys, and port keys are stable strings. `typeVersion` versions a node contract independently of the document. Connections are validated against the generated catalog; numeric `Int32`/`Float64` conversion is permitted, while all other concrete types must match. `Reroute`, `Split`, and `Switch` use generic ports whose concrete type is unified from existing connections.
+
+Graphs must be DAGs. Duplicate IDs, missing endpoints, unknown ports, multiple connections to one input, incompatible types, and cycle-producing edges are rejected before execution. UI state does not invalidate runtime results. Parameter or incoming-edge changes dirty that node; removed nodes release their cache entries.
+
+Schema version 1 is a clean break from LiteGraph JSON. Future schema changes require an explicit document migration and future node-contract changes increment `typeVersion`.

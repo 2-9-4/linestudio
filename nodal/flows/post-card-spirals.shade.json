@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "graphId": "post-card-spirals",
+  "nodes": [
+    {
+      "id": "n12",
+      "type": "gradient/Preview",
+      "typeVersion": 1,
+      "position": {
+        "x": 857,
+        "y": 624
+      },
+      "parameters": {
+        "width": 250,
+        "height": 250
+      }
+    },
+    {
+      "id": "n14",
+      "type": "generate/MeanderingFill",
+      "typeVersion": 1,
+      "position": {
+        "x": 520,
+        "y": -10
+      },
+      "parameters": {
+        "width": 250,
+        "height": 250,
+        "spacing": 1,
+        "margin": 12,
+        "stroke": "#000000",
+        "stroke_width": 0.5
+      }
+    },
+    {
+      "id": "n4",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 852,
+        "y": 156
+      },
+      "parameters": {
+        "frequency": 0.4,
+        "amplitude": 47.1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "n13",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": 358,
+        "y": 427
+      },
+      "parameters": {
+        "gamma": -71.6
+      }
+    },
+    {
+      "id": "n21",
+      "type": "deform/Rotate",
+      "typeVersion": 1,
+      "position": {
+        "x": 486,
+        "y": -497
+      },
+      "parameters": {
+        "angle": 180,
+        "cx": 300,
+        "cy": 200
+      }
+    },
+    {
+      "id": "n10",
+      "type": "gradient/PerlinNoise",
+      "typeVersion": 1,
+      "position": {
+        "x": 287,
+        "y": 677
+      },
+      "parameters": {
+        "seed": 42,
+        "noise_scale": 137,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2
+      }
+    },
+    {
+      "id": "n20",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 760,
+        "y": -440
+      },
+      "parameters": {
+        "frequency": 0.4,
+        "amplitude": 47.1,
+        "seed": 1
+      }
+    },
+    {
+      "id": "n19",
+      "type": "util/CombineSVGs",
+      "typeVersion": 1,
+      "position": {
+        "x": 1074,
+        "y": -141
+      },
+      "parameters": {}
+    },
+    {
+      "id": "n16",
+      "type": "generate/Spiral",
+      "typeVersion": 1,
+      "position": {
+        "x": 152,
+        "y": -19
+      },
+      "parameters": {
+        "cx": 300,
+        "cy": 200,
+        "starts": 2,
+        "turns": 43,
+        "r_start": 2,
+        "r_end": 175,
+        "resolution": 300,
+        "angular_res": 1,
+        "stroke": "#00FF00",
+        "stroke_width": 0.5
+      }
+    },
+    {
+      "id": "n5",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1680,
+        "y": 96
+      },
+      "parameters": {
+        "file_name": "output",
+        "width": 600,
+        "height": 400,
+        "background_color": "#000001",
+        "background": true
+      }
+    },
+    {
+      "id": "n18",
+      "type": "generate/Spiral",
+      "typeVersion": 1,
+      "position": {
+        "x": 255,
+        "y": -502
+      },
+      "parameters": {
+        "cx": 300,
+        "cy": 200,
+        "starts": 2,
+        "turns": 43,
+        "r_start": 2,
+        "r_end": 175,
+        "resolution": 300,
+        "angular_res": 1,
+        "stroke": "#ff0000",
+        "stroke_width": 0.5
+      }
+    },
+    {
+      "id": "n22",
+      "type": "gradient/PerlinNoise",
+      "typeVersion": 1,
+      "position": {
+        "x": 138,
+        "y": -232
+      },
+      "parameters": {
+        "seed": 43,
+        "noise_scale": 137,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2
+      }
+    },
+    {
+      "id": "n25",
+      "type": "util/Float",
+      "typeVersion": 1,
+      "position": {
+        "x": -408.5830795288086,
+        "y": -184.08158935546874
+      },
+      "parameters": {
+        "value": 1
+      }
+    },
+    {
+      "id": "n11",
+      "type": "gradient/PerlinNoise",
+      "typeVersion": 1,
+      "position": {
+        "x": 70,
+        "y": 380
+      },
+      "parameters": {
+        "seed": 19,
+        "noise_scale": 85,
+        "octaves": 12,
+        "persistence": 0,
+        "lacunarity": 1
+      }
+    },
+    {
+      "id": "n24",
+      "type": "util/Math",
+      "typeVersion": 1,
+      "position": {
+        "x": -118,
+        "y": 19
+      },
+      "parameters": {
+        "operation": "add",
+        "a": 1,
+        "b": 500000
+      }
+    },
+    {
+      "id": "n17",
+      "type": "util/SeedVariations",
+      "typeVersion": 1,
+      "position": {
+        "x": -373,
+        "y": 230
+      },
+      "parameters": {
+        "base": 45,
+        "step": 1,
+        "count": 8
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e11",
+      "from": {
+        "node": "n10",
+        "port": "field"
+      },
+      "to": {
+        "node": "n4",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "e17",
+      "from": {
+        "node": "n11",
+        "port": "field"
+      },
+      "to": {
+        "node": "n13",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e18",
+      "from": {
+        "node": "n13",
+        "port": "output"
+      },
+      "to": {
+        "node": "n12",
+        "port": "field"
+      }
+    },
+    {
+      "id": "e19",
+      "from": {
+        "node": "n13",
+        "port": "output"
+      },
+      "to": {
+        "node": "n4",
+        "port": "amplitude_field"
+      }
+    },
+    {
+      "id": "e27",
+      "from": {
+        "node": "n16",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n4",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e34",
+      "from": {
+        "node": "n4",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n19",
+        "port": "geometry_2"
+      }
+    },
+    {
+      "id": "e36",
+      "from": {
+        "node": "n20",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n19",
+        "port": "geometry_1"
+      }
+    },
+    {
+      "id": "e38",
+      "from": {
+        "node": "n13",
+        "port": "output"
+      },
+      "to": {
+        "node": "n20",
+        "port": "amplitude_field"
+      }
+    },
+    {
+      "id": "e40",
+      "from": {
+        "node": "n18",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n21",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e41",
+      "from": {
+        "node": "n21",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n20",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e42",
+      "from": {
+        "node": "n22",
+        "port": "field"
+      },
+      "to": {
+        "node": "n20",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "e45",
+      "from": {
+        "node": "n19",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n5",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e53",
+      "from": {
+        "node": "n24",
+        "port": "result"
+      },
+      "to": {
+        "node": "n22",
+        "port": "seed"
+      }
+    },
+    {
+      "id": "e55",
+      "from": {
+        "node": "n17",
+        "port": "value"
+      },
+      "to": {
+        "node": "n24",
+        "port": "a"
+      }
+    },
+    {
+      "id": "e56",
+      "from": {
+        "node": "n17",
+        "port": "value"
+      },
+      "to": {
+        "node": "n10",
+        "port": "seed"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 207.24255203711604,
+      "y": 241.29546894718797,
+      "zoom": 0.3848484186336187
+    },
+    "selectedOutput": "n12",
+    "pinnedPreviews": []
+  }
+}

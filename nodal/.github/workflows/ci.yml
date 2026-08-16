@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake --preset native-release
+      - run: cmake --build --preset native-release --parallel 4
+      - run: ctest --test-dir build/native-release --output-on-failure
+      - run: build/native-release/shade_benchmark
+      - run: for graph in flows/*.shade.json; do build/native-release/shade validate "$graph"; done
+      - run: build/native-release/shade render flows/examples-flow.shade.json --out /tmp/shade-ci --frames 0:1 --archive frames.zip --jobs 4
+      - run: unzip -t /tmp/shade-ci/frames.zip
+
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.4
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  wasm-and-browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.5
+          actions-cache-folder: emsdk-cache
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.4
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: ./scripts/build_wasm.sh
+      - working-directory: web
+        run: npm ci
+      - working-directory: web
+        run: npm run build
+      - working-directory: web
+        run: npx playwright install --with-deps chromium msedge firefox webkit
+      - working-directory: web
+        run: npm run test:e2e
+      - working-directory: web
+        run: PLAYWRIGHT_DEV_SERVER=1 npx playwright test --project=chromium tests/examples.spec.ts

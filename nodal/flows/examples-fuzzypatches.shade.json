@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "graphId": "examples-fuzzypatches",
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "gradient/Radial",
+      "typeVersion": 1,
+      "position": {
+        "x": 50,
+        "y": 100
+      },
+      "parameters": {
+        "cx": 450,
+        "cy": 350,
+        "radius": 300
+      }
+    },
+    {
+      "id": "n3",
+      "type": "generate/VoronoiFracture",
+      "typeVersion": 1,
+      "position": {
+        "x": 540,
+        "y": 50
+      },
+      "parameters": {
+        "width": 900,
+        "height": 700,
+        "margin": 30,
+        "cells": 200,
+        "min_dist": 14,
+        "max_dist": 52,
+        "seed": 42,
+        "stroke": "#000000",
+        "stroke_width": 0.5
+      }
+    },
+    {
+      "id": "n6",
+      "type": "deform/Smooth",
+      "typeVersion": 1,
+      "position": {
+        "x": 1118,
+        "y": 76
+      },
+      "parameters": {
+        "iterations": 2,
+        "tension": 1
+      }
+    },
+    {
+      "id": "n2",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": 300,
+        "y": 140
+      },
+      "parameters": {
+        "gamma": 1.2
+      }
+    },
+    {
+      "id": "n11",
+      "type": "gradient/PerlinNoise",
+      "typeVersion": 1,
+      "position": {
+        "x": 70,
+        "y": 380
+      },
+      "parameters": {
+        "seed": 19,
+        "noise_scale": 265,
+        "octaves": 12,
+        "persistence": 0,
+        "lacunarity": 1
+      }
+    },
+    {
+      "id": "n4",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 871,
+        "y": 163
+      },
+      "parameters": {
+        "frequency": 0.4,
+        "amplitude": 33.6,
+        "seed": 1
+      }
+    },
+    {
+      "id": "n12",
+      "type": "gradient/Preview",
+      "typeVersion": 1,
+      "position": {
+        "x": 859,
+        "y": 623
+      },
+      "parameters": {
+        "width": 900,
+        "height": 700
+      }
+    },
+    {
+      "id": "n15",
+      "type": "gradient/Preview",
+      "typeVersion": 1,
+      "position": {
+        "x": 838,
+        "y": 861
+      },
+      "parameters": {
+        "width": 900,
+        "height": 700
+      }
+    },
+    {
+      "id": "n14",
+      "type": "gradient/Remap",
+      "typeVersion": 1,
+      "position": {
+        "x": 889,
+        "y": 491
+      },
+      "parameters": {
+        "output_min": -0.3,
+        "output_max": 1,
+        "input_min": 0,
+        "input_max": 0,
+        "sample_x": 0,
+        "sample_y": 0,
+        "sample_width": 1000,
+        "sample_height": 1000
+      }
+    },
+    {
+      "id": "n13",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": 360,
+        "y": 435
+      },
+      "parameters": {
+        "gamma": 1
+      }
+    },
+    {
+      "id": "n5",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1867,
+        "y": 134
+      },
+      "parameters": {
+        "file_name": "output",
+        "width": 900,
+        "height": 700,
+        "background_color": "0",
+        "background": true
+      }
+    },
+    {
+      "id": "n9",
+      "type": "color/CellColors",
+      "typeVersion": 1,
+      "position": {
+        "x": 1406,
+        "y": 150
+      },
+      "parameters": {
+        "colors": 3,
+        "seed": 44,
+        "mode": "gradient"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "gradient/PerlinNoise",
+      "typeVersion": 1,
+      "position": {
+        "x": 350,
+        "y": 658
+      },
+      "parameters": {
+        "seed": 19,
+        "noise_scale": 1,
+        "octaves": 1,
+        "persistence": 92.85,
+        "lacunarity": 7.3
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": {
+        "node": "n1",
+        "port": "field"
+      },
+      "to": {
+        "node": "n2",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e2",
+      "from": {
+        "node": "n2",
+        "port": "output"
+      },
+      "to": {
+        "node": "n3",
+        "port": "gradient"
+      }
+    },
+    {
+      "id": "e6",
+      "from": {
+        "node": "n4",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n6",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e9",
+      "from": {
+        "node": "n6",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n9",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e17",
+      "from": {
+        "node": "n11",
+        "port": "field"
+      },
+      "to": {
+        "node": "n13",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e18",
+      "from": {
+        "node": "n13",
+        "port": "output"
+      },
+      "to": {
+        "node": "n12",
+        "port": "field"
+      }
+    },
+    {
+      "id": "e21",
+      "from": {
+        "node": "n13",
+        "port": "output"
+      },
+      "to": {
+        "node": "n14",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e23",
+      "from": {
+        "node": "n14",
+        "port": "output"
+      },
+      "to": {
+        "node": "n9",
+        "port": "gradient"
+      }
+    },
+    {
+      "id": "e26",
+      "from": {
+        "node": "n13",
+        "port": "output"
+      },
+      "to": {
+        "node": "n4",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "e27",
+      "from": {
+        "node": "n10",
+        "port": "field"
+      },
+      "to": {
+        "node": "n4",
+        "port": "amplitude_field"
+      }
+    },
+    {
+      "id": "e36",
+      "from": {
+        "node": "n9",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n5",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e37",
+      "from": {
+        "node": "n10",
+        "port": "field"
+      },
+      "to": {
+        "node": "n15",
+        "port": "field"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 50,
+      "y": 86.71469059990551,
+      "zoom": 0.42512990080302315
+    },
+    "selectedOutput": "n12",
+    "pinnedPreviews": []
+  }
+}

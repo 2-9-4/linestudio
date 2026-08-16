@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "graphId": "examples-voro-offset",
+  "nodes": [
+    {
+      "id": "n5",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1679,
+        "y": 96
+      },
+      "parameters": {
+        "file_name": "output",
+        "width": 250,
+        "height": 250,
+        "background_color": "0",
+        "background": true
+      }
+    },
+    {
+      "id": "n17",
+      "type": "gradient/PerlinNoise",
+      "typeVersion": 1,
+      "position": {
+        "x": 504,
+        "y": 641
+      },
+      "parameters": {
+        "seed": 42,
+        "noise_scale": 290,
+        "octaves": 3,
+        "persistence": 0.05,
+        "lacunarity": 2
+      }
+    },
+    {
+      "id": "n15",
+      "type": "color/CellColors",
+      "typeVersion": 1,
+      "position": {
+        "x": 1289,
+        "y": 185
+      },
+      "parameters": {
+        "colors": 4,
+        "seed": 44,
+        "mode": "gradient"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "generate/VoronoiFracture",
+      "typeVersion": 1,
+      "position": {
+        "x": 777,
+        "y": 134
+      },
+      "parameters": {
+        "width": 250,
+        "height": 250,
+        "margin": 0,
+        "cells": 500,
+        "min_dist": 3,
+        "max_dist": 5,
+        "seed": 42,
+        "stroke": "#000000",
+        "stroke_width": 0.5
+      }
+    },
+    {
+      "id": "n18",
+      "type": "deform/Offset",
+      "typeVersion": 1,
+      "position": {
+        "x": 1052,
+        "y": 409
+      },
+      "parameters": {
+        "mode": "Gradient",
+        "clamp": false,
+        "round": false,
+        "resolution": 8,
+        "distance": 2
+      }
+    },
+    {
+      "id": "n21",
+      "type": "deform/Offset",
+      "typeVersion": 1,
+      "position": {
+        "x": 740,
+        "y": 460
+      },
+      "parameters": {
+        "mode": "Fixed",
+        "clamp": false,
+        "round": false,
+        "resolution": 8,
+        "distance": -1
+      }
+    },
+    {
+      "id": "n20",
+      "type": "gradient/Remap",
+      "typeVersion": 1,
+      "position": {
+        "x": 726,
+        "y": 692
+      },
+      "parameters": {
+        "output_min": 0,
+        "output_max": 1,
+        "input_min": 0,
+        "input_max": 0,
+        "sample_x": 0,
+        "sample_y": 0,
+        "sample_width": 250,
+        "sample_height": 250
+      }
+    },
+    {
+      "id": "n19",
+      "type": "gradient/Preview",
+      "typeVersion": 1,
+      "position": {
+        "x": 1495,
+        "y": 665
+      },
+      "parameters": {
+        "width": 250,
+        "height": 250
+      }
+    },
+    {
+      "id": "n22",
+      "type": "gradient/Quantize",
+      "typeVersion": 1,
+      "position": {
+        "x": 926,
+        "y": 877
+      },
+      "parameters": {
+        "levels": 4
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e25",
+      "from": {
+        "node": "n17",
+        "port": "field"
+      },
+      "to": {
+        "node": "n20",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e30",
+      "from": {
+        "node": "n18",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n15",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e31",
+      "from": {
+        "node": "n15",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n5",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e38",
+      "from": {
+        "node": "n14",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n21",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e39",
+      "from": {
+        "node": "n21",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n18",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e42",
+      "from": {
+        "node": "n20",
+        "port": "output"
+      },
+      "to": {
+        "node": "n22",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e43",
+      "from": {
+        "node": "n22",
+        "port": "output"
+      },
+      "to": {
+        "node": "n19",
+        "port": "field"
+      }
+    },
+    {
+      "id": "e44",
+      "from": {
+        "node": "n22",
+        "port": "output"
+      },
+      "to": {
+        "node": "n18",
+        "port": "gradient"
+      }
+    },
+    {
+      "id": "e45",
+      "from": {
+        "node": "n22",
+        "port": "output"
+      },
+      "to": {
+        "node": "n15",
+        "port": "gradient"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 50,
+      "y": 59.75894245723174,
+      "zoom": 0.4665629860031104
+    },
+    "selectedOutput": "n5",
+    "pinnedPreviews": []
+  }
+}

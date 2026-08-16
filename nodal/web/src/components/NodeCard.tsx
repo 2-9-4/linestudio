@@ -1,0 +1,113 @@
+import { memo } from 'react';
+import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
+import { typeColors } from '../catalog';
+import type { Diagnostic, GraphNodeDocument, NodeDescriptor, NodeTiming, ParameterDescriptor } from '../types';
+
+export interface EditorNodeData extends Record<string, unknown> {
+  document: GraphNodeDocument;
+  descriptor: NodeDescriptor;
+  diagnostics: Diagnostic[];
+  timing?: NodeTiming;
+  running: boolean;
+  onParameterChange: (nodeId: string, key: string, value: unknown) => void;
+}
+
+export type EditorNode = Node<EditorNodeData, 'shade'>;
+
+function ParameterEditor({
+  nodeId,
+  parameter,
+  value,
+  onChange,
+}: {
+  nodeId: string;
+  parameter: ParameterDescriptor;
+  value: unknown;
+  onChange: EditorNodeData['onParameterChange'];
+}) {
+  const common = {
+    className: 'nodrag node-parameter-input',
+    'aria-label': parameter.label,
+  };
+  if (parameter.kind === 'boolean') {
+    return <input {...common} type="checkbox" checked={Boolean(value)}
+      onChange={(event) => onChange(nodeId, parameter.key, event.target.checked)} />;
+  }
+  if (parameter.kind === 'choice') {
+    return (
+      <select {...common} value={String(value ?? '')}
+        onChange={(event) => onChange(nodeId, parameter.key, event.target.value)}>
+        {parameter.choices?.map((choice) => <option value={choice} key={choice}>{choice}</option>)}
+      </select>
+    );
+  }
+  if (parameter.kind === 'color') {
+    return <input {...common} type="color" value={String(value ?? '#000000').slice(0, 7)}
+      onChange={(event) => onChange(nodeId, parameter.key, event.target.value)} />;
+  }
+  if (parameter.kind === 'float' || parameter.kind === 'integer') {
+    return <input {...common} type="number" value={Number(value ?? 0)} min={parameter.minimum}
+      max={parameter.maximum} step={parameter.step}
+      onChange={(event) => onChange(nodeId, parameter.key,
+        parameter.kind === 'integer' ? Math.round(event.target.valueAsNumber) : event.target.valueAsNumber)} />;
+  }
+  return <input {...common} type="text" value={String(value ?? '')}
+    onChange={(event) => onChange(nodeId, parameter.key, event.target.value)} />;
+}
+
+function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
+  const parameterKeys = new Set(data.descriptor.parameters.map((parameter) => parameter.key));
+  const dataInputs = data.descriptor.inputs.filter((port) => !parameterKeys.has(port.key));
+  const error = data.diagnostics.some((diagnostic) => diagnostic.severity === 'error');
+  const warning = data.diagnostics.some((diagnostic) => diagnostic.severity === 'warning');
+  return (
+    <article className={`node-card ${selected ? 'selected' : ''} ${error ? 'error' : warning ? 'warning' : ''}`}>
+      <header className="node-card-header">
+        <span>{data.descriptor.title}</span>
+        <span className={`node-state ${data.running ? 'running' : ''}`}>
+          {data.running ? 'running' : data.timing ? `${data.timing.milliseconds.toFixed(1)} ms` : 'idle'}
+        </span>
+      </header>
+
+      {dataInputs.map((port) => (
+        <div className="node-port-row input-row" key={`input-${port.key}`}>
+          <Handle id={port.key} type="target" position={Position.Left}
+            style={{ backgroundColor: typeColors[port.type] }} />
+          <span>{port.label}</span><small>{port.type}</small>
+        </div>
+      ))}
+
+      <div className="node-parameters">
+        {data.descriptor.parameters.map((parameter) => {
+          const port = data.descriptor.inputs.find((input) => input.key === parameter.key);
+          return (
+            <label className="node-parameter-row" key={parameter.key}>
+              {port && <Handle id={parameter.key} type="target" position={Position.Left}
+                style={{ backgroundColor: typeColors[port.type] }} />}
+              <span>{parameter.label}</span>
+              <ParameterEditor nodeId={data.document.id} parameter={parameter}
+                value={data.document.parameters[parameter.key] ?? parameter.default}
+                onChange={data.onParameterChange} />
+            </label>
+          );
+        })}
+      </div>
+
+      {data.descriptor.outputs.map((port) => (
+        <div className="node-port-row output-row" key={`output-${port.key}`}>
+          <small>{port.type}</small><span>{port.label}</span>
+          <Handle id={port.key} type="source" position={Position.Right}
+            style={{ backgroundColor: typeColors[port.type] }} />
+        </div>
+      ))}
+
+      {data.diagnostics.length > 0 && (
+        <div className="node-diagnostics" title={data.diagnostics.map((item) => item.message).join('\n')}>
+          {data.diagnostics[0].message}
+        </div>
+      )}
+    </article>
+  );
+}
+
+export const NodeCard = memo(NodeCardComponent);

@@ -1,1 +1,9 @@
 *.mp4
+build/
+build-*/
+web/node_modules/
+web/dist/
+web/public/wasm/
+web/playwright-report/
+web/test-results/
+compile_commands.json

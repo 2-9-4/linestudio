@@ -1,0 +1,665 @@
+import {
+  Background,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  addEdge,
+  type Connection,
+  type Edge,
+  type EdgeChange,
+  type IsValidConnection,
+  type NodeChange,
+  type OnSelectionChangeParams,
+  type ReactFlowInstance,
+  type Viewport,
+} from '@xyflow/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { catalog, catalogByType, defaultParameters, typeColors } from './catalog';
+import { NodeCard, type EditorNode } from './components/NodeCard';
+import { Preview } from './components/Preview';
+import { defaultGraph } from './defaultGraph';
+import { downloadGraph, downloadRuntimeArchive, downloadRuntimeValue } from './export';
+import { connectionAllowed } from './graph';
+import { RuntimeClient } from './runtime/client';
+import type {
+  Diagnostic,
+  EvaluationEvent,
+  GraphDocument,
+  GraphEdgeDocument,
+  GraphNodeDocument,
+  NodeTiming,
+  RuntimeValue,
+} from './types';
+
+const nodeTypes = { shade: NodeCard };
+
+function cloneGraph(document: GraphDocument): GraphDocument {
+  return structuredClone(document);
+}
+
+function flowEdge(edge: GraphEdgeDocument): Edge {
+  return {
+    id: edge.id,
+    source: edge.from.node,
+    sourceHandle: edge.from.port,
+    target: edge.to.node,
+    targetHandle: edge.to.port,
+    type: 'smoothstep',
+  };
+}
+
+function graphFromFile(file: File): Promise<GraphDocument> {
+  return file.text().then((text) => {
+    const value = JSON.parse(text) as Partial<GraphDocument>;
+    if (value.schemaVersion !== 1 || !Array.isArray(value.nodes) || !Array.isArray(value.edges))
+      throw new Error('This is not a Shade graph schemaVersion 1 document');
+    return value as GraphDocument;
+  });
+}
+
+export default function App() {
+  const runtime = useRef<RuntimeClient | null>(null);
+  const flowInstance = useRef<ReactFlowInstance<EditorNode> | null>(null);
+  const graphPanel = useRef<HTMLElement>(null);
+  const documentRef = useRef<GraphDocument>(cloneGraph(defaultGraph));
+  const revision = useRef(0);
+  const history = useRef<GraphDocument[]>([]);
+  const future = useRef<GraphDocument[]>([]);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const paletteSearch = useRef<HTMLInputElement>(null);
+  const copiedSubgraph = useRef<{ nodes: GraphNodeDocument[]; edges: GraphEdgeDocument[] } | undefined>(undefined);
+  const dragStartDocument = useRef<GraphDocument | undefined>(undefined);
+
+  const [document, setDocumentState] = useState(documentRef.current);
+  const [evaluation, setEvaluation] = useState<EvaluationEvent>();
+  const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
+  const [runningNodes, setRunningNodes] = useState<Set<string>>(new Set());
+  const [runtimeError, setRuntimeError] = useState('');
+  const [search, setSearch] = useState('');
+  const [paletteOpen, setPaletteOpen] = useState(true);
+  const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());
+  const [status, setStatus] = useState('Starting runtime…');
+  const [frame, setFrame] = useState(0);
+  const [frameCount, setFrameCount] = useState(120);
+  const [fps, setFps] = useState(30);
+  const [variation, setVariation] = useState(0);
+  const [variationCount, setVariationCount] = useState(1);
+  const [playing, setPlaying] = useState(false);
+  const renderContext = useRef({
+    timeSeconds: 0, durationSeconds: 4, progress: 0,
+    frame: 0, frameCount: 120, variationIndex: 0, variationCount: 1,
+  });
+
+  const setDocument = useCallback((next: GraphDocument) => {
+    documentRef.current = next;
+    setDocumentState(next);
+  }, []);
+
+  const remember = useCallback((current: GraphDocument) => {
+    history.current.push(cloneGraph(current));
+    if (history.current.length > 100) history.current.shift();
+    future.current = [];
+  }, []);
+
+  const acceptEvaluation = useCallback((event: EvaluationEvent, currentRevision: number) => {
+    if (currentRevision !== revision.current || event.cancelled) return;
+    setEvaluation(event);
+    setDiagnostics(event.diagnostics);
+    setRunningNodes(new Set());
+    const total = event.timings.reduce((sum, item) => sum + item.milliseconds, 0);
+    setStatus(`${event.executedNodes.length} node${event.executedNodes.length === 1 ? '' : 's'} · ${total.toFixed(1)} ms`);
+  }, []);
+
+  const runFullGraph = useCallback(async (next: GraphDocument) => {
+    const currentRevision = ++revision.current;
+    setRuntimeError('');
+    setRunningNodes(new Set(next.nodes.map((node) => node.id)));
+    setStatus('Compiling graph…');
+    try {
+      const loadDiagnostics = await runtime.current!.loadGraph(next);
+      setDiagnostics(loadDiagnostics);
+      await runtime.current!.setActiveSinks(next.ui.selectedOutput ? [next.ui.selectedOutput] : []);
+      const event = await runtime.current!.evaluate(currentRevision, renderContext.current);
+      acceptEvaluation(event, currentRevision);
+    } catch (error) {
+      if (currentRevision !== revision.current) return;
+      setRuntimeError(error instanceof Error ? error.message : String(error));
+      setRunningNodes(new Set());
+      setStatus('Runtime unavailable');
+    }
+  }, [acceptEvaluation]);
+
+  const changeParameter = useCallback((nodeId: string, key: string, value: unknown) => {
+    const current = documentRef.current;
+    remember(current);
+    const next = cloneGraph(current);
+    const target = next.nodes.find((node) => node.id === nodeId);
+    if (!target) return;
+    target.parameters[key] = value;
+    setDocument(next);
+    const currentRevision = ++revision.current;
+    setRunningNodes(new Set([nodeId]));
+    setStatus(`Updating ${catalogByType.get(target.type)?.title ?? target.type}…`);
+    void runtime.current!.applyParameter(nodeId, key, value, currentRevision)
+      .then((editDiagnostics) => {
+        setDiagnostics(editDiagnostics);
+        return runtime.current!.evaluate(currentRevision, renderContext.current);
+      })
+      .then((event) => acceptEvaluation(event, currentRevision))
+      .catch((error: unknown) => {
+        if (currentRevision !== revision.current) return;
+        setRuntimeError(error instanceof Error ? error.message : String(error));
+        setRunningNodes(new Set());
+      });
+  }, [acceptEvaluation, remember, setDocument]);
+
+  useEffect(() => {
+    // Own the worker in the effect rather than constructing it during render.
+    // React development Strict Mode deliberately replays effects; cleanup must
+    // therefore discard the old client and the replay must create a new one.
+    const client = new RuntimeClient();
+    runtime.current = client;
+    client.setProgressHandler((progress) => {
+      if (progress.revision !== revision.current) return;
+      setRunningNodes((current) => {
+        const next = new Set(current);
+        next.delete(progress.nodeId);
+        return next;
+      });
+      setStatus(`${progress.completed}/${progress.total} · ${progress.nodeId}`);
+    });
+    void runFullGraph(documentRef.current);
+    return () => {
+      client.setProgressHandler();
+      client.dispose();
+      if (runtime.current === client) runtime.current = null;
+    };
+  }, [runFullGraph]);
+
+  const timings = useMemo(() => new Map(
+    evaluation?.timings.map((timing) => [timing.nodeId, timing]) ?? [],
+  ), [evaluation]);
+
+  const diagnosticsByNode = useMemo(() => {
+    const result = new Map<string, Diagnostic[]>();
+    for (const diagnostic of diagnostics) {
+      if (!diagnostic.nodeId) continue;
+      const values = result.get(diagnostic.nodeId) ?? [];
+      values.push(diagnostic);
+      result.set(diagnostic.nodeId, values);
+    }
+    return result;
+  }, [diagnostics]);
+
+  const flowNodes = useMemo<EditorNode[]>(() => document.nodes.flatMap((graphNode) => {
+    const descriptor = catalogByType.get(graphNode.type);
+    if (!descriptor) return [];
+    return [{
+      id: graphNode.id,
+      type: 'shade' as const,
+      position: graphNode.position,
+      selected: selectedNodeIds.has(graphNode.id),
+      data: {
+        document: graphNode,
+        descriptor,
+        diagnostics: diagnosticsByNode.get(graphNode.id) ?? [],
+        timing: timings.get(graphNode.id) as NodeTiming | undefined,
+        running: runningNodes.has(graphNode.id),
+        onParameterChange: changeParameter,
+      },
+    }];
+  }), [changeParameter, diagnosticsByNode, document.nodes, runningNodes, selectedNodeIds, timings]);
+
+  const flowEdges = useMemo(() => document.edges.map(flowEdge), [document.edges]);
+
+  const connectionValid = useCallback<IsValidConnection>(({ source, sourceHandle, target, targetHandle }) => {
+    return connectionAllowed(documentRef.current, {
+      source, sourceHandle: sourceHandle ?? null, target, targetHandle: targetHandle ?? null,
+    });
+  }, []);
+
+  const commitStructural = useCallback((next: GraphDocument) => {
+    remember(documentRef.current);
+    setDocument(next);
+    const currentRevision = ++revision.current;
+    setStatus('Applying graph edits…');
+    setRunningNodes(new Set(next.nodes.map((node) => node.id)));
+    void runtime.current!.applyEdits(next, currentRevision)
+      .then((editDiagnostics) => {
+        setDiagnostics(editDiagnostics);
+        return runtime.current!.setActiveSinks(next.ui.selectedOutput ? [next.ui.selectedOutput] : []);
+      })
+      .then(() => runtime.current!.evaluate(currentRevision, renderContext.current))
+      .then((event) => acceptEvaluation(event, currentRevision))
+      .catch((error: unknown) => {
+        if (currentRevision !== revision.current) return;
+        setRuntimeError(error instanceof Error ? error.message : String(error));
+        setRunningNodes(new Set());
+      });
+  }, [acceptEvaluation, remember, setDocument]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const editing = target?.matches('input, textarea, select, [contenteditable="true"]');
+      if ((event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f')) && !editing) {
+        event.preventDefault();
+        setPaletteOpen(true);
+        requestAnimationFrame(() => paletteSearch.current?.focus());
+        return;
+      }
+      if (editing || !(event.ctrlKey || event.metaKey)) return;
+      if (event.key.toLowerCase() === 'c' && selectedNodeIds.size) {
+        const current = documentRef.current;
+        copiedSubgraph.current = {
+          nodes: cloneGraph(current).nodes.filter((node) => selectedNodeIds.has(node.id)),
+          edges: cloneGraph(current).edges.filter((edge) =>
+            selectedNodeIds.has(edge.from.node) && selectedNodeIds.has(edge.to.node)),
+        };
+      } else if (event.key.toLowerCase() === 'v' && copiedSubgraph.current) {
+        event.preventDefault();
+        const next = cloneGraph(documentRef.current);
+        const ids = new Map<string, string>();
+        for (const copied of copiedSubgraph.current.nodes) {
+          const id = crypto.randomUUID();
+          ids.set(copied.id, id);
+          next.nodes.push({ ...structuredClone(copied), id,
+            position: { x: copied.position.x + 32, y: copied.position.y + 32 } });
+        }
+        for (const copied of copiedSubgraph.current.edges) {
+          next.edges.push({ ...structuredClone(copied), id: crypto.randomUUID(),
+            from: { ...copied.from, node: ids.get(copied.from.node)! },
+            to: { ...copied.to, node: ids.get(copied.to.node)! } });
+        }
+        setSelectedNodeIds(new Set(ids.values()));
+        commitStructural(next);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [commitStructural, selectedNodeIds]);
+
+  const onSelectionChange = useCallback(({ nodes }: OnSelectionChangeParams) => {
+    setSelectedNodeIds(new Set(nodes.map((node) => node.id)));
+  }, []);
+
+  const onMoveEnd = useCallback((_event: MouseEvent | TouchEvent | null, viewport: Viewport) => {
+    const next = cloneGraph(documentRef.current);
+    next.ui.viewport = viewport;
+    setDocument(next);
+  }, [setDocument]);
+
+  const onNodeDragStart = useCallback(() => {
+    dragStartDocument.current = cloneGraph(documentRef.current);
+  }, []);
+
+  const onNodeDragStop = useCallback(() => {
+    if (!dragStartDocument.current) return;
+    history.current.push(dragStartDocument.current);
+    if (history.current.length > 100) history.current.shift();
+    future.current = [];
+    dragStartDocument.current = undefined;
+  }, []);
+
+  const onConnect = useCallback((connection: Connection) => {
+    if (!connectionValid(connection) || !connection.sourceHandle || !connection.targetHandle) return;
+    const next = cloneGraph(documentRef.current);
+    next.edges.push({
+      id: crypto.randomUUID(),
+      from: { node: connection.source, port: connection.sourceHandle },
+      to: { node: connection.target, port: connection.targetHandle },
+    });
+    commitStructural(next);
+  }, [commitStructural, connectionValid]);
+
+  const onNodesChange = useCallback((changes: NodeChange<EditorNode>[]) => {
+    const next = cloneGraph(documentRef.current);
+    let structural = false;
+    for (const change of changes) {
+      if (change.type === 'position' && change.position) {
+        const target = next.nodes.find((node) => node.id === change.id);
+        if (target) target.position = change.position;
+      } else if (change.type === 'remove') {
+        next.nodes = next.nodes.filter((node) => node.id !== change.id);
+        next.edges = next.edges.filter((edge) => edge.from.node !== change.id && edge.to.node !== change.id);
+        if (next.ui.selectedOutput === change.id) next.ui.selectedOutput = '';
+        structural = true;
+      }
+    }
+    if (structural) commitStructural(next);
+    else setDocument(next);
+  }, [commitStructural, setDocument]);
+
+  const onEdgesChange = useCallback((changes: EdgeChange[]) => {
+    const removed = new Set(changes.filter((change) => change.type === 'remove').map((change) => change.id));
+    if (!removed.size) return;
+    const next = cloneGraph(documentRef.current);
+    next.edges = next.edges.filter((edge) => !removed.has(edge.id));
+    commitStructural(next);
+  }, [commitStructural]);
+
+  const addNode = useCallback((type: string) => {
+    const descriptor = catalogByType.get(type);
+    if (!descriptor) return;
+    const next = cloneGraph(documentRef.current);
+    const id = crypto.randomUUID();
+    const bounds = graphPanel.current?.getBoundingClientRect();
+    const center = bounds && flowInstance.current
+      ? flowInstance.current.screenToFlowPosition({
+          x: bounds.left + bounds.width * 0.5,
+          y: bounds.top + bounds.height * 0.5,
+        })
+      : { x: 285, y: 160 };
+    next.nodes.push({
+      id,
+      type,
+      typeVersion: descriptor.version,
+      position: { x: center.x - 125, y: center.y - 40 },
+      parameters: defaultParameters(type),
+    });
+    if (descriptor.sink && !next.ui.selectedOutput) next.ui.selectedOutput = id;
+    commitStructural(next);
+  }, [commitStructural]);
+
+  const selectOutput = useCallback((nodeId: string) => {
+    const next = cloneGraph(documentRef.current);
+    next.ui.selectedOutput = nodeId;
+    setDocument(next);
+    const currentRevision = ++revision.current;
+    setStatus('Switching preview…');
+    void runtime.current!.setActiveSinks(nodeId ? [nodeId] : [])
+      .then(() => runtime.current!.evaluate(currentRevision, renderContext.current))
+      .then((event) => acceptEvaluation(event, currentRevision))
+      .catch((error: unknown) => setRuntimeError(error instanceof Error ? error.message : String(error)));
+  }, [acceptEvaluation, setDocument]);
+
+  const undo = useCallback(() => {
+    const previous = history.current.pop();
+    if (!previous) return;
+    future.current.push(cloneGraph(documentRef.current));
+    setDocument(previous);
+    void runFullGraph(previous);
+  }, [runFullGraph, setDocument]);
+
+  const redo = useCallback(() => {
+    const next = future.current.pop();
+    if (!next) return;
+    history.current.push(cloneGraph(documentRef.current));
+    setDocument(next);
+    void runFullGraph(next);
+  }, [runFullGraph, setDocument]);
+
+  const outputNodes = document.nodes.filter((node) => catalogByType.get(node.type)?.sink);
+  const selectedValues = evaluation?.sinks[document.ui.selectedOutput];
+  const previewValue = selectedValues
+    ? Object.values(selectedValues).find((value) => value.kind === 'geometry') ?? Object.values(selectedValues)[0]
+    : undefined;
+
+  const previewFrame = useCallback(async (nextFrame: number, nextVariation = variation) => {
+    const boundedFrame = Math.max(0, Math.min(frameCount - 1, nextFrame));
+    const context = {
+      timeSeconds: boundedFrame / Math.max(1, fps),
+      durationSeconds: frameCount / Math.max(1, fps),
+      progress: frameCount > 1 ? boundedFrame / (frameCount - 1) : 0,
+      frame: boundedFrame,
+      frameCount,
+      variationIndex: nextVariation,
+      variationCount,
+    };
+    renderContext.current = context;
+    setFrame(boundedFrame);
+    setVariation(nextVariation);
+    const currentRevision = ++revision.current;
+    setStatus(`Rendering frame ${boundedFrame + 1}/${frameCount}…`);
+    await runtime.current!.cancelBefore(currentRevision);
+    const event = await runtime.current!.evaluate(currentRevision, context);
+    acceptEvaluation(event, currentRevision);
+  }, [acceptEvaluation, fps, frameCount, variation, variationCount]);
+
+  useEffect(() => {
+    if (!playing) return;
+    let stopped = false;
+    const play = async () => {
+      while (!stopped) {
+        const started = performance.now();
+        const next = (renderContext.current.frame + 1) % frameCount;
+        await previewFrame(next);
+        const wait = Math.max(0, 1000 / Math.max(1, fps) - (performance.now() - started));
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      }
+    };
+    void play().catch((error: unknown) => {
+      if (!stopped) setRuntimeError(error instanceof Error ? error.message : String(error));
+    });
+    return () => { stopped = true; };
+  }, [fps, frameCount, playing, previewFrame]);
+
+  const exportSelected = useCallback(async () => {
+    if (!document.ui.selectedOutput) return;
+    const exportRevision = ++revision.current;
+    setStatus('Exporting selected output…');
+    try {
+      const result = await runtime.current!.export(exportRevision, renderContext.current);
+      if (exportRevision !== revision.current) return;
+      for (const value of Object.values(result.sinks[document.ui.selectedOutput] ?? {}))
+        await downloadRuntimeValue(value, document.ui.selectedOutput);
+      const previewRevision = ++revision.current;
+      const preview = await runtime.current!.evaluate(previewRevision, renderContext.current);
+      acceptEvaluation(preview, previewRevision);
+    } catch (error) {
+      setRuntimeError(error instanceof Error ? error.message : String(error));
+    }
+  }, [acceptEvaluation, document.ui.selectedOutput]);
+
+  const exportAll = useCallback(async () => {
+    const sinks = documentRef.current.nodes.filter((node) => catalogByType.get(node.type)?.sink).map((node) => node.id);
+    const currentRevision = ++revision.current;
+    setStatus('Rendering all outputs…');
+    setRunningNodes(new Set(documentRef.current.nodes.map((node) => node.id)));
+    try {
+      await runtime.current!.setActiveSinks(sinks);
+      const result = await runtime.current!.export(currentRevision, renderContext.current);
+      if (currentRevision !== revision.current) return;
+      await downloadRuntimeArchive(Object.entries(result.sinks).flatMap(([sink, outputs]) =>
+        Object.values(outputs).map((value) => ({ value, name: sink }))), 'shade-outputs.zip');
+      await runtime.current!.setActiveSinks(documentRef.current.ui.selectedOutput ? [documentRef.current.ui.selectedOutput] : []);
+      const previewRevision = ++revision.current;
+      const preview = await runtime.current!.evaluate(previewRevision, renderContext.current);
+      acceptEvaluation(preview, previewRevision);
+    } catch (error) {
+      setRuntimeError(error instanceof Error ? error.message : String(error));
+      setRunningNodes(new Set());
+    }
+  }, [acceptEvaluation]);
+
+  const exportAnimation = useCallback(async () => {
+    if (!documentRef.current.ui.selectedOutput) return;
+    setPlaying(false);
+    const original = { ...renderContext.current };
+    const values: { value: RuntimeValue; name: string; path: string }[] = [];
+    setStatus(`Exporting ${frameCount} animation frames…`);
+    try {
+      for (let item = 0; item < frameCount; item += 1) {
+        const context = { ...original, frame: item, frameCount,
+          timeSeconds: item / Math.max(1, fps), durationSeconds: frameCount / Math.max(1, fps),
+          progress: frameCount > 1 ? item / (frameCount - 1) : 0 };
+        const currentRevision = ++revision.current;
+        const result = await runtime.current!.export(currentRevision, context);
+        if (currentRevision !== revision.current) return;
+        for (const [sink, outputs] of Object.entries(result.sinks)) {
+          for (const value of Object.values(outputs)) values.push({
+            value, name: sink, path: `frame-${String(item).padStart(6, '0')}`,
+          });
+        }
+      }
+      await downloadRuntimeArchive(values, 'shade-animation.zip');
+      renderContext.current = original;
+      const previewRevision = ++revision.current;
+      const preview = await runtime.current!.evaluate(previewRevision, original);
+      acceptEvaluation(preview, previewRevision);
+    } catch (error) {
+      setRuntimeError(error instanceof Error ? error.message : String(error));
+    }
+  }, [acceptEvaluation, fps, frameCount]);
+
+  const exportVariations = useCallback(async () => {
+    if (!documentRef.current.ui.selectedOutput) return;
+    setPlaying(false);
+    const original = { ...renderContext.current };
+    const values: { value: RuntimeValue; name: string; path: string }[] = [];
+    setStatus(`Exporting ${variationCount} variations…`);
+    try {
+      for (let item = 0; item < variationCount; item += 1) {
+        const context = { ...original, variationIndex: item, variationCount };
+        const currentRevision = ++revision.current;
+        const result = await runtime.current!.export(currentRevision, context);
+        if (currentRevision !== revision.current) return;
+        for (const [sink, outputs] of Object.entries(result.sinks)) {
+          for (const value of Object.values(outputs)) values.push({
+            value, name: sink, path: `variation-${String(item).padStart(6, '0')}`,
+          });
+        }
+      }
+      await downloadRuntimeArchive(values, 'shade-variations.zip');
+      renderContext.current = original;
+      const previewRevision = ++revision.current;
+      const preview = await runtime.current!.evaluate(previewRevision, original);
+      acceptEvaluation(preview, previewRevision);
+    } catch (error) {
+      setRuntimeError(error instanceof Error ? error.message : String(error));
+    }
+  }, [acceptEvaluation, variationCount]);
+
+  const filteredCatalog = catalog.filter((descriptor) => {
+    const query = search.toLowerCase();
+    return !query || descriptor.title.toLowerCase().includes(query) || descriptor.type.toLowerCase().includes(query);
+  });
+  const categories = new Map<string, typeof filteredCatalog>();
+  for (const descriptor of filteredCatalog) {
+    const values = categories.get(descriptor.category) ?? [];
+    values.push(descriptor);
+    categories.set(descriptor.category, values);
+  }
+
+  return (
+    <main className="app-shell">
+      <header className="toolbar">
+        <button className="brand" onClick={() => setPaletteOpen((open) => !open)}>SHADE / NODAL</button>
+        <button onClick={undo} disabled={!history.current.length}>Undo</button>
+        <button onClick={redo} disabled={!future.current.length}>Redo</button>
+        <button onClick={() => downloadGraph(JSON.stringify(document, null, 2))}>Save Flow</button>
+        <button onClick={() => fileInput.current?.click()}>Load Flow</button>
+        <button onClick={() => void exportSelected()} disabled={!previewValue}>Export Selected</button>
+        <button onClick={() => void exportAll()} disabled={!outputNodes.length}>Export All</button>
+        <button onClick={() => void exportAnimation()} disabled={!document.ui.selectedOutput}>Export Animation</button>
+        <button onClick={() => void exportVariations()} disabled={!document.ui.selectedOutput}>Export Variations</button>
+        <button onClick={() => setPlaying((value) => !value)}>{playing ? 'Pause' : 'Play'}</button>
+        <label className="timeline-control">Frame
+          <input type="range" min="0" max={Math.max(0, frameCount - 1)} value={frame}
+            onChange={(event) => void previewFrame(Number(event.target.value))} />
+          <span>{frame + 1}/{frameCount}</span>
+        </label>
+        <label className="compact-control">FPS
+          <input type="number" min="1" max="120" value={fps} onChange={(event) => {
+            const value = Math.max(1, Number(event.target.value));
+            setFps(value);
+            renderContext.current = { ...renderContext.current, timeSeconds: frame / value,
+              durationSeconds: frameCount / value };
+          }} />
+        </label>
+        <label className="compact-control">Frames
+          <input type="number" min="1" max="10000" value={frameCount} onChange={(event) => {
+            const value = Math.max(1, Number(event.target.value));
+            setFrameCount(value);
+            renderContext.current = { ...renderContext.current, frameCount: value,
+              durationSeconds: value / fps, progress: value > 1 ? frame / (value - 1) : 0 };
+          }} />
+        </label>
+        <label className="compact-control">Variation
+          <input type="number" min="0" value={variation}
+            onChange={(event) => void previewFrame(frame, Math.max(0, Number(event.target.value)))} />
+        </label>
+        <label className="compact-control">Variations
+          <input type="number" min="1" max="10000" value={variationCount}
+            onChange={(event) => {
+              const value = Math.max(1, Number(event.target.value));
+              setVariationCount(value);
+              renderContext.current = { ...renderContext.current, variationCount: value };
+            }} />
+        </label>
+        <label className="output-select">Preview
+          <select value={document.ui.selectedOutput} onChange={(event) => selectOutput(event.target.value)}>
+            <option value="">None</option>
+            {outputNodes.map((node) => <option value={node.id} key={node.id}>
+              {String(node.parameters.file_name ?? catalogByType.get(node.type)?.title ?? node.id)}
+            </option>)}
+          </select>
+        </label>
+        <input ref={fileInput} hidden type="file" accept=".json,.shade.json" onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          void graphFromFile(file).then((next) => {
+            remember(documentRef.current);
+            setDocument(next);
+            void runFullGraph(next);
+          }).catch((error: unknown) => setRuntimeError(error instanceof Error ? error.message : String(error)));
+          event.target.value = '';
+        }} />
+      </header>
+
+      <div className="workspace">
+        {paletteOpen && <aside className="node-palette">
+          <input ref={paletteSearch} value={search} onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search 67 nodes…" aria-label="Search nodes" />
+          <div className="palette-results">
+            {[...categories.entries()].map(([category, descriptors]) => (
+              <section key={category}>
+                <h3>{category}</h3>
+                {descriptors.map((descriptor) => (
+                  <button key={descriptor.type} onClick={() => addNode(descriptor.type)}>
+                    {descriptor.title}
+                  </button>
+                ))}
+              </section>
+            ))}
+          </div>
+        </aside>}
+
+        <section className="graph-panel" ref={graphPanel}>
+          <ReactFlow<EditorNode>
+            key={document.graphId}
+            nodes={flowNodes}
+            edges={flowEdges}
+            nodeTypes={nodeTypes}
+            onInit={(instance) => { flowInstance.current = instance; }}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            onSelectionChange={onSelectionChange}
+            onMoveEnd={onMoveEnd}
+            onNodeDragStart={onNodeDragStart}
+            onNodeDragStop={onNodeDragStop}
+            isValidConnection={connectionValid}
+            defaultViewport={document.ui.viewport}
+            deleteKeyCode={['Backspace', 'Delete']}
+            minZoom={0.1}
+            maxZoom={2.5}
+          >
+            <Background color="#303440" gap={24} size={1} />
+            <MiniMap nodeColor={(node) => {
+              const data = node.data as EditorNode['data'];
+              return typeColors[data.descriptor.outputs[0]?.type ?? 'None'];
+            }} />
+            <Controls />
+          </ReactFlow>
+        </section>
+
+        <Preview value={previewValue} running={runningNodes.size > 0} status={status} />
+      </div>
+
+      {(runtimeError || diagnostics.length > 0) && <footer className="diagnostic-bar">
+        {runtimeError || diagnostics.map((diagnostic) => diagnostic.message).join(' · ')}
+      </footer>}
+    </main>
+  );
+}

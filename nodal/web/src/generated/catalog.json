@@ -1,0 +1,4442 @@
+[
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "x1",
+        "label": "x1",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "y1",
+        "label": "y1",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "x2",
+        "label": "x2",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "y2",
+        "label": "y2",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "x1",
+        "kind": "float",
+        "label": "x1",
+        "step": 1.0
+      },
+      {
+        "default": 100,
+        "key": "y1",
+        "kind": "float",
+        "label": "y1",
+        "step": 1.0
+      },
+      {
+        "default": 300,
+        "key": "x2",
+        "kind": "float",
+        "label": "x2",
+        "step": 1.0
+      },
+      {
+        "default": 100,
+        "key": "y2",
+        "kind": "float",
+        "label": "y2",
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Line",
+    "type": "generate/Line",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cols",
+        "label": "cols",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "rows",
+        "label": "rows",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 12,
+        "key": "cols",
+        "kind": "integer",
+        "label": "cols",
+        "maximum": 200.0,
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 10,
+        "key": "rows",
+        "kind": "integer",
+        "label": "rows",
+        "maximum": 200.0,
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Square Grid",
+    "type": "generate/SquareGrid",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "size",
+        "label": "size",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "shape",
+        "label": "shape",
+        "optional": true,
+        "type": "String"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 40,
+        "key": "size",
+        "kind": "float",
+        "label": "size",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "choices": [
+          "hexagon",
+          "circle"
+        ],
+        "default": "hexagon",
+        "key": "shape",
+        "kind": "choice",
+        "label": "shape",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Hex Grid",
+    "type": "generate/HexGrid",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "starts",
+        "label": "starts",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "turns",
+        "label": "turns",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "r_start",
+        "label": "r start",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "r_end",
+        "label": "r end",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "resolution",
+        "label": "resolution",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "angular_res",
+        "label": "angular res",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "starts",
+        "kind": "integer",
+        "label": "starts",
+        "maximum": 8.0,
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 5,
+        "key": "turns",
+        "kind": "float",
+        "label": "turns",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "r_start",
+        "kind": "float",
+        "label": "r start",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 300,
+        "key": "r_end",
+        "kind": "float",
+        "label": "r end",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 60,
+        "key": "resolution",
+        "kind": "integer",
+        "label": "resolution",
+        "minimum": 2.0,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "angular_res",
+        "kind": "float",
+        "label": "angular res",
+        "minimum": 0.01,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Spiral",
+    "type": "generate/Spiral",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "spacing",
+        "label": "spacing",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "margin",
+        "label": "margin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 12,
+        "key": "spacing",
+        "kind": "float",
+        "label": "spacing",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": 20,
+        "key": "margin",
+        "kind": "float",
+        "label": "margin",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Meandering Fill",
+    "type": "generate/MeanderingFill",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "base_size",
+        "label": "base size",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "max_level",
+        "label": "max level",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "pattern",
+        "label": "pattern",
+        "optional": true,
+        "type": "String"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 100,
+        "key": "base_size",
+        "kind": "float",
+        "label": "base size",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 2,
+        "key": "max_level",
+        "kind": "integer",
+        "label": "max level",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      },
+      {
+        "choices": [
+          "triangle",
+          "hexagon"
+        ],
+        "default": "triangle",
+        "key": "pattern",
+        "kind": "choice",
+        "label": "pattern",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Triangle Subdivision",
+    "type": "generate/TriSubdiv",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "spacing",
+        "label": "spacing",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "max_radius",
+        "label": "max radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "color",
+        "label": "color",
+        "optional": true,
+        "type": "Color"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 12,
+        "key": "spacing",
+        "kind": "float",
+        "label": "spacing",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 5,
+        "key": "max_radius",
+        "kind": "float",
+        "label": "max radius",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "color",
+        "kind": "color",
+        "label": "color",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Halftone Dither",
+    "type": "generate/HalftoneDither",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "margin",
+        "label": "margin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "min_radius",
+        "label": "min radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "max_radius",
+        "label": "max radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "attempts",
+        "label": "attempts",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 30,
+        "key": "margin",
+        "kind": "float",
+        "label": "margin",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 2,
+        "key": "min_radius",
+        "kind": "float",
+        "label": "min radius",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": 30,
+        "key": "max_radius",
+        "kind": "float",
+        "label": "max radius",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": 2000,
+        "key": "attempts",
+        "kind": "integer",
+        "label": "attempts",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Circle Packing",
+    "type": "generate/CirclePacking",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "margin",
+        "label": "margin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cells",
+        "label": "cells",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "min_dist",
+        "label": "min dist",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "max_dist",
+        "label": "max dist",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 20,
+        "key": "margin",
+        "kind": "float",
+        "label": "margin",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 100,
+        "key": "cells",
+        "kind": "integer",
+        "label": "cells",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 20,
+        "key": "min_dist",
+        "kind": "float",
+        "label": "min dist",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": 80,
+        "key": "max_dist",
+        "kind": "float",
+        "label": "max dist",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Voronoi Fracture",
+    "type": "generate/VoronoiFracture",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "top",
+        "label": "top",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "bottom",
+        "label": "bottom",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "top",
+        "kind": "float",
+        "label": "top",
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "bottom",
+        "kind": "float",
+        "label": "bottom",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Linear Gradient",
+    "type": "gradient/Linear",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      },
+      {
+        "default": 300,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "minimum": 0.001,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Radial Gradient",
+    "type": "gradient/Radial",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "noise_scale",
+        "label": "noise scale",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "octaves",
+        "label": "octaves",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "persistence",
+        "label": "persistence",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "lacunarity",
+        "label": "lacunarity",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      },
+      {
+        "default": 120,
+        "key": "noise_scale",
+        "kind": "float",
+        "label": "noise scale",
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 3,
+        "key": "octaves",
+        "kind": "integer",
+        "label": "octaves",
+        "step": 1.0
+      },
+      {
+        "default": 0.5,
+        "key": "persistence",
+        "kind": "float",
+        "label": "persistence",
+        "step": 1.0
+      },
+      {
+        "default": 2,
+        "key": "lacunarity",
+        "kind": "float",
+        "label": "lacunarity",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Perlin Noise",
+    "type": "gradient/PerlinNoise",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "time",
+        "label": "time",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "noise_scale",
+        "label": "noise scale",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "time_scale",
+        "label": "time scale",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "octaves",
+        "label": "octaves",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "persistence",
+        "label": "persistence",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "lacunarity",
+        "label": "lacunarity",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      },
+      {
+        "default": 120,
+        "key": "noise_scale",
+        "kind": "float",
+        "label": "noise scale",
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "time_scale",
+        "kind": "float",
+        "label": "time scale",
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 3,
+        "key": "octaves",
+        "kind": "integer",
+        "label": "octaves",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 0.5,
+        "key": "persistence",
+        "kind": "float",
+        "label": "persistence",
+        "step": 1.0
+      },
+      {
+        "default": 2,
+        "key": "lacunarity",
+        "kind": "float",
+        "label": "lacunarity",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Perlin Noise 3D",
+    "type": "gradient/PerlinNoise3D",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "scale",
+        "label": "scale",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "stretch",
+        "label": "stretch",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "octaves",
+        "label": "octaves",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      },
+      {
+        "default": 100,
+        "key": "scale",
+        "kind": "float",
+        "label": "scale",
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 3,
+        "key": "stretch",
+        "kind": "float",
+        "label": "stretch",
+        "minimum": 0.01,
+        "step": 1.0
+      },
+      {
+        "default": 4,
+        "key": "octaves",
+        "kind": "integer",
+        "label": "octaves",
+        "minimum": 1.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Flame Noise",
+    "type": "gradient/FlameNoise",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      },
+      {
+        "key": "gamma",
+        "label": "gamma",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 1.2,
+        "key": "gamma",
+        "kind": "float",
+        "label": "gamma",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Gamma",
+    "type": "gradient/Gamma",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      },
+      {
+        "key": "base",
+        "label": "base",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "amplitude",
+        "label": "amplitude",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 2,
+        "key": "base",
+        "kind": "float",
+        "label": "base",
+        "minimum": 1.0001,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "amplitude",
+        "kind": "float",
+        "label": "amplitude",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Log",
+    "type": "gradient/Log",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      },
+      {
+        "key": "frequency",
+        "label": "frequency",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "phase",
+        "label": "phase",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 6.283185307,
+        "key": "frequency",
+        "kind": "float",
+        "label": "frequency",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "phase",
+        "kind": "float",
+        "label": "phase",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Sine",
+    "type": "gradient/Sine",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      },
+      {
+        "key": "offset",
+        "label": "offset",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "offset",
+        "kind": "float",
+        "label": "offset",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Gradient Offset",
+    "type": "gradient/Offset",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      },
+      {
+        "key": "levels",
+        "label": "levels",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 5,
+        "key": "levels",
+        "kind": "integer",
+        "label": "levels",
+        "minimum": 2.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Gradient Quantize",
+    "type": "gradient/Quantize",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      },
+      {
+        "key": "output_min",
+        "label": "output min",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "output_max",
+        "label": "output max",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "input_min",
+        "label": "input min",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "input_max",
+        "label": "input max",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "sample_x",
+        "label": "sample x",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "sample_y",
+        "label": "sample y",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "sample_width",
+        "label": "sample width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "sample_height",
+        "label": "sample height",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "FieldOrAttribute"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "output_min",
+        "kind": "float",
+        "label": "output min",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "output_max",
+        "kind": "float",
+        "label": "output max",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "input_min",
+        "kind": "float",
+        "label": "input min",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "input_max",
+        "kind": "float",
+        "label": "input max",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "sample_x",
+        "kind": "float",
+        "label": "sample x",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "sample_y",
+        "kind": "float",
+        "label": "sample y",
+        "step": 1.0
+      },
+      {
+        "default": 1000,
+        "key": "sample_width",
+        "kind": "float",
+        "label": "sample width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 1000,
+        "key": "sample_height",
+        "kind": "float",
+        "label": "sample height",
+        "minimum": 1.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Remap",
+    "type": "gradient/Remap",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Invert",
+    "type": "gradient/Invert",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "a",
+        "label": "a",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "b",
+        "label": "b",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "operation",
+        "label": "operation",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "value",
+        "label": "value",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "choices": [
+          "add",
+          "subtract",
+          "scale",
+          "add scalar"
+        ],
+        "default": "add",
+        "key": "operation",
+        "kind": "choice",
+        "label": "operation",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "value",
+        "kind": "float",
+        "label": "value",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Gradient Math",
+    "type": "gradient/Math",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [],
+    "parameters": [
+      {
+        "default": 300,
+        "key": "width",
+        "kind": "integer",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 200,
+        "key": "height",
+        "kind": "integer",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": true,
+    "title": "Gradient Preview",
+    "type": "gradient/Preview",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "angle",
+        "label": "angle",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "angle",
+        "kind": "float",
+        "label": "angle",
+        "step": 1.0
+      },
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Rotate",
+    "type": "deform/Rotate",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "strength",
+        "label": "strength",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      },
+      {
+        "default": 300,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 0.5,
+        "key": "strength",
+        "kind": "float",
+        "label": "strength",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Fisheye",
+    "type": "deform/Fisheye",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iterations",
+        "label": "iterations",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "tension",
+        "label": "tension",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 2,
+        "key": "iterations",
+        "kind": "integer",
+        "label": "iterations",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 0.5,
+        "key": "tension",
+        "kind": "float",
+        "label": "tension",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Smooth",
+    "type": "deform/Smooth",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "shape",
+        "label": "shape",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "optional": true,
+        "type": "String"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      },
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "choices": [
+          "rectangle",
+          "circle"
+        ],
+        "default": "rectangle",
+        "key": "shape",
+        "kind": "choice",
+        "label": "shape",
+        "step": 1.0
+      },
+      {
+        "choices": [
+          "clip",
+          "remove"
+        ],
+        "default": "clip",
+        "key": "mode",
+        "kind": "choice",
+        "label": "mode",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Clip Boundary",
+    "type": "deform/ClipBoundary",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "clamp",
+        "label": "clamp",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "round",
+        "label": "round",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "resolution",
+        "label": "resolution",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "distance",
+        "label": "distance",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "choices": [
+          "Fixed",
+          "Gradient"
+        ],
+        "default": "Fixed",
+        "key": "mode",
+        "kind": "choice",
+        "label": "mode",
+        "step": 1.0
+      },
+      {
+        "default": false,
+        "key": "clamp",
+        "kind": "boolean",
+        "label": "clamp",
+        "step": 1.0
+      },
+      {
+        "default": false,
+        "key": "round",
+        "kind": "boolean",
+        "label": "round",
+        "step": 1.0
+      },
+      {
+        "default": 8,
+        "key": "resolution",
+        "kind": "integer",
+        "label": "resolution",
+        "maximum": 32.0,
+        "minimum": 2.0,
+        "step": 1.0
+      },
+      {
+        "default": -5,
+        "key": "distance",
+        "kind": "float",
+        "label": "distance",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Offset",
+    "type": "deform/Offset",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "resolution",
+        "label": "resolution",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "choices": [
+          "Out-In",
+          "In-Out"
+        ],
+        "default": "Out-In",
+        "key": "mode",
+        "kind": "choice",
+        "label": "mode",
+        "step": 1.0
+      },
+      {
+        "default": 8,
+        "key": "resolution",
+        "kind": "integer",
+        "label": "resolution",
+        "maximum": 32.0,
+        "minimum": 2.0,
+        "step": 1.0
+      },
+      {
+        "default": 10,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Topological Round",
+    "type": "deform/TopoRound",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "max_radius",
+        "label": "max radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "resolution",
+        "label": "resolution",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "optional": true,
+        "type": "String"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 10,
+        "key": "max_radius",
+        "kind": "float",
+        "label": "max radius",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 6,
+        "key": "resolution",
+        "kind": "integer",
+        "label": "resolution",
+        "minimum": 2.0,
+        "step": 1.0
+      },
+      {
+        "choices": [
+          "proportional",
+          "fixed"
+        ],
+        "default": "proportional",
+        "key": "mode",
+        "kind": "choice",
+        "label": "mode",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Fillet Corners",
+    "type": "deform/FilletCorners",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "amplitude_field",
+        "label": "amplitude field",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "noise_field",
+        "label": "noise field",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "frequency",
+        "label": "frequency",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "amplitude",
+        "label": "amplitude",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 12,
+        "key": "frequency",
+        "kind": "float",
+        "label": "frequency",
+        "step": 1.0
+      },
+      {
+        "default": 8,
+        "key": "amplitude",
+        "kind": "float",
+        "label": "amplitude",
+        "step": 1.0
+      },
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Line Crackle",
+    "type": "deform/LineCrackle",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "fitness",
+        "label": "fitness",
+        "optional": true,
+        "type": "FitnessPredicate"
+      },
+      {
+        "key": "density",
+        "label": "density",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 2,
+        "key": "density",
+        "kind": "float",
+        "label": "density",
+        "maximum": 200.0,
+        "minimum": 0.1,
+        "step": 0.1
+      },
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 0.5,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.1,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Voronoi Subdivide",
+    "type": "deform/VoronoiSubdivide",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "angle_field",
+        "label": "angle field",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "spacing_field",
+        "label": "spacing field",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "angle",
+        "label": "angle",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "spacing",
+        "label": "spacing",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 45,
+        "key": "angle",
+        "kind": "float",
+        "label": "angle",
+        "step": 1.0
+      },
+      {
+        "default": 8,
+        "key": "spacing",
+        "kind": "float",
+        "label": "spacing",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Hatch Fill",
+    "type": "deform/HatchFill",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "margin",
+        "label": "margin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "angle",
+        "label": "angle",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "margin",
+        "kind": "float",
+        "label": "margin",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "angle",
+        "kind": "float",
+        "label": "angle",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Inscribed Square",
+    "type": "deform/InscribedSquare",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "angle",
+        "label": "angle",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 30,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "step": 1.0
+      },
+      {
+        "default": 45,
+        "key": "angle",
+        "kind": "float",
+        "label": "angle",
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Extrude 3D Projection",
+    "type": "deform/Extrude3D",
+    "version": 1
+  },
+  {
+    "category": "color",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "color",
+        "label": "color",
+        "optional": true,
+        "type": "Color"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": "#000000",
+        "key": "color",
+        "kind": "color",
+        "label": "color",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Color Assign",
+    "type": "color/ColorAssign",
+    "version": 1
+  },
+  {
+    "category": "color",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "colors",
+        "label": "colors",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "optional": true,
+        "type": "String"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 5,
+        "key": "colors",
+        "kind": "integer",
+        "label": "colors",
+        "maximum": 30.0,
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      },
+      {
+        "choices": [
+          "random",
+          "gradient"
+        ],
+        "default": "random",
+        "key": "mode",
+        "kind": "choice",
+        "label": "mode",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Cell Colors",
+    "type": "color/CellColors",
+    "version": 1
+  },
+  {
+    "category": "color",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "color_a",
+        "label": "color a",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "color_b",
+        "label": "color b",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "opacity",
+        "label": "opacity",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": "#000000",
+        "key": "color_a",
+        "kind": "color",
+        "label": "color a",
+        "step": 1.0
+      },
+      {
+        "default": "#ffffff",
+        "key": "color_b",
+        "kind": "color",
+        "label": "color b",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "opacity",
+        "kind": "float",
+        "label": "opacity",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Fill Color",
+    "type": "color/FillColor",
+    "version": 1
+  },
+  {
+    "category": "color",
+    "inputs": [
+      {
+        "key": "histogram",
+        "label": "histogram",
+        "optional": false,
+        "type": "Histogram"
+      },
+      {
+        "key": "colors",
+        "label": "colors",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 5,
+        "key": "colors",
+        "kind": "integer",
+        "label": "colors",
+        "maximum": 30.0,
+        "minimum": 1.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Bucket Colors",
+    "type": "color/BucketColors",
+    "version": 1
+  },
+  {
+    "category": "attribute",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "attribute",
+        "label": "attribute",
+        "optional": false,
+        "type": "AttributeArray"
+      }
+    ],
+    "parameters": [],
+    "shardable": true,
+    "sink": false,
+    "title": "Area",
+    "type": "attribute/Area",
+    "version": 1
+  },
+  {
+    "category": "attribute",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "attribute",
+        "label": "attribute",
+        "optional": false,
+        "type": "AttributeArray"
+      }
+    ],
+    "parameters": [],
+    "shardable": true,
+    "sink": false,
+    "title": "Perimeter",
+    "type": "attribute/Perimeter",
+    "version": 1
+  },
+  {
+    "category": "attribute",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "attribute",
+        "label": "attribute",
+        "optional": false,
+        "type": "AttributeArray"
+      }
+    ],
+    "parameters": [],
+    "shardable": true,
+    "sink": false,
+    "title": "Point Count",
+    "type": "attribute/PointCount",
+    "version": 1
+  },
+  {
+    "category": "fitness",
+    "inputs": [
+      {
+        "key": "minimum",
+        "label": "minimum",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "fitness",
+        "label": "fitness",
+        "optional": false,
+        "type": "FitnessPredicate"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 100,
+        "key": "minimum",
+        "kind": "float",
+        "label": "minimum",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Minimum Area",
+    "type": "fitness/MinArea",
+    "version": 1
+  },
+  {
+    "category": "fitness",
+    "inputs": [
+      {
+        "key": "minimum",
+        "label": "minimum",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "fitness",
+        "label": "fitness",
+        "optional": false,
+        "type": "FitnessPredicate"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0.25,
+        "key": "minimum",
+        "kind": "float",
+        "label": "minimum",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Minimum Aspect",
+    "type": "fitness/MinAspect",
+    "version": 1
+  },
+  {
+    "category": "fitness",
+    "inputs": [
+      {
+        "key": "size",
+        "label": "size",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "fitness",
+        "label": "fitness",
+        "optional": false,
+        "type": "FitnessPredicate"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 20,
+        "key": "size",
+        "kind": "float",
+        "label": "size",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Fits Square",
+    "type": "fitness/FitsSquare",
+    "version": 1
+  },
+  {
+    "category": "fitness",
+    "inputs": [
+      {
+        "key": "fitness_1",
+        "label": "fitness 1",
+        "optional": true,
+        "type": "FitnessPredicate"
+      },
+      {
+        "key": "fitness_2",
+        "label": "fitness 2",
+        "optional": true,
+        "type": "FitnessPredicate"
+      },
+      {
+        "key": "fitness_3",
+        "label": "fitness 3",
+        "optional": true,
+        "type": "FitnessPredicate"
+      },
+      {
+        "key": "fitness_4",
+        "label": "fitness 4",
+        "optional": true,
+        "type": "FitnessPredicate"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "fitness",
+        "label": "fitness",
+        "optional": false,
+        "type": "FitnessPredicate"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "All Fitness",
+    "type": "fitness/All",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "max_height",
+        "label": "max height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "base_height",
+        "label": "base height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "color",
+        "label": "color",
+        "optional": true,
+        "type": "Color"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 60,
+        "key": "max_height",
+        "kind": "float",
+        "label": "max height",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 2,
+        "key": "base_height",
+        "kind": "float",
+        "label": "base height",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": "#808080",
+        "key": "color",
+        "kind": "color",
+        "label": "color",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Extrude 3D",
+    "type": "3d/Extrude3D",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "x",
+        "label": "x",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "y",
+        "label": "y",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "z",
+        "label": "z",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "x",
+        "kind": "float",
+        "label": "x",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "y",
+        "kind": "float",
+        "label": "y",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "z",
+        "kind": "float",
+        "label": "z",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Translate 3D",
+    "type": "3d/Translate3D",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "mesh_1",
+        "label": "mesh 1",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "mesh_2",
+        "label": "mesh 2",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "mesh_3",
+        "label": "mesh 3",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "mesh_4",
+        "label": "mesh 4",
+        "optional": true,
+        "type": "Mesh3D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Combine 3D",
+    "type": "3d/Combine3D",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "a",
+        "label": "a",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "b",
+        "label": "b",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "operation",
+        "label": "operation",
+        "optional": true,
+        "type": "String"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      }
+    ],
+    "parameters": [
+      {
+        "choices": [
+          "union",
+          "difference",
+          "intersection"
+        ],
+        "default": "union",
+        "key": "operation",
+        "kind": "choice",
+        "label": "operation",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Boolean 3D",
+    "type": "3d/Boolean3D",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      }
+    ],
+    "outputs": [],
+    "parameters": [],
+    "shardable": false,
+    "sink": true,
+    "title": "3D Viewer",
+    "type": "3d/Viewer3D",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "value",
+        "label": "value",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "value",
+        "label": "value",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "value",
+        "kind": "float",
+        "label": "value",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Float",
+    "type": "util/Float",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "a",
+        "label": "a",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "b",
+        "label": "b",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "operation",
+        "label": "operation",
+        "optional": true,
+        "type": "String"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "result",
+        "label": "result",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "parameters": [
+      {
+        "choices": [
+          "add",
+          "subtract",
+          "multiply",
+          "divide",
+          "min",
+          "max",
+          "power"
+        ],
+        "default": "add",
+        "key": "operation",
+        "kind": "choice",
+        "label": "operation",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "a",
+        "kind": "float",
+        "label": "a",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "b",
+        "kind": "float",
+        "label": "b",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Math",
+    "type": "util/Math",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "a",
+        "label": "a",
+        "optional": false,
+        "type": "Float64"
+      },
+      {
+        "key": "b",
+        "label": "b",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "result",
+        "label": "result",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Multiply",
+    "type": "util/Multiply",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "fps",
+        "label": "fps",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "duration",
+        "label": "duration",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "seconds",
+        "label": "seconds",
+        "optional": false,
+        "type": "Float64"
+      },
+      {
+        "key": "frame",
+        "label": "frame",
+        "optional": false,
+        "type": "Int32"
+      },
+      {
+        "key": "progress",
+        "label": "progress",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 30,
+        "key": "fps",
+        "kind": "float",
+        "label": "fps",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "duration",
+        "kind": "float",
+        "label": "duration",
+        "minimum": 0.01,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Time",
+    "type": "util/Time",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "base",
+        "label": "base",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "step",
+        "label": "step",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "count",
+        "label": "count",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "value",
+        "label": "value",
+        "optional": false,
+        "type": "Int32"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 42,
+        "key": "base",
+        "kind": "integer",
+        "label": "base",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "step",
+        "kind": "integer",
+        "label": "step",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "count",
+        "kind": "integer",
+        "label": "count",
+        "minimum": 1.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Seed Variations",
+    "type": "util/SeedVariations",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "Generic"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "Generic"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Reroute",
+    "type": "util/Reroute",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "Generic"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "out_1",
+        "label": "out 1",
+        "optional": false,
+        "type": "Generic"
+      },
+      {
+        "key": "out_2",
+        "label": "out 2",
+        "optional": false,
+        "type": "Generic"
+      },
+      {
+        "key": "out_3",
+        "label": "out 3",
+        "optional": false,
+        "type": "Generic"
+      },
+      {
+        "key": "out_4",
+        "label": "out 4",
+        "optional": false,
+        "type": "Generic"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Split",
+    "type": "util/Split",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "a",
+        "label": "a",
+        "optional": false,
+        "type": "Generic"
+      },
+      {
+        "key": "b",
+        "label": "b",
+        "optional": false,
+        "type": "Generic"
+      },
+      {
+        "key": "which",
+        "label": "which",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "Generic"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "which",
+        "kind": "integer",
+        "label": "which",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Switch",
+    "type": "util/Switch",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "count",
+        "label": "count",
+        "optional": false,
+        "type": "Int32"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Count",
+    "type": "util/Count",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "geometry_1",
+        "label": "geometry 1",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "geometry_2",
+        "label": "geometry 2",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "geometry_3",
+        "label": "geometry 3",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "geometry_4",
+        "label": "geometry 4",
+        "optional": true,
+        "type": "Geometry2D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Combine SVGs",
+    "type": "util/CombineSVGs",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "shells",
+        "label": "shells",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "holes",
+        "label": "holes",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [],
+    "shardable": true,
+    "sink": false,
+    "title": "Punch Holes",
+    "type": "util/PunchHoles",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "minimum",
+        "label": "minimum",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 1,
+        "key": "minimum",
+        "kind": "float",
+        "label": "minimum",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Filter/Merge Segments",
+    "type": "util/FilterMergeSegments",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "attribute",
+        "label": "attribute",
+        "optional": false,
+        "type": "AttributeArray"
+      },
+      {
+        "key": "buckets",
+        "label": "buckets",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "histogram",
+        "label": "histogram",
+        "optional": false,
+        "type": "Histogram"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 5,
+        "key": "buckets",
+        "kind": "integer",
+        "label": "buckets",
+        "minimum": 2.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Histogram",
+    "type": "util/Histogram",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "histogram",
+        "label": "histogram",
+        "optional": false,
+        "type": "Histogram"
+      },
+      {
+        "key": "minimum",
+        "label": "minimum",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "maximum",
+        "label": "maximum",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "minimum",
+        "kind": "integer",
+        "label": "minimum",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 4,
+        "key": "maximum",
+        "kind": "integer",
+        "label": "maximum",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Bucket Filter",
+    "type": "util/BucketFilter",
+    "version": 1
+  },
+  {
+    "category": "svg",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "file_name",
+        "label": "file name",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "background_color",
+        "label": "background color",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "background",
+        "label": "background",
+        "optional": true,
+        "type": "Bool"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "preview",
+        "label": "preview",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "artifact",
+        "label": "artifact",
+        "optional": true,
+        "type": "Artifact"
+      }
+    ],
+    "parameters": [
+      {
+        "default": "output",
+        "key": "file_name",
+        "kind": "string",
+        "label": "file name",
+        "step": 1.0
+      },
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": "#ffffff",
+        "key": "background_color",
+        "kind": "color",
+        "label": "background color",
+        "step": 1.0
+      },
+      {
+        "default": true,
+        "key": "background",
+        "kind": "boolean",
+        "label": "background",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": true,
+    "title": "SVG Output",
+    "type": "svg/SVGOutput",
+    "version": 1
+  },
+  {
+    "category": "output",
+    "inputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "file_name",
+        "label": "file name",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "scale",
+        "label": "scale",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "image",
+        "label": "image",
+        "optional": false,
+        "type": "ImageRGBA8"
+      }
+    ],
+    "parameters": [
+      {
+        "default": "gradient",
+        "key": "file_name",
+        "kind": "string",
+        "label": "file name",
+        "step": 1.0
+      },
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "integer",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "integer",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "scale",
+        "kind": "float",
+        "label": "scale",
+        "minimum": 0.1,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": true,
+    "title": "Gradient PNG Output",
+    "type": "output/GradientPNG",
+    "version": 1
+  }
+]

@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "graphId": "post-card-packed-circles",
+  "nodes": [
+    {
+      "id": "n15",
+      "type": "generate/CirclePacking",
+      "typeVersion": 1,
+      "position": {
+        "x": 1093,
+        "y": 457
+      },
+      "parameters": {
+        "width": 600,
+        "height": 400,
+        "margin": 0,
+        "min_radius": 4,
+        "max_radius": 50,
+        "attempts": 50000,
+        "stroke": "#000000",
+        "stroke_width": 1,
+        "seed": 0
+      }
+    },
+    {
+      "id": "n5",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 2078,
+        "y": 309
+      },
+      "parameters": {
+        "file_name": "output",
+        "width": 600,
+        "height": 400,
+        "background_color": "#ffffff",
+        "background": true
+      }
+    },
+    {
+      "id": "n11",
+      "type": "gradient/PerlinNoise",
+      "typeVersion": 1,
+      "position": {
+        "x": 70,
+        "y": 380
+      },
+      "parameters": {
+        "seed": 19,
+        "noise_scale": 438,
+        "octaves": 12,
+        "persistence": 0,
+        "lacunarity": 1
+      }
+    },
+    {
+      "id": "n17",
+      "type": "gradient/Remap",
+      "typeVersion": 1,
+      "position": {
+        "x": 442,
+        "y": 571
+      },
+      "parameters": {
+        "output_min": 0,
+        "output_max": 1,
+        "input_min": 0,
+        "input_max": 0,
+        "sample_x": 0,
+        "sample_y": 0,
+        "sample_width": 1000,
+        "sample_height": 1000
+      }
+    },
+    {
+      "id": "n16",
+      "type": "color/CellColors",
+      "typeVersion": 1,
+      "position": {
+        "x": 1654,
+        "y": 412
+      },
+      "parameters": {
+        "colors": 3,
+        "seed": 44,
+        "mode": "random"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "gradient/Preview",
+      "typeVersion": 1,
+      "position": {
+        "x": 1007,
+        "y": 899
+      },
+      "parameters": {
+        "width": 600,
+        "height": 400
+      }
+    },
+    {
+      "id": "n20",
+      "type": "gradient/Invert",
+      "typeVersion": 1,
+      "position": {
+        "x": 719,
+        "y": 543
+      },
+      "parameters": {}
+    },
+    {
+      "id": "n13",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": 360,
+        "y": 435
+      },
+      "parameters": {
+        "gamma": 1
+      }
+    },
+    {
+      "id": "n22",
+      "type": "gradient/Linear",
+      "typeVersion": 1,
+      "position": {
+        "x": 529,
+        "y": 786
+      },
+      "parameters": {
+        "top": 400,
+        "bottom": 0
+      }
+    },
+    {
+      "id": "n23",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": 811,
+        "y": 716
+      },
+      "parameters": {
+        "gamma": 0.9
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e17",
+      "from": {
+        "node": "n11",
+        "port": "field"
+      },
+      "to": {
+        "node": "n13",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e24",
+      "from": {
+        "node": "n15",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n16",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e42",
+      "from": {
+        "node": "n16",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n5",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e44",
+      "from": {
+        "node": "n13",
+        "port": "output"
+      },
+      "to": {
+        "node": "n17",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e45",
+      "from": {
+        "node": "n17",
+        "port": "output"
+      },
+      "to": {
+        "node": "n20",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e47",
+      "from": {
+        "node": "n20",
+        "port": "field"
+      },
+      "to": {
+        "node": "n16",
+        "port": "gradient"
+      }
+    },
+    {
+      "id": "e49",
+      "from": {
+        "node": "n22",
+        "port": "field"
+      },
+      "to": {
+        "node": "n19",
+        "port": "field"
+      }
+    },
+    {
+      "id": "e50",
+      "from": {
+        "node": "n22",
+        "port": "field"
+      },
+      "to": {
+        "node": "n23",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e51",
+      "from": {
+        "node": "n23",
+        "port": "output"
+      },
+      "to": {
+        "node": "n15",
+        "port": "gradient"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 50,
+      "y": 100.96649484536081,
+      "zoom": 0.3865979381443299
+    },
+    "selectedOutput": "n5",
+    "pinnedPreviews": []
+  }
+}
