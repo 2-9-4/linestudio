@@ -78,6 +78,11 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(true);
   const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());
+  const [nodeMeasurements, setNodeMeasurements] = useState(new Map<string, {
+    type: string;
+    width: number;
+    height: number;
+  }>());
   const [status, setStatus] = useState('Starting runtime…');
   const [frame, setFrame] = useState(0);
   const [frameCount, setFrameCount] = useState(120);
@@ -99,6 +104,15 @@ export default function App() {
     history.current.push(cloneGraph(current));
     if (history.current.length > 100) history.current.shift();
     future.current = [];
+  }, []);
+
+  const fitGraph = useCallback((duration = 250) => {
+    // Loading a document remounts React Flow via its graphId key. Wait through
+    // two animation frames so the new instance has measured every node before
+    // fitting against the real editor dimensions.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      void flowInstance.current?.fitView({ padding: 0.12, minZoom: 0.1, maxZoom: 1, duration });
+    }));
   }, []);
 
   const acceptEvaluation = useCallback((event: EvaluationEvent, currentRevision: number) => {
@@ -169,12 +183,13 @@ export default function App() {
       setStatus(`${progress.completed}/${progress.total} · ${progress.nodeId}`);
     });
     void runFullGraph(documentRef.current);
+    fitGraph(0);
     return () => {
       client.setProgressHandler();
       client.dispose();
       if (runtime.current === client) runtime.current = null;
     };
-  }, [runFullGraph]);
+  }, [fitGraph, runFullGraph]);
 
   const timings = useMemo(() => new Map(
     evaluation?.timings.map((timing) => [timing.nodeId, timing]) ?? [],
@@ -194,10 +209,14 @@ export default function App() {
   const flowNodes = useMemo<EditorNode[]>(() => document.nodes.flatMap((graphNode) => {
     const descriptor = catalogByType.get(graphNode.type);
     if (!descriptor) return [];
+    const measurement = nodeMeasurements.get(graphNode.id);
     return [{
       id: graphNode.id,
       type: 'shade' as const,
       position: graphNode.position,
+      measured: measurement?.type === graphNode.type
+        ? { width: measurement.width, height: measurement.height }
+        : undefined,
       selected: selectedNodeIds.has(graphNode.id),
       data: {
         document: graphNode,
@@ -208,7 +227,7 @@ export default function App() {
         onParameterChange: changeParameter,
       },
     }];
-  }), [changeParameter, diagnosticsByNode, document.nodes, runningNodes, selectedNodeIds, timings]);
+  }), [changeParameter, diagnosticsByNode, document.nodes, nodeMeasurements, runningNodes, selectedNodeIds, timings]);
 
   const flowEdges = useMemo(() => document.edges.map(flowEdge), [document.edges]);
 
@@ -315,10 +334,32 @@ export default function App() {
   const onNodesChange = useCallback((changes: NodeChange<EditorNode>[]) => {
     const next = cloneGraph(documentRef.current);
     let structural = false;
+    let documentChanged = false;
+    const dimensions = changes.filter((change) => change.type === 'dimensions' && change.dimensions);
+    if (dimensions.length) {
+      setNodeMeasurements((current) => {
+        let changed = false;
+        const measured = new Map(current);
+        for (const change of dimensions) {
+          if (change.type !== 'dimensions' || !change.dimensions) continue;
+          const graphNode = documentRef.current.nodes.find((node) => node.id === change.id);
+          if (!graphNode) continue;
+          const previous = measured.get(change.id);
+          if (previous?.type === graphNode.type && previous.width === change.dimensions.width &&
+              previous.height === change.dimensions.height) continue;
+          measured.set(change.id, { type: graphNode.type, ...change.dimensions });
+          changed = true;
+        }
+        return changed ? measured : current;
+      });
+    }
     for (const change of changes) {
       if (change.type === 'position' && change.position) {
         const target = next.nodes.find((node) => node.id === change.id);
-        if (target) target.position = change.position;
+        if (target) {
+          target.position = change.position;
+          documentChanged = true;
+        }
       } else if (change.type === 'remove') {
         next.nodes = next.nodes.filter((node) => node.id !== change.id);
         next.edges = next.edges.filter((edge) => edge.from.node !== change.id && edge.to.node !== change.id);
@@ -327,7 +368,7 @@ export default function App() {
       }
     }
     if (structural) commitStructural(next);
-    else setDocument(next);
+    else if (documentChanged) setDocument(next);
   }, [commitStructural, setDocument]);
 
   const onEdgesChange = useCallback((changes: EdgeChange[]) => {
@@ -359,6 +400,14 @@ export default function App() {
     });
     if (descriptor.sink && !next.ui.selectedOutput) next.ui.selectedOutput = id;
     commitStructural(next);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const instance = flowInstance.current;
+      if (!instance) return;
+      void instance.setCenter(center.x, center.y, {
+        zoom: Math.max(0.5, instance.getZoom()),
+        duration: 180,
+      });
+    }));
   }, [commitStructural]);
 
   const selectOutput = useCallback((nodeId: string) => {
@@ -547,6 +596,7 @@ export default function App() {
         <button className="brand" onClick={() => setPaletteOpen((open) => !open)}>SHADE / NODAL</button>
         <button onClick={undo} disabled={!history.current.length}>Undo</button>
         <button onClick={redo} disabled={!future.current.length}>Redo</button>
+        <button onClick={() => fitGraph()}>Fit Graph</button>
         <button onClick={() => downloadGraph(JSON.stringify(document, null, 2))}>Save Flow</button>
         <button onClick={() => fileInput.current?.click()}>Load Flow</button>
         <button onClick={() => void exportSelected()} disabled={!previewValue}>Export Selected</button>
@@ -601,6 +651,7 @@ export default function App() {
           void graphFromFile(file).then((next) => {
             remember(documentRef.current);
             setDocument(next);
+            fitGraph();
             void runFullGraph(next);
           }).catch((error: unknown) => setRuntimeError(error instanceof Error ? error.message : String(error)));
           event.target.value = '';
