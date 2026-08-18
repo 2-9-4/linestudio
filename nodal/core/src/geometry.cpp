@@ -230,6 +230,62 @@ const PathStyle& Geometry2D::path_style(std::size_t path_index) const {
 
 double ScalarField2D::sample(double x, double y, double /*z*/) const {
   if (root < 0 || static_cast<std::size_t>(root) >= instructions.size()) return 0.5;
+  // Coordinate offsets need to resample their source at another position.
+  // Evaluate the expression recursively only when one is present; ordinary
+  // fields keep the allocation-free linear evaluator below.
+  if (std::any_of(instructions.begin(), instructions.end(), [](const auto& instruction) {
+        return instruction.opcode == FieldOpcode::Offset;
+      })) {
+    auto evaluate = [&](auto&& self, std::int32_t index, double sample_x, double sample_y) -> double {
+      const auto& instruction = instructions[static_cast<std::size_t>(index)];
+      const auto& a = instruction.args;
+      const auto lhs = instruction.lhs >= 0 ? self(self, instruction.lhs, sample_x, sample_y) : 0.0;
+      const auto rhs = instruction.rhs >= 0 ? self(self, instruction.rhs, sample_x, sample_y) : 0.0;
+      switch (instruction.opcode) {
+        case FieldOpcode::Constant: return a[0];
+        case FieldOpcode::LinearY: return a[1] == a[0] ? 0.0 : clamp01((sample_y - a[0]) / (a[1] - a[0]));
+        case FieldOpcode::Radial: return a[2] <= 0.0 ? 0.0 : clamp01(std::hypot(sample_x - a[0], sample_y - a[1]) / a[2]);
+        case FieldOpcode::Perlin2D:
+        case FieldOpcode::Perlin3D: {
+          const double scale = std::max(1e-9, a[1]); const int octaves = std::max(1, static_cast<int>(a[2]));
+          double amplitude = 1.0, frequency = 1.0, total = 0.0, weights = 0.0;
+          for (int octave = 0; octave < octaves; ++octave) {
+            total += perlin(sample_x / scale * frequency, sample_y / scale * frequency,
+                            instruction.opcode == FieldOpcode::Perlin3D ? a[5] * frequency : 0.0,
+                            static_cast<std::int32_t>(a[0])) * amplitude;
+            weights += amplitude; amplitude *= a[3]; frequency *= a[4];
+          }
+          return clamp01(0.5 + 0.5 * (weights > 0.0 ? total / weights : 0.0));
+        }
+        case FieldOpcode::Flame: {
+          const double scale = std::max(1e-9, a[1]), stretch = std::max(1e-9, a[5]);
+          const int octaves = std::max(1, static_cast<int>(a[2]));
+          double amplitude = 1.0, frequency = 1.0, total = 0.0, weights = 0.0;
+          for (int octave = 0; octave < octaves; ++octave) {
+            total += perlin(sample_x / scale * frequency, (sample_y - a[6]) / (scale * stretch) * frequency,
+                            a[7] * frequency, static_cast<std::int32_t>(a[0])) * amplitude;
+            weights += amplitude; amplitude *= a[3]; frequency *= a[4];
+          }
+          return 1.0 - clamp01(std::abs(weights > 0.0 ? total / weights : 0.0) * 2.0);
+        }
+        case FieldOpcode::Gamma: return std::pow(clamp01(lhs), a[0]);
+        case FieldOpcode::Log: return clamp01(a[1] * std::log(1.0 + std::max(0.0, lhs)) / std::log(std::max(1.000001, a[0])));
+        case FieldOpcode::Invert: return 1.0 - lhs;
+        case FieldOpcode::Sine: return clamp01(0.5 + 0.5 * std::sin(lhs * a[0] + a[1]));
+        case FieldOpcode::Add: return lhs + rhs;
+        case FieldOpcode::Subtract: return lhs - rhs;
+        case FieldOpcode::Multiply: return lhs * rhs;
+        case FieldOpcode::Divide: return std::abs(rhs) < 1e-12 ? 0.0 : lhs / rhs;
+        case FieldOpcode::Min: return std::min(lhs, rhs);
+        case FieldOpcode::Max: return std::max(lhs, rhs);
+        case FieldOpcode::Offset: return self(self, instruction.lhs, sample_x - a[0], sample_y - a[1]);
+        case FieldOpcode::Quantize: { const auto levels = std::max(2.0, std::round(a[0])); return std::round(clamp01(lhs) * (levels - 1.0)) / (levels - 1.0); }
+        case FieldOpcode::Remap: return std::abs(a[1] - a[0]) < 1e-12 ? a[2] : a[2] + ((lhs - a[0]) / (a[1] - a[0])) * (a[3] - a[2]);
+      }
+      return 0.0;
+    };
+    return evaluate(evaluate, root, x, y);
+  }
   // Field sampling is commonly performed once per path (for example by
   // gradient Offset). Reuse per-thread scratch storage instead of allocating
   // and freeing an instruction array for every sample.
@@ -301,7 +357,7 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
       case FieldOpcode::Divide: values[index] = std::abs(rhs) < 1e-12 ? 0.0 : lhs / rhs; break;
       case FieldOpcode::Min: values[index] = std::min(lhs, rhs); break;
       case FieldOpcode::Max: values[index] = std::max(lhs, rhs); break;
-      case FieldOpcode::Offset: values[index] = clamp01(lhs + a[0]); break;
+      case FieldOpcode::Offset: values[index] = lhs; break;
       case FieldOpcode::Quantize: {
         const auto levels = std::max(2.0, std::round(a[0]));
         values[index] = std::round(clamp01(lhs) * (levels - 1.0)) / (levels - 1.0);

@@ -85,7 +85,11 @@ NodeResult execute_field_node(const NodeExecutionContext& context) {
   if (type == "gradient/Gamma") { opcode = FieldOpcode::Gamma; args[0] = numeric_input(context, "gamma", 1.2); }
   else if (type == "gradient/Log") { opcode = FieldOpcode::Log; args[0] = numeric_input(context, "base", 2.0); args[1] = numeric_input(context, "amplitude", 1.0); }
   else if (type == "gradient/Sine") { opcode = FieldOpcode::Sine; args[0] = numeric_input(context, "frequency", 3.0) * 2.0 * std::numbers::pi; args[1] = numeric_input(context, "phase", 0.0); }
-  else if (type == "gradient/Offset") { opcode = FieldOpcode::Offset; args[0] = numeric_input(context, "offset", 0.0); }
+  else if (type == "gradient/Offset") {
+    opcode = FieldOpcode::Offset;
+    args[0] = numeric_input(context, "offset_x", 0.0);
+    args[1] = numeric_input(context, "offset_y", 0.0);
+  }
   else if (type == "gradient/Quantize") { opcode = FieldOpcode::Quantize; args[0] = integer_input(context, "levels", 5); }
   else if (type == "gradient/Remap") {
     opcode = FieldOpcode::Remap;

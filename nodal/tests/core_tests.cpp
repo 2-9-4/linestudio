@@ -448,6 +448,24 @@ void field_and_mesh_parity_test() {
   require(std::abs(remapped_field->sample(0, 0) - 20.0) < 1e-9,
           "Gradient Remap incorrectly clamped legacy extrapolation");
 
+  const shade::InputMap offset_inputs{{"input", constant_field(0.25)}};
+  const auto offset = shade::execute_node({
+      node("offset", "gradient/Offset", {{"offset_x", 1.0}, {"offset_y", 0.0}}),
+      offset_inputs, render, cancellation});
+  const auto offset_field = std::get<shade::FieldPtr>(offset.outputs.at("output"));
+  require(std::abs(offset_field->sample(0, 0) - 0.25) < 1e-9,
+          "Gradient Offset changed a constant field");
+
+  const shade::InputMap linear_offset_inputs{{"input", shade::execute_node({
+      node("linear", "gradient/Linear", {{"top", 0.0}, {"bottom", 100.0}}),
+      {}, render, cancellation}).outputs.at("field")}};
+  const auto shifted = shade::execute_node({
+      node("offset", "gradient/Offset", {{"offset_x", 10.0}, {"offset_y", 20.0}}),
+      linear_offset_inputs, render, cancellation});
+  const auto shifted_field = std::get<shade::FieldPtr>(shifted.outputs.at("output"));
+  require(std::abs(shifted_field->sample(0, 50) - 0.3) < 1e-9,
+          "Gradient Offset did not resample the source at its shifted coordinates");
+
   auto geometry = std::make_shared<shade::Geometry2D>();
   geometry->add_polyline({{0, 0}, {10, 0}, {0, 10}}, true, {});
   const shade::InputMap mesh_inputs{

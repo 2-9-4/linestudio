@@ -57,7 +57,14 @@ function graphFromFile(file: File): Promise<GraphDocument> {
     const value = JSON.parse(text) as Partial<GraphDocument>;
     if (value.schemaVersion !== 1 || !Array.isArray(value.nodes) || !Array.isArray(value.edges))
       throw new Error('This is not a Shade graph schemaVersion 1 document');
-    return value as GraphDocument;
+    const document = value as GraphDocument;
+    for (const node of document.nodes) {
+      if (node.type !== 'gradient/Offset' || !('offset' in node.parameters)) continue;
+      node.parameters.offset_x = node.parameters.offset;
+      node.parameters.offset_y = 0;
+      delete node.parameters.offset;
+    }
+    return document;
   });
 }
 

@@ -37,6 +37,14 @@ GraphDocument GraphDocument::from_json(const Json& json) {
     const auto position = item.value("position", Json::object());
     node.position = {position.value("x", 0.0), position.value("y", 0.0)};
     node.parameters = item.value("parameters", Json::object());
+    // Version-1 documents used a scalar tonal offset.  It was originally the
+    // X coordinate of the legacy Gradient Offset node, so retain it as such
+    // while supplying the formerly omitted Y coordinate.
+    if (node.type == "gradient/Offset" && node.parameters.contains("offset")) {
+      node.parameters["offset_x"] = node.parameters["offset"];
+      node.parameters["offset_y"] = 0.0;
+      node.parameters.erase("offset");
+    }
     result.nodes.push_back(std::move(node));
   }
   for (const auto& item : json.value("edges", Json::array())) {

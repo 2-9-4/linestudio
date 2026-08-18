@@ -25,7 +25,7 @@ const legacyLayouts = new Map(Object.entries({
   'fitness/MinAspect': ['minimum'],
   'util/Math': ['a', 'b', 'operation'],
   'gradient/Math': ['operation', 'value'],
-  'gradient/Offset': ['offset', null],
+  'gradient/Offset': ['offset_x', 'offset_y'],
   'gradient/Remap': ['output_min', 'output_max', 'input_min', 'input_max', 'sample_x', 'sample_y', 'sample_width', 'sample_height'],
   'generate/SquareGrid': ['width', 'height', 'cols', 'rows', 'stroke', 'stroke_width'],
   'generate/HalftoneDither': ['width', 'height', 'spacing', null, 'max_radius', null, null, null, 'color'],
