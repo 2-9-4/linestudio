@@ -2,10 +2,13 @@
 #include "shade/runtime.hpp"
 
 #include <algorithm>
-#include <cstdlib>
 #include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
 #include <future>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -24,6 +27,34 @@ shade::GraphEdge edge(std::string id, std::string source, std::string source_por
                       std::string target, std::string target_port) {
   return {std::move(id), {std::move(source), std::move(source_port)},
           {std::move(target), std::move(target_port)}};
+}
+
+shade::FieldPtr constant_field(double value) {
+  auto field = std::make_shared<shade::ScalarField2D>();
+  shade::FieldInstruction instruction;
+  instruction.opcode = shade::FieldOpcode::Constant;
+  instruction.args[0] = value;
+  field->instructions.push_back(instruction);
+  field->root = 0;
+  return std::const_pointer_cast<const shade::ScalarField2D>(field);
+}
+
+shade::GeometryPtr line_crackle(double frequency, double amplitude, std::int32_t seed,
+                                shade::FieldPtr amplitude_field = {},
+                                shade::FieldPtr noise_field = {}) {
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  geometry->add_polyline({{0, 0}, {100, 0}}, false, {});
+  shade::InputMap inputs{{"geometry", std::const_pointer_cast<const shade::Geometry2D>(geometry)}};
+  if (amplitude_field) inputs["amplitude_field"] = std::move(amplitude_field);
+  if (noise_field) inputs["noise_field"] = std::move(noise_field);
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto result = shade::execute_node({
+      node("crackle", "deform/LineCrackle",
+           {{"frequency", frequency}, {"amplitude", amplitude}, {"seed", seed}}),
+      inputs, render, cancellation});
+  return std::get<shade::GeometryPtr>(result.outputs.at("geometry"));
 }
 
 shade::GraphDocument example_graph() {
@@ -275,6 +306,42 @@ void geometry_and_export_test() {
           "ZIP local header invalid");
 }
 
+void line_crackle_inputs_test() {
+  const auto positive_noise = constant_field(1.0);
+  const auto full_amplitude = constant_field(1.0);
+  const auto low_frequency = line_crackle(5.0, 8.0, 42, full_amplitude, positive_noise);
+  const auto high_frequency = line_crackle(20.0, 8.0, 42, full_amplitude, positive_noise);
+  require(low_frequency->path_points(0).size() == 6,
+          "Line Crackle frequency did not set edge subdivision count");
+  require(high_frequency->path_points(0).size() == 21,
+          "Line Crackle higher frequency did not add edge samples");
+
+  const auto zero_amplitude = line_crackle(
+      5.0, 8.0, 42, constant_field(0.0), positive_noise);
+  const auto quarter_amplitude = line_crackle(
+      5.0, 8.0, 42, constant_field(0.25), positive_noise);
+  const auto zero_points = zero_amplitude->path_points(0);
+  const auto quarter_points = quarter_amplitude->path_points(0);
+  require(std::all_of(zero_points.begin(), zero_points.end(),
+                      [](const auto& point) { return std::abs(point[1]) < 1e-9; }),
+          "Line Crackle amplitude field zero did not suppress displacement");
+  require(std::all_of(quarter_points.begin(), quarter_points.end(),
+                      [](const auto& point) { return std::abs(point[1] - 2.0) < 1e-9; }),
+          "Line Crackle amplitude field did not scale displacement");
+
+  const auto negative_noise = line_crackle(
+      5.0, 8.0, 42, full_amplitude, constant_field(0.0));
+  const auto negative_points = negative_noise->path_points(0);
+  require(std::all_of(negative_points.begin(), negative_points.end(),
+                      [](const auto& point) { return std::abs(point[1] + 8.0) < 1e-9; }),
+          "Line Crackle noise field did not control signed displacement");
+
+  const auto seeded_a = line_crackle(12.0, 8.0, 1);
+  const auto seeded_b = line_crackle(12.0, 8.0, 2);
+  require(seeded_a->coordinates != seeded_b->coordinates,
+          "Line Crackle fallback noise ignored seed");
+}
+
 void seeded_stability_test() {
   shade::GraphDocument graph;
   graph.graph_id = "seed-stability";
@@ -311,6 +378,7 @@ int main() try {
   parallel_scheduler_test();
   cancellation_and_all_sinks_test();
   geometry_and_export_test();
+  line_crackle_inputs_test();
   seeded_stability_test();
   std::cout << "all shade core tests passed\n";
   return EXIT_SUCCESS;

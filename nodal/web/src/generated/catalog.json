@@ -2601,6 +2601,8 @@
         "key": "frequency",
         "kind": "float",
         "label": "frequency",
+        "maximum": 1000.0,
+        "minimum": 0.01,
         "step": 1.0
       },
       {
@@ -2608,6 +2610,7 @@
         "key": "amplitude",
         "kind": "float",
         "label": "amplitude",
+        "minimum": 0.0,
         "step": 1.0
       },
       {

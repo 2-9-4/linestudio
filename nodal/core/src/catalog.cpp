@@ -192,7 +192,8 @@ NodeCatalog::NodeCatalog() {
       {port("geometry", VT::Geometry2D), port("gradient", VT::ScalarField2D, true)},
       {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("deform/LineCrackle", "Line Crackle",
-      {p("frequency", PK::Float, "12"), p("amplitude", PK::Float, "8"),
+      {p("frequency", PK::Float, "12", 0.01, 1000.0),
+       p("amplitude", PK::Float, "8", 0.0),
        p("seed", PK::Integer, "42")},
       {port("geometry", VT::Geometry2D), port("amplitude_field", VT::ScalarField2D, true),
        port("noise_field", VT::ScalarField2D, true)},

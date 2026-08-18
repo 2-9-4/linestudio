@@ -858,15 +858,63 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
     return {{{"geometry", std::const_pointer_cast<const Geometry2D>(result)}}, {}};
   }
   if (type == "deform/LineCrackle") {
+    // Match the legacy crackle geometry: subdivide each edge, then displace
+    // samples along that edge's normal. Frequency is expressed as samples per
+    // 100 coordinate units so the result is independent of the source's
+    // existing vertex density.
+    const double frequency = std::clamp(
+        numeric_input(context, "frequency", 12.0), 0.01, 1000.0);
     const double amplitude = numeric_input(context, "amplitude", 8.0);
     const auto seed = static_cast<std::uint32_t>(integer_input(context, "seed", 42));
-    return {{{"geometry", map_geometry(*source, [&](const Point& point, std::size_t path) {
-      const auto hash = seeded_hash(seed ^ static_cast<std::uint32_t>(path * 65537U) ^
-                                    static_cast<std::uint32_t>(std::llround(point[0] * 17.0 + point[1] * 31.0)));
-      const double dx = (static_cast<double>(hash & 0xffffU) / 32767.5 - 1.0) * amplitude;
-      const double dy = (static_cast<double>((hash >> 16U) & 0xffffU) / 32767.5 - 1.0) * amplitude;
-      return Point{point[0] + dx, point[1] + dy};
-    })}}, {}};
+    const auto amplitude_field = field_input(context, "amplitude_field");
+    const auto noise_field = field_input(context, "noise_field");
+    auto result = std::make_shared<Geometry2D>();
+    for (std::size_t path = 0; path < source->path_count(); ++path) {
+      if (context.cancelled()) break;
+      const auto points = source->path_points(path);
+      const bool closed = source->path_closed(path);
+      if (points.size() < 2) continue;
+      std::vector<Point> crackled;
+      const std::size_t edge_count = closed ? points.size() : points.size() - 1;
+      for (std::size_t edge = 0; edge < edge_count; ++edge) {
+        const auto& a = points[edge];
+        const auto& b = points[(edge + 1) % points.size()];
+        const double dx = b[0] - a[0], dy = b[1] - a[1];
+        const double length = std::hypot(dx, dy);
+        if (length <= kEpsilon) continue;
+        const double nx = -dy / length, ny = dx / length;
+        const auto segments = std::max<std::size_t>(
+            1, static_cast<std::size_t>(std::ceil(length * frequency / 100.0)));
+        for (std::size_t sample = edge == 0 ? 0 : 1; sample <= segments; ++sample) {
+          const double t = static_cast<double>(sample) / static_cast<double>(segments);
+          const double x = a[0] + dx * t, y = a[1] + dy * t;
+          const double local_amplitude = amplitude * (amplitude_field
+              ? clamp01(amplitude_field->sample(x, y, context.render.time_seconds))
+              : 1.0);
+          double noise = 0.0;
+          if (noise_field) {
+            noise = clamp01(noise_field->sample(x, y, context.render.time_seconds)) * 2.0 - 1.0;
+          } else {
+            // Quantized coordinates keep shared/reversed edges on the same
+            // seeded noise value despite insignificant interpolation error.
+            const auto qx = static_cast<std::uint32_t>(
+                static_cast<std::int64_t>(std::llround(x * 1024.0)));
+            const auto qy = static_cast<std::uint32_t>(
+                static_cast<std::int64_t>(std::llround(y * 1024.0)));
+            const auto hash = seeded_hash(seed ^ seeded_hash(qx) ^
+                                          (seeded_hash(qy) * 0x9e3779b9U));
+            noise = static_cast<double>(hash) /
+                        static_cast<double>(std::numeric_limits<std::uint32_t>::max()) *
+                        2.0 - 1.0;
+          }
+          const double offset = local_amplitude * noise;
+          crackled.push_back({x + nx * offset, y + ny * offset});
+        }
+      }
+      if (crackled.size() >= 2)
+        result->add_polyline(crackled, closed, source->path_style(path));
+    }
+    return {{{"geometry", std::const_pointer_cast<const Geometry2D>(result)}}, {}};
   }
   if (type == "deform/HatchFill") {
     const double angle = numeric_input(context, "angle", 45.0) * std::numbers::pi / 180.0;
