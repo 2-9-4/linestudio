@@ -230,7 +230,11 @@ const PathStyle& Geometry2D::path_style(std::size_t path_index) const {
 
 double ScalarField2D::sample(double x, double y, double /*z*/) const {
   if (root < 0 || static_cast<std::size_t>(root) >= instructions.size()) return 0.5;
-  std::vector<double> values(instructions.size(), 0.0);
+  // Field sampling is commonly performed once per path (for example by
+  // gradient Offset). Reuse per-thread scratch storage instead of allocating
+  // and freeing an instruction array for every sample.
+  thread_local std::vector<double> values;
+  values.resize(instructions.size());
   for (std::size_t index = 0; index < instructions.size(); ++index) {
     const auto& instruction = instructions[index];
     const auto lhs = instruction.lhs >= 0 ? values[static_cast<std::size_t>(instruction.lhs)] : 0.0;

@@ -342,6 +342,44 @@ void line_crackle_inputs_test() {
           "Line Crackle fallback noise ignored seed");
 }
 
+void offset_geometry_test() {
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  geometry->add_polyline(
+      {{0, 0}, {10, 0}, {5, 5 * std::sqrt(3.0)}}, true, {});
+  const shade::InputMap inputs{
+      {"geometry", std::const_pointer_cast<const shade::Geometry2D>(geometry)}};
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto execute_offset = [&](double distance) {
+    const auto result = shade::execute_node({
+        node("offset", "deform/Offset",
+             {{"mode", "Fixed"}, {"clamp", true}, {"round", false},
+              {"resolution", 8}, {"distance", distance}}),
+        inputs, render, cancellation});
+    return std::get<shade::GeometryPtr>(result.outputs.at("geometry"));
+  };
+
+  const auto inset = execute_offset(1.0);
+  require(inset && inset->path_count() == 1,
+          "convex inward Offset dropped a valid polygon");
+  auto points = inset->path_points(0);
+  std::sort(points.begin(), points.end(), [](const auto& lhs, const auto& rhs) {
+    return lhs[0] < rhs[0];
+  });
+  require(points.size() == 3 && std::abs(points[0][0] - std::sqrt(3.0)) < 2e-4 &&
+              std::abs(points[0][1] - 1.0) < 2e-4 &&
+              std::abs(points[1][0] - 5.0) < 2e-4 &&
+              std::abs(points[1][1] - (5 * std::sqrt(3.0) - 2.0)) < 2e-4 &&
+              std::abs(points[2][0] - (10.0 - std::sqrt(3.0))) < 2e-4 &&
+              std::abs(points[2][1] - 1.0) < 2e-4,
+          "convex inward Offset produced incorrect miter intersections");
+
+  const auto collapsed = execute_offset(3.0);
+  require(collapsed && collapsed->path_count() == 0,
+          "clamped Offset retained a polygon beyond its inradius");
+}
+
 void utility_and_raster_parity_test() {
   std::atomic<std::uint64_t> cancellation{0};
   shade::RenderContext render;
@@ -462,6 +500,7 @@ int main() try {
   cancellation_and_all_sinks_test();
   geometry_and_export_test();
   line_crackle_inputs_test();
+  offset_geometry_test();
   utility_and_raster_parity_test();
   field_and_mesh_parity_test();
   seeded_stability_test();

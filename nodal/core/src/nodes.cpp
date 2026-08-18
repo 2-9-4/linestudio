@@ -29,6 +29,7 @@ namespace {
 
 constexpr double kEpsilon = 1e-9;
 using Point = std::array<double, 2>;
+double polygon_area(const std::vector<Point>& points);
 
 #ifdef SHADE_HAS_CLIPPER2
 Clipper2Lib::PathD to_clipper_path(const std::vector<Point>& points) {
@@ -43,6 +44,88 @@ std::vector<Point> from_clipper_path(const Clipper2Lib::PathD& path) {
   points.reserve(path.size());
   for (const auto& point : path) points.push_back({point.x, point.y});
   return points;
+}
+
+// Clipper's robust polygon cleanup is essential for concave, outward, and
+// rounded offsets. For a convex inward miter offset, however, the raw offset
+// ring cannot self-intersect before it collapses. Constructing that ring
+// directly avoids running a complete clipping operation for every small cell.
+std::optional<std::vector<Point>> try_fast_inward_miter_offset(
+    const std::vector<Point>& points, double distance) {
+  constexpr std::size_t max_stack_points = 16;
+  constexpr double scale = 10000.0;  // Match InflatePaths precision below.
+  constexpr double inverse_scale = 1.0 / scale;
+  constexpr double max_coordinate =
+      static_cast<double>(std::numeric_limits<std::int64_t>::max()) / scale;
+  // The integer-scaled normals straddle Clipper's exact threshold by a few
+  // ulps for nominally 60-degree corners, so leave a small equivalence band.
+  constexpr double miter_cosine_limit = -0.5001;  // Miter limit 2.
+  if (points.size() < 3 || points.size() > max_stack_points ||
+      !std::isfinite(distance) || distance < 0.0 || distance > max_coordinate ||
+      polygon_area(points) <= kEpsilon)
+    return std::nullopt;
+  if (distance <= kEpsilon) return points;
+
+  std::array<Point, max_stack_points> scaled{};
+  for (std::size_t index = 0; index < points.size(); ++index) {
+    if (!std::isfinite(points[index][0]) || !std::isfinite(points[index][1]) ||
+        std::abs(points[index][0]) > max_coordinate ||
+        std::abs(points[index][1]) > max_coordinate)
+      return std::nullopt;
+    scaled[index] = {
+        static_cast<double>(std::llround(points[index][0] * scale)),
+        static_cast<double>(std::llround(points[index][1] * scale))};
+  }
+
+  std::array<Point, max_stack_points> normals{};
+  for (std::size_t index = 0; index < points.size(); ++index) {
+    const auto& current = scaled[index];
+    const auto& next = scaled[(index + 1) % points.size()];
+    const double dx = next[0] - current[0];
+    const double dy = next[1] - current[1];
+    const double length = std::hypot(dx, dy);
+    if (length <= kEpsilon) return std::nullopt;
+    normals[index] = {dy / length, -dx / length};
+  }
+
+  const double delta = -distance * scale;
+  std::vector<Point> offset;
+  offset.reserve(points.size());
+  for (std::size_t index = 0; index < points.size(); ++index) {
+    const auto previous = (index + points.size() - 1) % points.size();
+    const auto& before = normals[previous];
+    const auto& after = normals[index];
+    const double sine = after[0] * before[1] - after[1] * before[0];
+    const double cosine = after[0] * before[0] + after[1] * before[1];
+    // These are the cases where Clipper needs concavity cleanup or a square
+    // join. Leave them on the general path to preserve exact behavior.
+    if ((cosine > -0.999 && sine * delta < 0.0) ||
+        (cosine <= 0.999 && cosine <= miter_cosine_limit))
+      return std::nullopt;
+    const double divisor = cosine + 1.0;
+    if (std::abs(divisor) <= kEpsilon) return std::nullopt;
+    const double ratio = delta / divisor;
+    const Point candidate{
+        static_cast<double>(std::llround(
+            scaled[index][0] + (before[0] + after[0]) * ratio)),
+        static_cast<double>(std::llround(
+            scaled[index][1] + (before[1] + after[1]) * ratio)),
+    };
+    // A convex inset ceases to exist once any constructed intersection falls
+    // outside one of the shifted edge half-planes. Clipper would return no
+    // path in that case, so represent the collapsed result with an empty ring.
+    for (std::size_t edge = 0; edge < points.size(); ++edge) {
+      const auto& start = scaled[edge];
+      const double signed_distance =
+          -(candidate[0] - start[0]) * normals[edge][0] -
+          (candidate[1] - start[1]) * normals[edge][1];
+      if (signed_distance + 1.0 < distance * scale)
+        return std::vector<Point>{};
+    }
+    offset.push_back(
+        {candidate[0] * inverse_scale, candidate[1] * inverse_scale});
+  }
+  return offset;
 }
 
 Clipper2Lib::PathsD to_clipper_paths(const Geometry2D& geometry) {

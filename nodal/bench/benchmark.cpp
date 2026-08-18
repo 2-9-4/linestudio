@@ -3,7 +3,11 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace {
@@ -30,7 +34,63 @@ shade::GraphDocument benchmark_graph() {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+  if (argc > 1) {
+    std::ifstream input{std::filesystem::path(argv[1])};
+    if (!input) {
+      std::cerr << "cannot open flow: " << argv[1] << '\n';
+      return EXIT_FAILURE;
+    }
+    shade::Json json;
+    input >> json;
+    const auto graph = shade::GraphDocument::from_json(json);
+    const std::string sink = argc > 2 ? argv[2] : graph.selected_output;
+    const int sample_count = argc > 3 ? std::max(1, std::atoi(argv[3])) : 20;
+    if (sink.empty()) {
+      std::cerr << "flow has no selected output; pass a sink node id\n";
+      return EXIT_FAILURE;
+    }
+
+    std::vector<double> totals;
+    std::unordered_map<std::string, std::vector<double>> node_samples;
+    for (int sample = 0; sample < sample_count; ++sample) {
+      shade::Runtime runtime({1, 512ULL * 1024ULL * 1024ULL});
+      if (!runtime.load_graph(graph).empty()) return EXIT_FAILURE;
+      runtime.set_active_sinks({sink});
+      shade::RenderContext context;
+      context.revision = 1;
+      const auto started = std::chrono::steady_clock::now();
+      const auto result = runtime.evaluate(context);
+      totals.push_back(std::chrono::duration<double, std::milli>(
+                           std::chrono::steady_clock::now() - started)
+                           .count());
+      if (result.cancelled) return EXIT_FAILURE;
+      for (const auto& timing : result.timings)
+        node_samples[timing.node_id].push_back(timing.milliseconds);
+    }
+    const auto median = [](std::vector<double> values) {
+      std::sort(values.begin(), values.end());
+      return values[values.size() / 2];
+    };
+    std::vector<std::pair<std::string, double>> node_medians;
+    for (auto& [node, samples] : node_samples)
+      node_medians.emplace_back(node, median(std::move(samples)));
+    std::sort(node_medians.begin(), node_medians.end(),
+              [](const auto& lhs, const auto& rhs) {
+                return lhs.second > rhs.second;
+              });
+    std::cout << "{\"benchmark\":\"flow\",\"samples\":" << totals.size()
+              << ",\"medianMilliseconds\":" << median(std::move(totals))
+              << ",\"nodeMedians\":{";
+    for (std::size_t index = 0; index < node_medians.size(); ++index) {
+      if (index) std::cout << ',';
+      std::cout << '\"' << node_medians[index].first << "\":"
+                << node_medians[index].second;
+    }
+    std::cout << "}}\n";
+    return EXIT_SUCCESS;
+  }
+
   shade::Runtime runtime;
   const auto diagnostics = runtime.load_graph(benchmark_graph());
   if (!diagnostics.empty()) return EXIT_FAILURE;

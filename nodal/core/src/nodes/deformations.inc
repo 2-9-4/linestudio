@@ -119,6 +119,14 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
           ? std::abs(local_distance) *
                 (1.0 - std::cos(std::numbers::pi / (2.0 * resolution)))
           : 0.0;
+      if (clamp && !round && source->path_closed(path)) {
+        if (auto fast_offset =
+                try_fast_inward_miter_offset(points, local_distance)) {
+          if (!fast_offset->empty())
+            result->add_polyline(*fast_offset, true, source->path_style(path));
+          continue;
+        }
+      }
       // The legacy offset uses a left-hand edge normal, so the same numeric
       // distance changes sign when polygon winding changes. Clipper's delta is
       // orientation-independent for closed polygons.

@@ -13,6 +13,7 @@ cmake --preset native-release
 cmake --build --preset native-release
 ctest --test-dir build/native-release --output-on-failure
 build/native-release/shade_benchmark
+build/native-release/shade_benchmark flows/videos-double-tri.shade.json n5 50
 
 cd web
 npm ci
