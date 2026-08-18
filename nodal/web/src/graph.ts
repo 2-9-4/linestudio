@@ -62,8 +62,16 @@ function genericBinding(document: GraphDocument, nodeId: string): ValueType {
 export function connectionAllowed(document: GraphDocument, connection: ConnectionCandidate): boolean {
   const { source, sourceHandle, target, targetHandle } = connection;
   if (!source || !target || !sourceHandle || !targetHandle || source === target) return false;
-  const sourceDocument = document.nodes.find((node) => node.id === source);
-  const targetDocument = document.nodes.find((node) => node.id === target);
+  // A new wire to an occupied input is an atomic replacement. Validate types,
+  // generic bindings, and cycles against the graph after removing that input's
+  // current wire.
+  const candidateDocument: GraphDocument = {
+    ...document,
+    edges: document.edges.filter((edge) =>
+      edge.to.node !== target || edge.to.port !== targetHandle),
+  };
+  const sourceDocument = candidateDocument.nodes.find((node) => node.id === source);
+  const targetDocument = candidateDocument.nodes.find((node) => node.id === target);
   const sourcePort = sourceDocument && catalogByType.get(sourceDocument.type)?.outputs.find(
     (port) => port.key === sourceHandle,
   );
@@ -72,13 +80,12 @@ export function connectionAllowed(document: GraphDocument, connection: Connectio
   );
   if (!sourcePort || !targetPort) return false;
 
-  let sourceType = resolvedOutputType(document, source, sourceHandle);
+  let sourceType = resolvedOutputType(candidateDocument, source, sourceHandle);
   let targetType = targetPort.type;
-  const sourceBinding = sourceType === 'Generic' ? genericBinding(document, source) : sourceType;
-  const targetBinding = targetType === 'Generic' ? genericBinding(document, target) : targetType;
+  const sourceBinding = sourceType === 'Generic' ? genericBinding(candidateDocument, source) : sourceType;
+  const targetBinding = targetType === 'Generic' ? genericBinding(candidateDocument, target) : targetType;
   if (sourceBinding !== 'Generic') sourceType = sourceBinding;
   if (targetBinding !== 'Generic') targetType = targetBinding;
   if (!typesCompatible(sourceType, targetType)) return false;
-  if (document.edges.some((edge) => edge.to.node === target && edge.to.port === targetHandle)) return false;
-  return !hasPath(document, target, source);
+  return !hasPath(candidateDocument, target, source);
 }

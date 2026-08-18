@@ -1,5 +1,6 @@
 import {
   Background,
+  ConnectionLineType,
   Controls,
   MiniMap,
   ReactFlow,
@@ -37,14 +38,17 @@ function cloneGraph(document: GraphDocument): GraphDocument {
   return structuredClone(document);
 }
 
-function flowEdge(edge: GraphEdgeDocument): Edge {
+function flowEdge(edge: GraphEdgeDocument, selected: boolean): Edge {
   return {
     id: edge.id,
     source: edge.from.node,
     sourceHandle: edge.from.port,
     target: edge.to.node,
     targetHandle: edge.to.port,
-    type: 'smoothstep',
+    type: 'default',
+    selected,
+    reconnectable: true,
+    interactionWidth: 20,
   };
 }
 
@@ -69,6 +73,7 @@ export default function App() {
   const paletteSearch = useRef<HTMLInputElement>(null);
   const copiedSubgraph = useRef<{ nodes: GraphNodeDocument[]; edges: GraphEdgeDocument[] } | undefined>(undefined);
   const dragStartDocument = useRef<GraphDocument | undefined>(undefined);
+  const reconnectSuccessful = useRef(true);
 
   const [document, setDocumentState] = useState(documentRef.current);
   const [evaluation, setEvaluation] = useState<EvaluationEvent>();
@@ -78,6 +83,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(true);
   const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());
+  const [selectedEdgeIds, setSelectedEdgeIds] = useState<Set<string>>(new Set());
   const [nodeMeasurements, setNodeMeasurements] = useState(new Map<string, {
     type: string;
     width: number;
@@ -229,7 +235,8 @@ export default function App() {
     }];
   }), [changeParameter, diagnosticsByNode, document.nodes, nodeMeasurements, runningNodes, selectedNodeIds, timings]);
 
-  const flowEdges = useMemo(() => document.edges.map(flowEdge), [document.edges]);
+  const flowEdges = useMemo(() => document.edges.map((edge) =>
+    flowEdge(edge, selectedEdgeIds.has(edge.id))), [document.edges, selectedEdgeIds]);
 
   const connectionValid = useCallback<IsValidConnection>(({ source, sourceHandle, target, targetHandle }) => {
     return connectionAllowed(documentRef.current, {
@@ -298,8 +305,9 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [commitStructural, selectedNodeIds]);
 
-  const onSelectionChange = useCallback(({ nodes }: OnSelectionChangeParams) => {
+  const onSelectionChange = useCallback(({ nodes, edges }: OnSelectionChangeParams) => {
     setSelectedNodeIds(new Set(nodes.map((node) => node.id)));
+    setSelectedEdgeIds(new Set(edges.map((edge) => edge.id)));
   }, []);
 
   const onMoveEnd = useCallback((_event: MouseEvent | TouchEvent | null, viewport: Viewport) => {
@@ -323,6 +331,8 @@ export default function App() {
   const onConnect = useCallback((connection: Connection) => {
     if (!connectionValid(connection) || !connection.sourceHandle || !connection.targetHandle) return;
     const next = cloneGraph(documentRef.current);
+    next.edges = next.edges.filter((edge) =>
+      edge.to.node !== connection.target || edge.to.port !== connection.targetHandle);
     next.edges.push({
       id: crypto.randomUUID(),
       from: { node: connection.source, port: connection.sourceHandle },
@@ -330,6 +340,36 @@ export default function App() {
     });
     commitStructural(next);
   }, [commitStructural, connectionValid]);
+
+  const onReconnect = useCallback((oldEdge: Edge, connection: Connection) => {
+    if (!connection.sourceHandle || !connection.targetHandle) return;
+    const current = documentRef.current;
+    const withoutOld = cloneGraph(current);
+    withoutOld.edges = withoutOld.edges.filter((edge) => edge.id !== oldEdge.id);
+    if (!connectionAllowed(withoutOld, {
+      source: connection.source,
+      sourceHandle: connection.sourceHandle,
+      target: connection.target,
+      targetHandle: connection.targetHandle,
+    })) return;
+    withoutOld.edges = withoutOld.edges.filter((edge) =>
+      edge.to.node !== connection.target || edge.to.port !== connection.targetHandle);
+    withoutOld.edges.push({
+      id: oldEdge.id,
+      from: { node: connection.source, port: connection.sourceHandle },
+      to: { node: connection.target, port: connection.targetHandle },
+    });
+    reconnectSuccessful.current = true;
+    commitStructural(withoutOld);
+  }, [commitStructural]);
+
+  const removeEdges = useCallback((edgeIds: Set<string>) => {
+    if (!edgeIds.size) return;
+    const next = cloneGraph(documentRef.current);
+    next.edges = next.edges.filter((edge) => !edgeIds.has(edge.id));
+    setSelectedEdgeIds(new Set());
+    commitStructural(next);
+  }, [commitStructural]);
 
   const onNodesChange = useCallback((changes: NodeChange<EditorNode>[]) => {
     const next = cloneGraph(documentRef.current);
@@ -372,12 +412,21 @@ export default function App() {
   }, [commitStructural, setDocument]);
 
   const onEdgesChange = useCallback((changes: EdgeChange[]) => {
+    const selected = changes.filter((change) => change.type === 'select');
+    if (selected.length) {
+      setSelectedEdgeIds((current) => {
+        const next = new Set(current);
+        for (const change of selected) {
+          if (change.type !== 'select') continue;
+          if (change.selected) next.add(change.id);
+          else next.delete(change.id);
+        }
+        return next;
+      });
+    }
     const removed = new Set(changes.filter((change) => change.type === 'remove').map((change) => change.id));
-    if (!removed.size) return;
-    const next = cloneGraph(documentRef.current);
-    next.edges = next.edges.filter((edge) => !removed.has(edge.id));
-    commitStructural(next);
-  }, [commitStructural]);
+    removeEdges(removed);
+  }, [removeEdges]);
 
   const addNode = useCallback((type: string) => {
     const descriptor = catalogByType.get(type);
@@ -686,11 +735,23 @@ export default function App() {
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
+            onReconnect={onReconnect}
+            onReconnectStart={() => { reconnectSuccessful.current = false; }}
+            onReconnectEnd={(_event, edge) => {
+              if (!reconnectSuccessful.current) removeEdges(new Set([edge.id]));
+              reconnectSuccessful.current = true;
+            }}
+            onEdgeDoubleClick={(event, edge) => {
+              event.preventDefault();
+              removeEdges(new Set([edge.id]));
+            }}
             onSelectionChange={onSelectionChange}
             onMoveEnd={onMoveEnd}
             onNodeDragStart={onNodeDragStart}
             onNodeDragStop={onNodeDragStop}
             isValidConnection={connectionValid}
+            connectionLineType={ConnectionLineType.Bezier}
+            edgesReconnectable
             defaultViewport={document.ui.viewport}
             deleteKeyCode={['Backspace', 'Delete']}
             minZoom={0.1}

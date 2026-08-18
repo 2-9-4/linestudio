@@ -21,13 +21,26 @@ describe('typed graph connections', () => {
     })).toBe(false);
   });
 
-  it('rejects cycles and occupied inputs', () => {
+  it('rejects cycles', () => {
     const document = graph([node('a', 'util/Reroute'), node('b', 'util/Reroute')], [{
       id: 'a-b', from: { node: 'a', port: 'output' }, to: { node: 'b', port: 'input' },
     }]);
     expect(connectionAllowed(document, {
       source: 'b', sourceHandle: 'output', target: 'a', targetHandle: 'input',
     })).toBe(false);
+  });
+
+  it('allows a compatible wire to replace an occupied input', () => {
+    const document = graph([
+      node('line-a', 'generate/Line'), node('line-b', 'generate/Line'),
+      node('rotate', 'deform/Rotate'),
+    ], [{
+      id: 'a-rotate', from: { node: 'line-a', port: 'geometry' },
+      to: { node: 'rotate', port: 'geometry' },
+    }]);
+    expect(connectionAllowed(document, {
+      source: 'line-b', sourceHandle: 'geometry', target: 'rotate', targetHandle: 'geometry',
+    })).toBe(true);
   });
 
   it('unifies generic switch inputs to one concrete type', () => {
