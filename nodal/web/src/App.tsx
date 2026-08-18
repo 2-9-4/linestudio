@@ -10,7 +10,7 @@ import {
   type EdgeChange,
   type IsValidConnection,
   type NodeChange,
-  type OnSelectionChangeParams,
+  type NodeMouseHandler,
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
@@ -20,7 +20,7 @@ import { NodeCard, type EditorNode } from './components/NodeCard';
 import { Preview } from './components/Preview';
 import { defaultGraph } from './defaultGraph';
 import { downloadGraph, downloadRuntimeArchive, downloadRuntimeValue } from './export';
-import { connectionAllowed } from './graph';
+import { connectionAllowed, expandSelectionByConnections } from './graph';
 import { RuntimeClient } from './runtime/client';
 import type {
   Diagnostic,
@@ -271,6 +271,11 @@ export default function App() {
       });
   }, [acceptEvaluation, remember, setDocument]);
 
+  const expandSelection = useCallback(() => {
+    setSelectedNodeIds((current) => expandSelectionByConnections(documentRef.current, current));
+    setSelectedEdgeIds(new Set());
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -279,6 +284,11 @@ export default function App() {
         event.preventDefault();
         setPaletteOpen(true);
         requestAnimationFrame(() => paletteSearch.current?.focus());
+        return;
+      }
+      if (event.key.toLowerCase() === 'e' && !editing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        expandSelection();
         return;
       }
       if (editing || !(event.ctrlKey || event.metaKey)) return;
@@ -310,18 +320,24 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [commitStructural, selectedNodeIds]);
-
-  const onSelectionChange = useCallback(({ nodes, edges }: OnSelectionChangeParams) => {
-    setSelectedNodeIds(new Set(nodes.map((node) => node.id)));
-    setSelectedEdgeIds(new Set(edges.map((edge) => edge.id)));
-  }, []);
+  }, [commitStructural, expandSelection, selectedNodeIds]);
 
   const onMoveEnd = useCallback((_event: MouseEvent | TouchEvent | null, viewport: Viewport) => {
     const next = cloneGraph(documentRef.current);
     next.ui.viewport = viewport;
     setDocument(next);
   }, [setDocument]);
+
+  const onNodeClick = useCallback<NodeMouseHandler<EditorNode>>((event, node) => {
+    setSelectedNodeIds((current) => {
+      if (!event.metaKey && !event.ctrlKey) return new Set([node.id]);
+      const next = new Set(current);
+      if (next.has(node.id)) next.delete(node.id);
+      else next.add(node.id);
+      return next;
+    });
+    setSelectedEdgeIds(new Set());
+  }, []);
 
   const onNodeDragStart = useCallback(() => {
     dragStartDocument.current = cloneGraph(documentRef.current);
@@ -656,6 +672,9 @@ export default function App() {
         <button onClick={() => downloadGraph(JSON.stringify(document, null, 2))}>Save Flow</button>
         <button onClick={() => fileInput.current?.click()}>Load Flow</button>
         <button onClick={() => void exportSelected()} disabled={!previewValue}>Export Selected</button>
+        <button onClick={expandSelection} title="Select every node directly connected to the current selection (E)">
+          Expand Selection (E)
+        </button>
         <button onClick={() => void exportAll()} disabled={!outputNodes.length}>Export All</button>
         <button onClick={() => void exportAnimation()} disabled={!document.ui.selectedOutput}>Export Animation</button>
         <button onClick={() => void exportVariations()} disabled={!document.ui.selectedOutput}>Export Variations</button>
@@ -752,12 +771,15 @@ export default function App() {
               event.preventDefault();
               removeEdges(new Set([edge.id]));
             }}
-            onSelectionChange={onSelectionChange}
             onMoveEnd={onMoveEnd}
             onNodeDragStart={onNodeDragStart}
             onNodeDragStop={onNodeDragStop}
+            onNodeClick={onNodeClick}
             isValidConnection={connectionValid}
             connectionLineType={ConnectionLineType.Bezier}
+            multiSelectionKeyCode={['Meta', 'Control']}
+            selectionKeyCode="Shift"
+            selectNodesOnDrag={false}
             edgesReconnectable
             defaultViewport={document.ui.viewport}
             deleteKeyCode={['Backspace', 'Delete']}

@@ -263,6 +263,9 @@ bool point_in_polygon(const Point& point, const std::vector<Point>& polygon) {
 
 std::vector<Point> clip_halfplane(const std::vector<Point>& polygon, double nx,
                                   double ny, double constant);
+bool clip_halfplane_reusing(std::vector<Point>& polygon,
+                            std::vector<Point>& scratch, double nx, double ny,
+                            double constant);
 
 bool fitness_passes(const FitnessPredicate& predicate,
                     const std::vector<Point>& polygon) {
@@ -335,21 +338,93 @@ std::vector<std::vector<Point>> voronoi_cells(
     const NodeExecutionContext& context) {
   std::vector<std::vector<Point>> cells;
   cells.resize(sites.size());
+  std::vector<Point> scratch;
+  const auto capacity = boundary.size() + sites.size();
+  scratch.reserve(capacity);
   for (std::size_t i = 0; i < sites.size() && !context.cancelled(); ++i) {
-    auto cell = boundary;
+    std::vector<Point> cell;
+    // A convex cell can gain at most one vertex for each clipping plane. Keep
+    // two reusable buffers so the all-pairs loop does not allocate a new
+    // polygon for every site comparison.
+    cell.reserve(capacity);
+    cell.insert(cell.end(), boundary.begin(), boundary.end());
+    double radius_squared = 0.0;
+    const auto update_radius = [&]() {
+      radius_squared = 0.0;
+      for (const auto& point : cell) {
+        const double dx = point[0] - sites[i][0];
+        const double dy = point[1] - sites[i][1];
+        radius_squared = std::max(radius_squared, dx * dx + dy * dy);
+      }
+    };
+    update_radius();
     for (std::size_t j = 0; j < sites.size() && cell.size() >= 3; ++j) {
       if (i == j) continue;
       // Points closer to site i than site j lie on the <= side of this
       // perpendicular bisector.
       const double nx = sites[j][0] - sites[i][0];
       const double ny = sites[j][1] - sites[i][1];
+      // If the other site is more than twice the cell's maximum radius from
+      // this site, its bisector cannot intersect the cell (triangle
+      // inequality). A small margin keeps the shortcut conservative near a
+      // tangency despite floating-point rounding.
+      const double site_distance_squared = nx * nx + ny * ny;
+      if (site_distance_squared > radius_squared * 4.000000000004) continue;
       const double constant = (sites[j][0] * sites[j][0] + sites[j][1] * sites[j][1] -
                                sites[i][0] * sites[i][0] - sites[i][1] * sites[i][1]) * 0.5;
-      cell = clip_halfplane(cell, nx, ny, constant);
+      if (clip_halfplane_reusing(cell, scratch, nx, ny, constant))
+        update_radius();
     }
     if (cell.size() >= 3) cells[i] = std::move(cell);
   }
   return cells;
+}
+
+bool clip_halfplane_reusing(std::vector<Point>& polygon,
+                            std::vector<Point>& scratch, double nx, double ny,
+                            double constant) {
+  if (polygon.empty()) return false;
+
+  // Once nearby bisectors have bounded a cell, most remaining planes do not
+  // intersect it. Detect that common case without copying any vertices.
+  bool any_inside = false;
+  bool any_outside = false;
+  for (const auto& point : polygon) {
+    if (point[0] * nx + point[1] * ny - constant <= kEpsilon)
+      any_inside = true;
+    else
+      any_outside = true;
+    if (any_inside && any_outside) break;
+  }
+  if (!any_outside) return false;
+  if (!any_inside) {
+    polygon.clear();
+    return true;
+  }
+
+  scratch.clear();
+  auto previous = polygon.back();
+  auto previous_value = previous[0] * nx + previous[1] * ny - constant;
+  bool previous_inside = previous_value <= kEpsilon;
+  for (const auto& current : polygon) {
+    const auto current_value = current[0] * nx + current[1] * ny - constant;
+    const bool current_inside = current_value <= kEpsilon;
+    if (current_inside != previous_inside) {
+      const double dx = current[0] - previous[0];
+      const double dy = current[1] - previous[1];
+      const double denominator = dx * nx + dy * ny;
+      if (std::abs(denominator) > kEpsilon) {
+        const double t = (constant - previous[0] * nx - previous[1] * ny) /
+                         denominator;
+        scratch.push_back({previous[0] + dx * t, previous[1] + dy * t});
+      }
+    }
+    if (current_inside) scratch.push_back(current);
+    previous = current;
+    previous_inside = current_inside;
+  }
+  polygon.swap(scratch);
+  return true;
 }
 
 bool cells_adjacent(const std::vector<Point>& a, const std::vector<Point>& b) {

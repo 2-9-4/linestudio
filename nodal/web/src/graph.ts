@@ -8,6 +8,19 @@ export interface ConnectionCandidate {
   targetHandle: string | null;
 }
 
+/** Adds every node directly connected to the current selection. */
+export function expandSelectionByConnections(
+  document: GraphDocument,
+  selectedNodeIds: ReadonlySet<string>,
+): Set<string> {
+  const expanded = new Set(selectedNodeIds);
+  for (const edge of document.edges) {
+    if (selectedNodeIds.has(edge.from.node)) expanded.add(edge.to.node);
+    if (selectedNodeIds.has(edge.to.node)) expanded.add(edge.from.node);
+  }
+  return expanded;
+}
+
 export function hasPath(document: GraphDocument, from: string, to: string): boolean {
   const adjacency = new Map<string, string[]>();
   for (const edge of document.edges) {

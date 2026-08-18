@@ -43,6 +43,34 @@ test('save, load, edit, undo, redo, and SVG export', async ({ page }) => {
   expect((await exported).suggestedFilename()).toBe('e2e.svg');
 });
 
+test('E expands a node selection and the selected nodes drag together', async ({ page }) => {
+  await loadGraph(page, outputGraph);
+  const line = page.locator('.react-flow__node[data-id="line"]');
+  const output = page.locator('.react-flow__node[data-id="output"]');
+
+  await line.locator('.node-card').click({ position: { x: 20, y: 16 } });
+  await expect(line).toHaveClass(/selected/);
+  await page.keyboard.press('e');
+  await expect(line.locator('.node-card')).toHaveClass(/selected/);
+  await expect(output.locator('.node-card')).toHaveClass(/selected/);
+
+  const lineBefore = await line.boundingBox();
+  const outputBefore = await output.boundingBox();
+  expect(lineBefore).not.toBeNull();
+  expect(outputBefore).not.toBeNull();
+  await page.mouse.move(lineBefore!.x + 20, lineBefore!.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(lineBefore!.x + 50, lineBefore!.y + 16, { steps: 10 });
+  await page.mouse.up();
+
+  const lineAfter = await line.boundingBox();
+  const outputAfter = await output.boundingBox();
+  const lineDelta = lineAfter!.x - lineBefore!.x;
+  const outputDelta = outputAfter!.x - outputBefore!.x;
+  expect(lineDelta).toBeGreaterThan(20);
+  expect(Math.abs(outputDelta - lineDelta)).toBeLessThan(2);
+});
+
 test('search, timeline, variation, all-output ZIP, and animation ZIP', async ({ page }) => {
   await page.keyboard.press('/');
   const search = page.getByLabel('Search nodes');

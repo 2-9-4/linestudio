@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { connectionAllowed } from './graph';
+import { connectionAllowed, expandSelectionByConnections } from './graph';
 import type { GraphDocument, GraphNodeDocument } from './types';
 
 const node = (id: string, type: string): GraphNodeDocument => ({
@@ -52,5 +52,23 @@ describe('typed graph connections', () => {
     expect(connectionAllowed(document, {
       source: 'float', sourceHandle: 'value', target: 'switch', targetHandle: 'b',
     })).toBe(false);
+  });
+});
+
+describe('selection expansion', () => {
+  it('adds only directly connected nodes in either direction', () => {
+    const document = graph([
+      node('a', 'util/Reroute'), node('b', 'util/Reroute'),
+      node('c', 'util/Reroute'), node('branch', 'util/Reroute'),
+    ], [
+      { id: 'a-b', from: { node: 'a', port: 'output' }, to: { node: 'b', port: 'input' } },
+      { id: 'b-c', from: { node: 'b', port: 'output' }, to: { node: 'c', port: 'input' } },
+      { id: 'b-branch', from: { node: 'b', port: 'output' }, to: { node: 'branch', port: 'input' } },
+    ]);
+
+    expect(expandSelectionByConnections(document, new Set(['b'])))
+      .toEqual(new Set(['a', 'b', 'c', 'branch']));
+    expect(expandSelectionByConnections(document, new Set(['a'])))
+      .toEqual(new Set(['a', 'b']));
   });
 });
