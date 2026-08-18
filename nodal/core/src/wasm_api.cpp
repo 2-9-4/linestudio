@@ -74,8 +74,13 @@ shade::Json value_json(const shade::Value& value) {
             {"pixels", (*image)->pixels}};
   }
   if (const auto* mesh = std::get_if<shade::MeshPtr>(&value); mesh && *mesh) {
+    auto materials = shade::Json::array();
+    for (const auto& material : (*mesh)->materials)
+      materials.push_back(material.to_hex());
     return {{"kind", "mesh"}, {"positions", (*mesh)->positions},
-            {"normals", (*mesh)->normals}, {"indices", (*mesh)->indices}};
+            {"normals", (*mesh)->normals}, {"indices", (*mesh)->indices},
+            {"materialIds", (*mesh)->material_ids},
+            {"materials", std::move(materials)}};
   }
   if (const auto* number = std::get_if<double>(&value)) return {{"kind", "float"}, {"value", *number}};
   if (const auto* integer = std::get_if<std::int32_t>(&value)) return {{"kind", "integer"}, {"value", *integer}};

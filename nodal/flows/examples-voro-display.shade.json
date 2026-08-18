@@ -209,7 +209,9 @@
         "x": 3274,
         "y": 538
       },
-      "parameters": {}
+      "parameters": {
+        "count": 2
+      }
     },
     {
       "id": "n72",

@@ -277,9 +277,9 @@
         "y": 158
       },
       "parameters": {
-        "frequency": -10.6,
+        "frequency": 10,
         "amplitude": 11.3,
-        "seed": 10
+        "seed": 42
       }
     }
   ],

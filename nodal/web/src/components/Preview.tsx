@@ -122,9 +122,15 @@ function MeshPreview({ value }: { value: MeshValue }) {
         geometry.setAttribute('normal', new THREE.Float32BufferAttribute(value.normals, 3));
       else geometry.computeVertexNormals();
       geometry.setIndex(value.indices);
+      const materials = (value.materials.length ? value.materials : ['#a7e8bd']).map(
+        (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.7 }),
+      );
+      for (let triangle = 0; triangle < value.indices.length / 3; triangle += 1) {
+        const material = Math.min(value.materialIds[triangle] ?? 0, materials.length - 1);
+        geometry.addGroup(triangle * 3, 3, material);
+      }
       geometry.computeBoundingSphere();
-      const material = new THREE.MeshStandardMaterial({ color: '#a7e8bd', roughness: 0.7 });
-      const mesh = new THREE.Mesh(geometry, material);
+      const mesh = new THREE.Mesh(geometry, materials);
       scene.add(mesh);
       scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 2.5));
       const sphere = geometry.boundingSphere;
@@ -152,7 +158,7 @@ function MeshPreview({ value }: { value: MeshValue }) {
         cancelAnimationFrame(frame);
         observer.disconnect();
         geometry.dispose();
-        material.dispose();
+        for (const material of materials) material.dispose();
         renderer.dispose();
         renderer.domElement.remove();
       };

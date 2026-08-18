@@ -35,7 +35,7 @@ const legacyLayouts = new Map(Object.entries({
   'util/SeedVariations': ['base', 'count', 'step', null],
   'util/Switch': ['which'],
   'generate/TriSubdiv': ['width', 'height', 'base_size', 'max_level', 'stroke', 'stroke_width', 'cx', 'cy', 'pattern'],
-  'deform/LineCrackle': ['frequency', 'amplitude', 'seed'],
+  'deform/LineCrackle': [null, null, null],
   'color/CellColors': ['colors', 'seed', 'mode'],
   'deform/Offset': ['mode', 'clamp', 'round', 'resolution', 'distance'],
   'deform/TopoRound': ['mode', 'resolution', 'radius'],
@@ -43,10 +43,13 @@ const legacyLayouts = new Map(Object.entries({
 
 function translateLegacyValue(type, key, value) {
   if (type === 'util/Math' && key === 'operation') {
-    return ({ '+': 'add', '-': 'subtract', '*': 'multiply', '/': 'divide',
+    return ({ '+': 'add', '-': 'subtract', '*': 'multiply', '/': 'divide', '%': 'modulo',
       '^': 'power', min: 'min', max: 'max' })[value] ?? 'add';
   }
   if (type === 'util/Switch' && key === 'which') return value === 'B' ? 1 : 0;
+  if (type === '3d/Boolean3D' && key === 'operation') {
+    return ({ subtract: 'difference', intersect: 'intersection' })[value] ?? value;
+  }
   if (type === 'deform/Offset' && (key === 'clamp' || key === 'round')) return Boolean(value);
   return value;
 }
@@ -118,6 +121,14 @@ function portFlow(input, relativeName) {
       layout = values.length === 2
         ? ['mode', 'distance']
         : ['mode', 'clamp', 'distance'];
+    }
+    // Legacy Line Crackle stored [jitter_min, jitter_max, segment]. The C++
+    // schema expresses sampling density as samples per 100 coordinate units,
+    // uses jitter_max as amplitude, and adds an independent procedural seed.
+    if (legacy.type === 'deform/LineCrackle') {
+      parameters.frequency = 100 / Math.max(0.01, Number(values[2] ?? 6));
+      parameters.amplitude = values[1] ?? parameters.amplitude;
+      parameters.seed = 42;
     }
     layout.forEach((key, index) => {
       const value = values[index];

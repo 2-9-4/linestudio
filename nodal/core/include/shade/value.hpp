@@ -69,6 +69,7 @@ enum class FieldOpcode : std::uint8_t {
   Radial,
   Perlin2D,
   Perlin3D,
+  Flame,
   Gamma,
   Log,
   Invert,

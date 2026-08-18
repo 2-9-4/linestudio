@@ -342,6 +342,89 @@ void line_crackle_inputs_test() {
           "Line Crackle fallback noise ignored seed");
 }
 
+void utility_and_raster_parity_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  render.variation_index = 9;
+
+  const auto variation = shade::execute_node({
+      node("variation", "util/SeedVariations",
+           {{"base", 10}, {"count", 3}, {"step", 5}}),
+      {}, render, cancellation});
+  require(std::get<std::int32_t>(variation.outputs.at("value")) == 20,
+          "Seed Variations did not clamp the render index to its count");
+
+  const auto modulo = shade::execute_node({
+      node("math", "util/Math", {{"operation", "modulo"}, {"a", 5.5}, {"b", 2.0}}),
+      {}, render, cancellation});
+  require(std::abs(std::get<double>(modulo.outputs.at("result")) - 1.5) < 1e-9,
+          "Float Math modulo did not match the legacy operation");
+
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  geometry->add_polyline({{0, 0}, {1, 0}, {2, 0}}, false, {});
+  const shade::InputMap filter_inputs{
+      {"geometry", std::const_pointer_cast<const shade::Geometry2D>(geometry)}};
+  const auto filtered = shade::execute_node({
+      node("filter", "util/FilterMergeSegments", {{"minimum", 5.0}}),
+      filter_inputs, render, cancellation});
+  const auto filtered_geometry = std::get<shade::GeometryPtr>(filtered.outputs.at("geometry"));
+  require(filtered_geometry->path_points(0).size() == 2 &&
+              std::abs(filtered_geometry->path_points(0).back()[0] - 2.0) < 1e-9,
+          "Filter Merge Segments dropped an open path endpoint");
+
+  const shade::InputMap raster_inputs{{"field", constant_field(0.5)}};
+  const auto raster = shade::execute_node({
+      node("png", "output/GradientPNG",
+           {{"width", 10}, {"height", 4}, {"scale", 2.0}}),
+      raster_inputs, render, cancellation});
+  const auto image = std::get<shade::ImagePtr>(raster.outputs.at("image"));
+  require(image && image->width == 20 && image->height == 8,
+          "Gradient PNG ignored its output scale");
+}
+
+void field_and_mesh_parity_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+
+  const auto noise_at = [&](double time) {
+    const auto result = shade::execute_node({
+        node("noise", "gradient/PerlinNoise3D",
+             {{"seed", 17}, {"noise_scale", 30.0}, {"time_scale", 1.0},
+              {"time", time}, {"octaves", 2}, {"persistence", 0.5},
+              {"lacunarity", 2.0}}),
+        {}, render, cancellation});
+    return std::get<shade::FieldPtr>(result.outputs.at("field"))->sample(13.25, 27.5);
+  };
+  require(std::abs(noise_at(0.0) - noise_at(1.0)) > 1e-6,
+          "Perlin Noise 3D lost its captured time coordinate");
+
+  const shade::InputMap remap_inputs{{"input", constant_field(2.0)}};
+  const auto remapped = shade::execute_node({
+      node("remap", "gradient/Remap",
+           {{"input_min", 0.0}, {"input_max", 1.0},
+            {"output_min", 0.0}, {"output_max", 10.0}}),
+      remap_inputs, render, cancellation});
+  const auto remapped_field = std::get<shade::FieldPtr>(remapped.outputs.at("output"));
+  require(std::abs(remapped_field->sample(0, 0) - 20.0) < 1e-9,
+          "Gradient Remap incorrectly clamped legacy extrapolation");
+
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  geometry->add_polyline({{0, 0}, {10, 0}, {0, 10}}, true, {});
+  const shade::InputMap mesh_inputs{
+      {"geometry", std::const_pointer_cast<const shade::Geometry2D>(geometry)}};
+  const auto extruded = shade::execute_node({
+      node("extrude", "3d/Extrude3D",
+           {{"base_height", 2.0}, {"max_height", 2.0}, {"color", "#123456"}}),
+      mesh_inputs, render, cancellation});
+  const auto mesh = std::get<shade::MeshPtr>(extruded.outputs.at("mesh"));
+  require(mesh && mesh->materials.size() == 1 &&
+              mesh->materials.front().to_hex() == "#123456" &&
+              mesh->material_ids.size() == mesh->indices.size() / 3,
+          "Extrude 3D did not preserve per-triangle material metadata");
+}
+
 void seeded_stability_test() {
   shade::GraphDocument graph;
   graph.graph_id = "seed-stability";
@@ -379,6 +462,8 @@ int main() try {
   cancellation_and_all_sinks_test();
   geometry_and_export_test();
   line_crackle_inputs_test();
+  utility_and_raster_parity_test();
+  field_and_mesh_parity_test();
   seeded_stability_test();
   std::cout << "all shade core tests passed\n";
   return EXIT_SUCCESS;

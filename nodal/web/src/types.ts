@@ -96,6 +96,8 @@ export interface MeshValue {
   positions: number[];
   normals: number[];
   indices: number[];
+  materialIds: number[];
+  materials: string[];
 }
 
 export interface GeometryStyleValue {

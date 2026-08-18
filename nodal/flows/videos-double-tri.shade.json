@@ -474,7 +474,11 @@
         "seed": 42,
         "scale": 637,
         "stretch": 3,
-        "octaves": 1
+        "rise_speed": 1,
+        "time": 0,
+        "octaves": 5,
+        "persistence": 1,
+        "lacunarity": 1.8
       }
     },
     {
@@ -863,7 +867,7 @@
       },
       "to": {
         "node": "n88",
-        "port": "seed"
+        "port": "time"
       }
     },
     {

@@ -129,12 +129,15 @@ NodeCatalog::NodeCatalog() {
       {port("time", VT::Float64, true)}, {port("field", VT::ScalarField2D)}));
   nodes_.push_back(n("gradient/FlameNoise", "Flame Noise",
       {p("seed", PK::Integer, "42"), p("scale", PK::Float, "100", 0.001),
-       p("stretch", PK::Float, "3", 0.01), p("octaves", PK::Integer, "4", 1.0)}, {},
+       p("stretch", PK::Float, "3", 0.01), p("rise_speed", PK::Float, "80", 0.0),
+       p("time", PK::Float, "0"), p("octaves", PK::Integer, "5", 1.0),
+       p("persistence", PK::Float, "0.45", 0.0, 1.0),
+       p("lacunarity", PK::Float, "2.2", 1.0)}, {},
       {port("field", VT::ScalarField2D)}));
   for (const auto& [type, title, parameters] : std::vector<std::tuple<std::string, std::string, std::vector<ParameterDescriptor>>>{
            {"gradient/Gamma", "Gamma", {p("gamma", PK::Float, "1.2")}},
            {"gradient/Log", "Log", {p("base", PK::Float, "2", 1.0001), p("amplitude", PK::Float, "1")}},
-           {"gradient/Sine", "Sine", {p("frequency", PK::Float, "6.283185307"), p("phase", PK::Float, "0")}},
+           {"gradient/Sine", "Sine", {p("frequency", PK::Float, "3", 0.1), p("phase", PK::Float, "0")}},
            {"gradient/Offset", "Gradient Offset", {p("offset", PK::Float, "0")}},
            {"gradient/Quantize", "Gradient Quantize", {p("levels", PK::Integer, "5", 2.0)}},
            {"gradient/Remap", "Remap", {p("output_min", PK::Float, "0"), p("output_max", PK::Float, "1"),
@@ -188,7 +191,8 @@ NodeCatalog::NodeCatalog() {
       {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("deform/FilletCorners", "Fillet Corners",
       {p("max_radius", PK::Float, "10", 0.0), p("resolution", PK::Integer, "6", 2.0),
-       p("mode", PK::Choice, "\"proportional\"", {}, {}, 1.0, {"proportional", "fixed"})},
+       p("mode", PK::Choice, "\"proportional\"", {}, {}, 1.0,
+         {"proportional", "stable", "merge", "fixed"})},
       {port("geometry", VT::Geometry2D), port("gradient", VT::ScalarField2D, true)},
       {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("deform/LineCrackle", "Line Crackle",
@@ -224,7 +228,7 @@ NodeCatalog::NodeCatalog() {
       {p("color", PK::Color, "\"#000000\"")}, {port("geometry", VT::Geometry2D)},
       {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("color/CellColors", "Cell Colors",
-      {p("colors", PK::Integer, "5", 1.0, 30.0), p("seed", PK::Integer, "42"),
+      {p("colors", PK::Integer, "5", 1.0, 30.0), p("seed", PK::Integer, "44"),
        p("mode", PK::Choice, "\"random\"", {}, {}, 1.0, {"random", "gradient"})},
       {port("geometry", VT::Geometry2D), port("gradient", VT::ScalarField2D, true)},
       {port("geometry", VT::Geometry2D)}, false, true));
@@ -246,11 +250,12 @@ NodeCatalog::NodeCatalog() {
   // Fitness expressions.
   nodes_.push_back(n("fitness/MinArea", "Minimum Area", {p("minimum", PK::Float, "100", 0.0)}, {},
       {port("fitness", VT::FitnessPredicate)}));
-  nodes_.push_back(n("fitness/MinAspect", "Minimum Aspect", {p("minimum", PK::Float, "0.25", 0.0, 1.0)}, {},
+  nodes_.push_back(n("fitness/MinAspect", "Minimum Aspect", {p("minimum", PK::Float, "0.2", 0.0, 1.0)}, {},
       {port("fitness", VT::FitnessPredicate)}));
   nodes_.push_back(n("fitness/FitsSquare", "Fits Square", {p("size", PK::Float, "20", 0.0)}, {},
       {port("fitness", VT::FitnessPredicate)}));
-  nodes_.push_back(n("fitness/All", "All Fitness", {},
+  nodes_.push_back(n("fitness/All", "All Fitness",
+      {p("count", PK::Integer, "2", 2.0, 4.0)},
       {port("fitness_1", VT::FitnessPredicate, true), port("fitness_2", VT::FitnessPredicate, true),
        port("fitness_3", VT::FitnessPredicate, true), port("fitness_4", VT::FitnessPredicate, true)},
       {port("fitness", VT::FitnessPredicate)}));
@@ -269,16 +274,17 @@ NodeCatalog::NodeCatalog() {
        port("mesh_3", VT::Mesh3D, true), port("mesh_4", VT::Mesh3D, true)},
       {port("mesh", VT::Mesh3D)}));
   nodes_.push_back(n("3d/Boolean3D", "Boolean 3D",
-      {p("operation", PK::Choice, "\"union\"", {}, {}, 1.0, {"union", "difference", "intersection"})},
+      {p("operation", PK::Choice, "\"difference\"", {}, {}, 1.0,
+         {"union", "difference", "intersection"})},
       {port("a", VT::Mesh3D), port("b", VT::Mesh3D)}, {port("mesh", VT::Mesh3D)}));
   nodes_.push_back(n("3d/Viewer3D", "3D Viewer", {}, {port("mesh", VT::Mesh3D)}, {}, true));
 
   // Utilities and sinks.
-  nodes_.push_back(n("util/Float", "Float", {p("value", PK::Float, "0")}, {},
+  nodes_.push_back(n("util/Float", "Float", {p("value", PK::Float, "1")}, {},
       {port("value", VT::Float64)}));
   nodes_.push_back(n("util/Math", "Math",
       {p("operation", PK::Choice, "\"add\"", {}, {}, 1.0,
-         {"add", "subtract", "multiply", "divide", "min", "max", "power"}),
+         {"add", "subtract", "multiply", "divide", "modulo", "min", "max", "power"}),
        p("a", PK::Float, "0"), p("b", PK::Float, "0")},
       {port("a", VT::Float64, true), port("b", VT::Float64, true)}, {port("result", VT::Float64)}));
   nodes_.push_back(n("util/Multiply", "Multiply", {},

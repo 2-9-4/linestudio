@@ -52,9 +52,9 @@
         "y": 156
       },
       "parameters": {
-        "frequency": 0.4,
+        "frequency": 100,
         "amplitude": 13.1,
-        "seed": 1
+        "seed": 42
       }
     },
     {
@@ -150,9 +150,9 @@
         "y": 1333.109934908203
       },
       "parameters": {
-        "frequency": 0.4,
+        "frequency": 100,
         "amplitude": 13.1,
-        "seed": 1
+        "seed": 42
       }
     },
     {

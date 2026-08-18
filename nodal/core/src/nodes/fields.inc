@@ -1,0 +1,155 @@
+NodeResult execute_field_node(const NodeExecutionContext& context) {
+  const auto& type = context.node.type;
+  if (type == "gradient/Linear") {
+    auto field = std::make_shared<ScalarField2D>();
+    field->instructions.push_back({FieldOpcode::LinearY,
+                                   {numeric_input(context, "top", 0.0),
+                                    numeric_input(context, "bottom", 700.0)}, -1, -1});
+    field->root = 0;
+    return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
+  }
+  if (type == "gradient/Radial") {
+    auto field = std::make_shared<ScalarField2D>();
+    field->instructions.push_back({FieldOpcode::Radial,
+                                   {numeric_input(context, "cx", 450.0),
+                                    numeric_input(context, "cy", 350.0),
+                                    numeric_input(context, "radius", 300.0)}, -1, -1});
+    field->root = 0;
+    return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
+  }
+  if (type == "gradient/PerlinNoise" || type == "gradient/PerlinNoise3D") {
+    auto field = std::make_shared<ScalarField2D>();
+    const bool is3d = type == "gradient/PerlinNoise3D";
+    const double z = is3d ? numeric_input(context, "time", context.render.time_seconds) : 0.0;
+    field->instructions.push_back({is3d ? FieldOpcode::Perlin3D : FieldOpcode::Perlin2D,
+      {static_cast<double>(integer_input(context, "seed", 42)),
+       numeric_input(context, "noise_scale", 120.0) + 0.001,
+       static_cast<double>(integer_input(context, "octaves", 3)),
+       numeric_input(context, "persistence", 0.5), numeric_input(context, "lacunarity", 2.0),
+       is3d ? numeric_input(context, "time_scale", 1.0) * z : 0.0}, -1, -1});
+    field->root = 0;
+    return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
+  }
+  if (type == "gradient/FlameNoise") {
+    auto field = std::make_shared<ScalarField2D>();
+    const double time = numeric_input(context, "time", context.render.time_seconds);
+    field->instructions.push_back({FieldOpcode::Flame,
+      {static_cast<double>(integer_input(context, "seed", 42)),
+       numeric_input(context, "scale", 100.0),
+       static_cast<double>(integer_input(context, "octaves", 5)),
+       numeric_input(context, "persistence", 0.45),
+       numeric_input(context, "lacunarity", 2.2),
+       numeric_input(context, "stretch", 3.0),
+       numeric_input(context, "rise_speed", 80.0) * time,
+       time * 0.8}, -1, -1});
+    field->root = 0;
+    return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
+  }
+  if (type == "gradient/Math") {
+    auto a = field_input(context, "a");
+    auto b = field_input(context, "b");
+    if (!a) return {{}, {node_error(context.node, "field.input.missing", "Gradient Math needs field A")}};
+    const auto operation = text_input(context, "operation", "add");
+    if (operation == "add" || operation == "subtract") {
+      if (!b) return {{}, {node_error(context.node, "field.input.missing",
+                                     "Gradient Math add/subtract needs field B")}};
+      auto combined = binary_field(*a, *b, math_opcode(operation));
+      std::array<double, 8> clamp_args{};
+      clamp_args[0] = 1.0;
+      return {{{"field", unary_field(*combined, FieldOpcode::Gamma, clamp_args)}}, {}};
+    }
+    auto constant = std::make_shared<ScalarField2D>();
+    constant->instructions.push_back(
+        {FieldOpcode::Constant, {numeric_input(context, "value", 1.0)}, -1, -1});
+    constant->root = 0;
+    auto combined = binary_field(*a, *constant,
+        operation == "scale" ? FieldOpcode::Multiply : FieldOpcode::Add);
+    std::array<double, 8> clamp_args{};
+    clamp_args[0] = 1.0;
+    return {{{"field", unary_field(*combined, FieldOpcode::Gamma, clamp_args)}}, {}};
+  }
+  if (type == "gradient/Invert") {
+    auto source = field_input(context, "input");
+    if (!source) return {{}, {node_error(context.node, "field.input.missing", "Invert needs a field")}};
+    std::array<double, 8> clamp_args{};
+    clamp_args[0] = 1.0;
+    auto clamped = unary_field(*source, FieldOpcode::Gamma, clamp_args);
+    return {{{"field", unary_field(*clamped, FieldOpcode::Invert)}}, {}};
+  }
+
+  const auto found = context.inputs.find("input");
+  if (found == context.inputs.end())
+    return {{}, {node_error(context.node, "field.input.missing", "Node needs an input")}};
+  FieldOpcode opcode = FieldOpcode::Gamma;
+  std::array<double, 8> args{};
+  if (type == "gradient/Gamma") { opcode = FieldOpcode::Gamma; args[0] = numeric_input(context, "gamma", 1.2); }
+  else if (type == "gradient/Log") { opcode = FieldOpcode::Log; args[0] = numeric_input(context, "base", 2.0); args[1] = numeric_input(context, "amplitude", 1.0); }
+  else if (type == "gradient/Sine") { opcode = FieldOpcode::Sine; args[0] = numeric_input(context, "frequency", 3.0) * 2.0 * std::numbers::pi; args[1] = numeric_input(context, "phase", 0.0); }
+  else if (type == "gradient/Offset") { opcode = FieldOpcode::Offset; args[0] = numeric_input(context, "offset", 0.0); }
+  else if (type == "gradient/Quantize") { opcode = FieldOpcode::Quantize; args[0] = integer_input(context, "levels", 5); }
+  else if (type == "gradient/Remap") {
+    opcode = FieldOpcode::Remap;
+    args = {numeric_input(context, "input_min", 0.0),
+            numeric_input(context, "input_max", 0.0),
+            numeric_input(context, "output_min", 0.0),
+            numeric_input(context, "output_max", 1.0)};
+  }
+
+  if (const auto* source = std::get_if<FieldPtr>(&found->second); source && *source) {
+    if (type == "gradient/Remap" && std::abs(args[0]) < kEpsilon &&
+        std::abs(args[1]) < kEpsilon) {
+      const double start_x = numeric_input(context, "sample_x", 0.0);
+      const double start_y = numeric_input(context, "sample_y", 0.0);
+      const double width = numeric_input(context, "sample_width", 1000.0);
+      const double height = numeric_input(context, "sample_height", 1000.0);
+      args[0] = std::numeric_limits<double>::max();
+      args[1] = -args[0];
+      constexpr int samples = 20;
+      for (int y = 0; y < samples && !context.cancelled(); ++y) {
+        for (int x = 0; x < samples && !context.cancelled(); ++x) {
+          const double value = (*source)->sample(
+              start_x + static_cast<double>(x) / samples * width,
+              start_y + static_cast<double>(y) / samples * height);
+          args[0] = std::min(args[0], value);
+          args[1] = std::max(args[1], value);
+        }
+      }
+    }
+    if (type == "gradient/Sine") {
+      std::array<double, 8> clamp_args{};
+      clamp_args[0] = 1.0;
+      auto clamped = unary_field(**source, FieldOpcode::Gamma, clamp_args);
+      return {{{"output", unary_field(*clamped, opcode, args)}}, {}};
+    }
+    return {{{"output", unary_field(**source, opcode, args)}}, {}};
+  }
+  if (const auto* source = std::get_if<AttributePtr>(&found->second); source && *source) {
+    auto output = std::make_shared<AttributeArray>();
+    if (type == "gradient/Remap" && std::abs(args[0]) < kEpsilon &&
+        std::abs(args[1]) < kEpsilon && !(*source)->values.empty()) {
+      const auto [minimum, maximum] = std::minmax_element(
+          (*source)->values.begin(), (*source)->values.end());
+      args[0] = *minimum;
+      args[1] = *maximum;
+    }
+    output->values.reserve((*source)->values.size());
+    for (const auto value : (*source)->values) {
+      if (context.cancelled()) break;
+      if (type == "gradient/Gamma") {
+        output->values.push_back(std::pow(value, args[0]));
+      } else if (type == "gradient/Log") {
+        output->values.push_back(args[1] * std::log(1.0 + value) /
+                                 std::log(std::max(1.000001, args[0])));
+      } else if (type == "gradient/Sine") {
+        output->values.push_back(clamp01(
+            0.5 + 0.5 * std::sin(clamp01(value) * args[0] + args[1])));
+      } else {
+        auto field = ScalarField2D{
+            {{FieldOpcode::Constant, {value}, -1, -1}, {opcode, args, 0, -1}}, 1};
+        output->values.push_back(field.sample(0, 0));
+      }
+    }
+    return {{{"output", std::const_pointer_cast<const AttributeArray>(output)}}, {}};
+  }
+  return {{}, {node_error(context.node, "field.input.type", "Expected field or attribute array")}};
+}

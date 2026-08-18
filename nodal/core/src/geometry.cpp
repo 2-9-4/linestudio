@@ -228,7 +228,7 @@ const PathStyle& Geometry2D::path_style(std::size_t path_index) const {
   return id < styles.size() ? styles[id] : fallback;
 }
 
-double ScalarField2D::sample(double x, double y, double z) const {
+double ScalarField2D::sample(double x, double y, double /*z*/) const {
   if (root < 0 || static_cast<std::size_t>(root) >= instructions.size()) return 0.5;
   std::vector<double> values(instructions.size(), 0.0);
   for (std::size_t index = 0; index < instructions.size(); ++index) {
@@ -254,13 +254,34 @@ double ScalarField2D::sample(double x, double y, double z) const {
         double weights = 0.0;
         for (int octave = 0; octave < octaves; ++octave) {
           total += perlin(x / scale * frequency, y / scale * frequency,
-                          instruction.opcode == FieldOpcode::Perlin3D ? z * a[5] * frequency : 0.0,
+                          instruction.opcode == FieldOpcode::Perlin3D ? a[5] * frequency : 0.0,
                           static_cast<std::int32_t>(a[0])) * amplitude;
           weights += amplitude;
           amplitude *= a[3];
           frequency *= a[4];
         }
         values[index] = clamp01(0.5 + 0.5 * (weights > 0.0 ? total / weights : 0.0));
+        break;
+      }
+      case FieldOpcode::Flame: {
+        const double scale = std::max(1e-9, a[1]);
+        const double stretch = std::max(1e-9, a[5]);
+        const int octaves = std::max(1, static_cast<int>(a[2]));
+        double amplitude = 1.0;
+        double frequency = 1.0;
+        double total = 0.0;
+        double weights = 0.0;
+        for (int octave = 0; octave < octaves; ++octave) {
+          total += perlin(x / scale * frequency,
+                          (y - a[6]) / (scale * stretch) * frequency,
+                          a[7] * frequency,
+                          static_cast<std::int32_t>(a[0])) * amplitude;
+          weights += amplitude;
+          amplitude *= a[3];
+          frequency *= a[4];
+        }
+        const double billow = std::abs(weights > 0.0 ? total / weights : 0.0);
+        values[index] = 1.0 - clamp01(billow * 2.0);
         break;
       }
       case FieldOpcode::Gamma: values[index] = std::pow(clamp01(lhs), a[0]); break;
@@ -284,7 +305,7 @@ double ScalarField2D::sample(double x, double y, double z) const {
       }
       case FieldOpcode::Remap:
         values[index] = std::abs(a[1] - a[0]) < 1e-12 ? a[2] :
-            a[2] + clamp01((lhs - a[0]) / (a[1] - a[0])) * (a[3] - a[2]);
+            a[2] + ((lhs - a[0]) / (a[1] - a[0])) * (a[3] - a[2]);
         break;
     }
   }

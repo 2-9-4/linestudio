@@ -1,0 +1,56 @@
+NodeResult execute_sink(const NodeExecutionContext& context) {
+  if (context.node.type == "svg/SVGOutput") {
+    const auto geometry = geometry_input(context);
+    if (!geometry) return {{}, {node_error(context.node, "output.geometry.missing", "SVG Output needs geometry")}};
+    OutputMap outputs{{"preview", geometry}};
+    if (!context.render.export_artifacts) return {std::move(outputs), {}};
+    const double width = numeric_input(context, "width", 900.0);
+    const double height = numeric_input(context, "height", 700.0);
+    const auto background = bool_input(context, "background", true) ?
+        std::optional<ColorRGBA>(color_input(context, "background_color", "#ffffff")) : std::nullopt;
+    const auto svg = wrap_svg(width, height, background, *geometry);
+    auto artifact = std::make_shared<Artifact>();
+    artifact->mime_type = "image/svg+xml";
+    artifact->file_name = text_input(context, "file_name", "output") + ".svg";
+    artifact->bytes.assign(svg.begin(), svg.end());
+    outputs.emplace("artifact", std::const_pointer_cast<const Artifact>(artifact));
+    return {std::move(outputs), {}};
+  }
+  if (context.node.type == "output/GradientPNG" || context.node.type == "gradient/Preview") {
+    const auto field = field_input(context, "field");
+    if (!field) return {{}, {node_error(context.node, "output.field.missing", "Gradient output needs a field")}};
+    const bool preview = context.node.type == "gradient/Preview";
+    const auto width = static_cast<std::uint32_t>(
+        std::max(1, integer_input(context, "width", preview ? 300 : 900)));
+    const auto height = static_cast<std::uint32_t>(
+        std::max(1, integer_input(context, "height", preview ? 200 : 700)));
+    const double scale = preview
+        ? 1.0
+        : std::clamp(numeric_input(context, "scale", 1.0), 0.1, 4.0);
+    const auto render_width = static_cast<std::uint32_t>(
+        std::max(1LL, std::llround(static_cast<double>(width) * scale)));
+    const auto render_height = static_cast<std::uint32_t>(
+        std::max(1LL, std::llround(static_cast<double>(height) * scale)));
+    auto image = std::make_shared<ImageRGBA8>();
+    image->width = render_width;
+    image->height = render_height;
+    image->pixels.resize(static_cast<std::size_t>(render_width) * render_height * 4);
+    for (std::uint32_t y = 0; y < render_height && !context.cancelled(); ++y) {
+      for (std::uint32_t x = 0; x < render_width; ++x) {
+        const double sample_x = static_cast<double>(x) / render_width * width;
+        const double sample_y = static_cast<double>(y) / render_height * height;
+        const auto value = static_cast<std::uint8_t>(std::lround(clamp01(
+            field->sample(sample_x, sample_y, context.render.time_seconds)) * 255.0));
+        const auto index = (static_cast<std::size_t>(y) * render_width + x) * 4;
+        image->pixels[index] = value; image->pixels[index + 1] = value;
+        image->pixels[index + 2] = value; image->pixels[index + 3] = 255;
+      }
+    }
+    return {{{"image", std::const_pointer_cast<const ImageRGBA8>(image)}}, {}};
+  }
+  if (context.node.type == "3d/Viewer3D") {
+    const auto mesh = input<MeshPtr>(context, "mesh");
+    return mesh ? NodeResult{{{"mesh", *mesh}}, {}} : NodeResult{};
+  }
+  return {};
+}

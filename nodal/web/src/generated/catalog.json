@@ -1438,10 +1438,34 @@
         "type": "Float64"
       },
       {
+        "key": "rise_speed",
+        "label": "rise speed",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "time",
+        "label": "time",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
         "key": "octaves",
         "label": "octaves",
         "optional": true,
         "type": "Int32"
+      },
+      {
+        "key": "persistence",
+        "label": "persistence",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "lacunarity",
+        "label": "lacunarity",
+        "optional": true,
+        "type": "Float64"
       }
     ],
     "outputs": [
@@ -1477,10 +1501,42 @@
         "step": 1.0
       },
       {
-        "default": 4,
+        "default": 80,
+        "key": "rise_speed",
+        "kind": "float",
+        "label": "rise speed",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "time",
+        "kind": "float",
+        "label": "time",
+        "step": 1.0
+      },
+      {
+        "default": 5,
         "key": "octaves",
         "kind": "integer",
         "label": "octaves",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 0.45,
+        "key": "persistence",
+        "kind": "float",
+        "label": "persistence",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 2.2,
+        "key": "lacunarity",
+        "kind": "float",
+        "label": "lacunarity",
         "minimum": 1.0,
         "step": 1.0
       }
@@ -1615,10 +1671,11 @@
     ],
     "parameters": [
       {
-        "default": 6.283185307,
+        "default": 3,
         "key": "frequency",
         "kind": "float",
         "label": "frequency",
+        "minimum": 0.1,
         "step": 1.0
       },
       {
@@ -2532,6 +2589,8 @@
       {
         "choices": [
           "proportional",
+          "stable",
+          "merge",
           "fixed"
         ],
         "default": "proportional",
@@ -3042,7 +3101,7 @@
         "step": 1.0
       },
       {
-        "default": 42,
+        "default": 44,
         "key": "seed",
         "kind": "integer",
         "label": "seed",
@@ -3309,7 +3368,7 @@
     ],
     "parameters": [
       {
-        "default": 0.25,
+        "default": 0.2,
         "key": "minimum",
         "kind": "float",
         "label": "minimum",
@@ -3384,6 +3443,12 @@
         "label": "fitness 4",
         "optional": true,
         "type": "FitnessPredicate"
+      },
+      {
+        "key": "count",
+        "label": "count",
+        "optional": true,
+        "type": "Int32"
       }
     ],
     "outputs": [
@@ -3394,7 +3459,17 @@
         "type": "FitnessPredicate"
       }
     ],
-    "parameters": [],
+    "parameters": [
+      {
+        "default": 2,
+        "key": "count",
+        "kind": "integer",
+        "label": "count",
+        "maximum": 4.0,
+        "minimum": 2.0,
+        "step": 1.0
+      }
+    ],
     "shardable": false,
     "sink": false,
     "title": "All Fitness",
@@ -3619,7 +3694,7 @@
           "difference",
           "intersection"
         ],
-        "default": "union",
+        "default": "difference",
         "key": "operation",
         "kind": "choice",
         "label": "operation",
@@ -3670,7 +3745,7 @@
     ],
     "parameters": [
       {
-        "default": 0,
+        "default": 1,
         "key": "value",
         "kind": "float",
         "label": "value",
@@ -3720,6 +3795,7 @@
           "subtract",
           "multiply",
           "divide",
+          "modulo",
           "min",
           "max",
           "power"
