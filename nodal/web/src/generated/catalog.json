@@ -1408,6 +1408,13 @@
         "kind": "float",
         "label": "lacunarity",
         "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "time",
+        "kind": "float",
+        "label": "time",
+        "step": 0.01
       }
     ],
     "shardable": false,
@@ -3864,7 +3871,22 @@
         "type": "Float64"
       }
     ],
-    "parameters": [],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "a",
+        "kind": "float",
+        "label": "a",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "b",
+        "kind": "float",
+        "label": "b",
+        "step": 1.0
+      }
+    ],
     "shardable": false,
     "sink": false,
     "title": "Multiply",

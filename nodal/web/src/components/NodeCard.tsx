@@ -9,6 +9,7 @@ export interface EditorNodeData extends Record<string, unknown> {
   diagnostics: Diagnostic[];
   timing?: NodeTiming;
   running: boolean;
+  connectedInputKeys: ReadonlySet<string>;
   onParameterChange: (nodeId: string, key: string, value: unknown) => void;
 }
 
@@ -80,14 +81,17 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
       <div className="node-parameters">
         {data.descriptor.parameters.map((parameter) => {
           const port = data.descriptor.inputs.find((input) => input.key === parameter.key);
+          const connected = port && data.connectedInputKeys.has(port.key);
           return (
             <label className="node-parameter-row" key={parameter.key}>
               {port && <Handle id={parameter.key} type="target" position={Position.Left}
                 style={{ backgroundColor: typeColors[port.type] }} />}
               <span>{parameter.label}</span>
-              <ParameterEditor nodeId={data.document.id} parameter={parameter}
-                value={data.document.parameters[parameter.key] ?? parameter.default}
-                onChange={data.onParameterChange} />
+              {connected
+                ? <small>{port.type}</small>
+                : <ParameterEditor nodeId={data.document.id} parameter={parameter}
+                    value={data.document.parameters[parameter.key] ?? parameter.default}
+                    onChange={data.onParameterChange} />}
             </label>
           );
         })}

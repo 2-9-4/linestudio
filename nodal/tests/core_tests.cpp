@@ -82,6 +82,18 @@ void catalog_test() {
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
   require(catalog.find("svg/SVGOutput")->inputs.front().type == shade::ValueType::Geometry2D,
           "SVG output must have typed geometry input");
+  for (const auto& descriptor : catalog.nodes()) {
+    for (const auto& input : descriptor.inputs) {
+      if (input.type != shade::ValueType::Float64) continue;
+      require(std::any_of(descriptor.parameters.begin(), descriptor.parameters.end(),
+                  [&](const auto& parameter) {
+                    return parameter.key == input.key &&
+                           parameter.kind == shade::ParameterKind::Float;
+                  }),
+              descriptor.type + "." + input.key +
+                  " must have a default for its unconnected float input");
+    }
+  }
 }
 
 void all_nodes_dispatch_test() {

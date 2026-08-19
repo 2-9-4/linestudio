@@ -223,6 +223,9 @@ export default function App() {
     const descriptor = catalogByType.get(graphNode.type);
     if (!descriptor) return [];
     const measurement = nodeMeasurements.get(graphNode.id);
+    const connectedInputKeys = new Set(document.edges
+      .filter((edge) => edge.to.node === graphNode.id)
+      .map((edge) => edge.to.port));
     return [{
       id: graphNode.id,
       type: 'shade' as const,
@@ -237,10 +240,11 @@ export default function App() {
         diagnostics: diagnosticsByNode.get(graphNode.id) ?? [],
         timing: timings.get(graphNode.id) as NodeTiming | undefined,
         running: runningNodes.has(graphNode.id),
+        connectedInputKeys,
         onParameterChange: changeParameter,
       },
     }];
-  }), [changeParameter, diagnosticsByNode, document.nodes, nodeMeasurements, runningNodes, selectedNodeIds, timings]);
+  }), [changeParameter, diagnosticsByNode, document.edges, document.nodes, nodeMeasurements, runningNodes, selectedNodeIds, timings]);
 
   const flowEdges = useMemo(() => document.edges.map((edge) =>
     flowEdge(edge, selectedEdgeIds.has(edge.id))), [document.edges, selectedEdgeIds]);

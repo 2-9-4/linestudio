@@ -19,4 +19,14 @@ describe('generated node catalog', () => {
     expect(defaultParameters('deform/Rotate')).toMatchObject({ angle: 0, cx: 450, cy: 350 });
     expect(catalogByType.get('svg/SVGOutput')?.sink).toBe(true);
   });
+
+  it('provides defaults for unconnected float inputs, including 3D Perlin time', () => {
+    for (const node of catalog) {
+      for (const input of node.inputs.filter((port) => port.type === 'Float64')) {
+        expect(node.parameters.find((parameter) => parameter.key === input.key)?.kind,
+          `${node.type}.${input.key}`).toBe('float');
+      }
+    }
+    expect(defaultParameters('gradient/PerlinNoise3D')).toMatchObject({ time: 0 });
+  });
 });

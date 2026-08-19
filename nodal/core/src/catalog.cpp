@@ -125,7 +125,8 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("gradient/PerlinNoise3D", "Perlin Noise 3D",
       {p("seed", PK::Integer, "42"), p("noise_scale", PK::Float, "120", 0.001),
        p("time_scale", PK::Float, "1", 0.001), p("octaves", PK::Integer, "3", 1.0),
-       p("persistence", PK::Float, "0.5"), p("lacunarity", PK::Float, "2")},
+       p("persistence", PK::Float, "0.5"), p("lacunarity", PK::Float, "2"),
+       p("time", PK::Float, "0", {}, {}, 0.01)},
       {port("time", VT::Float64, true)}, {port("field", VT::ScalarField2D)}));
   nodes_.push_back(n("gradient/FlameNoise", "Flame Noise",
       {p("seed", PK::Integer, "42"), p("scale", PK::Float, "100", 0.001),
@@ -330,6 +331,19 @@ NodeCatalog::NodeCatalog() {
       {p("file_name", PK::String, "\"gradient\""), p("width", PK::Integer, "900", 1.0),
        p("height", PK::Integer, "700", 1.0), p("scale", PK::Float, "1", 0.1)},
       {port("field", VT::ScalarField2D)}, {port("image", VT::ImageRGBA8)}, true, true));
+
+  // A standalone floating-point input still needs an editable value when it
+  // has no incoming edge. Represent that fallback as a parameter with the
+  // same key, just like the catalog's existing connectable parameters.
+  for (auto& node : nodes_) {
+    for (const auto& input : node.inputs) {
+      if (input.type != ValueType::Float64) continue;
+      const auto existing = std::find_if(node.parameters.begin(), node.parameters.end(),
+          [&](const ParameterDescriptor& parameter) { return parameter.key == input.key; });
+      if (existing == node.parameters.end())
+        node.parameters.push_back(p(input.key, PK::Float, "0"));
+    }
+  }
 
   // Parameters are connectable typed inputs, matching the original editor's
   // widget/input duality without collapsing everything to an untyped port.
