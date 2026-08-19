@@ -1,5 +1,8 @@
 #include "shade/nodes.hpp"
 
+#ifdef SHADE_HAS_CGAL
+#include "shade/delaunay.hpp"
+#endif
 #include "shade/svg.hpp"
 
 #ifdef SHADE_HAS_CLIPPER2
@@ -23,6 +26,7 @@
 #include <optional>
 #include <random>
 #include <string_view>
+#include <thread>
 
 namespace shade {
 namespace {
@@ -30,6 +34,7 @@ namespace {
 constexpr double kEpsilon = 1e-9;
 using Point = std::array<double, 2>;
 double polygon_area(const std::vector<Point>& points);
+
 
 #ifdef SHADE_HAS_CLIPPER2
 Clipper2Lib::PathD to_clipper_path(const std::vector<Point>& points) {
@@ -309,13 +314,20 @@ bool fitness_passes(const FitnessPredicate& predicate,
   const double half = size * 0.5;
   const double diagonal = std::sqrt(2.0) * half;
   const double step = std::max(2.0, size / 3.0);
+  static const std::array<Point, 5> square_rotations = [] {
+    std::array<Point, 5> rotations{};
+    for (std::size_t sample = 0; sample < rotations.size(); ++sample) {
+      const double angle = static_cast<double>(sample) / 4.0 *
+                           std::numbers::pi / 4.0;
+      rotations[sample] = {std::cos(angle), std::sin(angle)};
+    }
+    return rotations;
+  }();
   for (double cx = min_x + diagonal; cx <= max_x - diagonal; cx += step) {
     for (double cy = min_y + diagonal; cy <= max_y - diagonal; cy += step) {
       if (!point_in_polygon({cx, cy}, polygon)) continue;
-      for (int sample = 0; sample < 5; ++sample) {
-        const double angle = static_cast<double>(sample) / 4.0 *
-                             std::numbers::pi / 4.0;
-        const double cosine = std::cos(angle), sine = std::sin(angle);
+      for (const auto& rotation : square_rotations) {
+        const double cosine = rotation[0], sine = rotation[1];
         const std::array<Point, 4> corners{{
             {cx + half * (cosine - sine), cy + half * (sine + cosine)},
             {cx + half * (-cosine - sine), cy + half * (-sine + cosine)},
@@ -333,14 +345,98 @@ bool fitness_passes(const FitnessPredicate& predicate,
   return false;
 }
 
-std::vector<std::vector<Point>> voronoi_cells(
+#ifdef SHADE_HAS_CGAL
+class DynamicVoronoiDiagram {
+ public:
+  DynamicVoronoiDiagram(const std::vector<Point>& sites,
+                        const std::vector<Point>& boundary)
+      : sites_(sites), boundary_(boundary), active_sites_(sites.size()),
+        triangulation_(sites) {
+    std::iota(active_sites_.begin(), active_sites_.end(), 0);
+  }
+
+  void remove(const std::vector<std::size_t>& current_indices) {
+    std::vector<bool> removed(active_sites_.size(), false);
+    for (const auto index : current_indices) removed[index] = true;
+    triangulation_.remove(current_indices);
+    std::vector<std::size_t> retained;
+    retained.reserve(active_sites_.size() - current_indices.size());
+    for (std::size_t index = 0; index < active_sites_.size(); ++index) {
+      if (removed[index]) continue;
+      retained.push_back(active_sites_[index]);
+    }
+    active_sites_ = std::move(retained);
+  }
+
+  [[nodiscard]] std::vector<std::vector<std::size_t>> topology() const {
+    return triangulation_.neighbors();
+  }
+
+  std::vector<std::vector<Point>> cells(
+      const NodeExecutionContext& context,
+      const std::vector<std::vector<std::size_t>>& neighbors) const {
+    if (active_sites_.empty() || context.cancelled()) return {};
+    if (active_sites_.size() == 1) return {boundary_};
+    std::vector<std::vector<Point>> result(active_sites_.size());
+    std::vector<Point> scratch;
+    scratch.reserve(boundary_.size() + 16);
+    for (std::size_t index = 0;
+         index < active_sites_.size() && !context.cancelled(); ++index) {
+      const auto stable_i = active_sites_[index];
+      auto& cell = result[index];
+      cell.reserve(boundary_.size() + neighbors[index].size());
+      cell.insert(cell.end(), boundary_.begin(), boundary_.end());
+      for (const auto neighbor : neighbors[index]) {
+        const auto stable_j = active_sites_[neighbor];
+        const double nx = sites_[stable_j][0] - sites_[stable_i][0];
+        const double ny = sites_[stable_j][1] - sites_[stable_i][1];
+        const double constant =
+            (sites_[stable_j][0] * sites_[stable_j][0] +
+             sites_[stable_j][1] * sites_[stable_j][1] -
+             sites_[stable_i][0] * sites_[stable_i][0] -
+             sites_[stable_i][1] * sites_[stable_i][1]) * 0.5;
+        clip_halfplane_reusing(cell, scratch, nx, ny, constant);
+      }
+      if (cell.size() < 3) cell.clear();
+    }
+    return result;
+  }
+
+ private:
+  std::vector<Point> sites_;
+  std::vector<Point> boundary_;
+  std::vector<std::size_t> active_sites_;
+  DynamicDelaunay triangulation_;
+};
+#endif
+
+[[maybe_unused]] std::vector<std::vector<Point>> voronoi_cells(
     const std::vector<Point>& sites, const std::vector<Point>& boundary,
     const NodeExecutionContext& context) {
+  if (sites.empty() || context.cancelled()) return {};
+  if (sites.size() == 1) return {boundary};
+  if (sites.size() == 2) {
+    const double nx = sites[1][0] - sites[0][0];
+    const double ny = sites[1][1] - sites[0][1];
+    const double constant =
+        (sites[1][0] * sites[1][0] + sites[1][1] * sites[1][1] -
+         sites[0][0] * sites[0][0] - sites[0][1] * sites[0][1]) * 0.5;
+    return {clip_halfplane(boundary, nx, ny, constant),
+            clip_halfplane(boundary, -nx, -ny, -constant)};
+  }
   std::vector<std::vector<Point>> cells;
   cells.resize(sites.size());
   std::vector<Point> scratch;
   const auto capacity = boundary.size() + sites.size();
   scratch.reserve(capacity);
+  std::vector<std::size_t> sites_by_x(sites.size());
+  std::iota(sites_by_x.begin(), sites_by_x.end(), 0);
+  std::sort(sites_by_x.begin(), sites_by_x.end(), [&](const auto a, const auto b) {
+    if (sites[a][0] != sites[b][0]) return sites[a][0] < sites[b][0];
+    return a < b;
+  });
+  const double typical_spacing = std::sqrt(
+      std::abs(polygon_area(boundary)) / std::max<std::size_t>(sites.size(), 1));
   for (std::size_t i = 0; i < sites.size() && !context.cancelled(); ++i) {
     std::vector<Point> cell;
     // A convex cell can gain at most one vertex for each clipping plane. Keep
@@ -357,23 +453,73 @@ std::vector<std::vector<Point>> voronoi_cells(
         radius_squared = std::max(radius_squared, dx * dx + dy * dy);
       }
     };
-    update_radius();
-    for (std::size_t j = 0; j < sites.size() && cell.size() >= 3; ++j) {
-      if (i == j) continue;
-      // Points closer to site i than site j lie on the <= side of this
-      // perpendicular bisector.
-      const double nx = sites[j][0] - sites[i][0];
-      const double ny = sites[j][1] - sites[i][1];
-      // If the other site is more than twice the cell's maximum radius from
-      // this site, its bisector cannot intersect the cell (triangle
-      // inequality). A small margin keeps the shortcut conservative near a
-      // tangency despite floating-point rounding.
-      const double site_distance_squared = nx * nx + ny * ny;
-      if (site_distance_squared > radius_squared * 4.000000000004) continue;
-      const double constant = (sites[j][0] * sites[j][0] + sites[j][1] * sites[j][1] -
-                               sites[i][0] * sites[i][0] - sites[i][1] * sites[i][1]) * 0.5;
-      if (clip_halfplane_reusing(cell, scratch, nx, ny, constant))
-        update_radius();
+    std::vector<std::size_t> candidates;
+    candidates.reserve(64);
+    std::vector<std::size_t> relevant;
+    relevant.reserve(16);
+    double search_radius = std::max(typical_spacing * 3.0, kEpsilon);
+    for (;;) {
+      candidates.clear();
+      const double search_radius_squared = search_radius * search_radius;
+      const auto first = std::lower_bound(
+          sites_by_x.begin(), sites_by_x.end(), sites[i][0] - search_radius,
+          [&](const auto index, const double x) { return sites[index][0] < x; });
+      for (auto candidate = first; candidate != sites_by_x.end(); ++candidate) {
+        const auto j = *candidate;
+        const double dx = sites[j][0] - sites[i][0];
+        if (dx > search_radius) break;
+        if (i == j) continue;
+        const double dy = sites[j][1] - sites[i][1];
+        if (dx * dx + dy * dy <= search_radius_squared * 1.000000000001)
+          candidates.push_back(j);
+      }
+      std::sort(candidates.begin(), candidates.end(), [&](const auto a, const auto b) {
+        const double adx = sites[a][0] - sites[i][0];
+        const double ady = sites[a][1] - sites[i][1];
+        const double bdx = sites[b][0] - sites[i][0];
+        const double bdy = sites[b][1] - sites[i][1];
+        const double a_distance = adx * adx + ady * ady;
+        const double b_distance = bdx * bdx + bdy * bdy;
+        return a_distance != b_distance ? a_distance < b_distance : a < b;
+      });
+
+      // Nearest-first clipping quickly produces a tight radius and proves
+      // that most candidates cannot contribute an edge.
+      cell.clear();
+      cell.insert(cell.end(), boundary.begin(), boundary.end());
+      update_radius();
+      relevant.clear();
+      for (const auto j : candidates) {
+        const double nx = sites[j][0] - sites[i][0];
+        const double ny = sites[j][1] - sites[i][1];
+        if (nx * nx + ny * ny > radius_squared * 4.000000000004) break;
+        relevant.push_back(j);
+        const double constant =
+            (sites[j][0] * sites[j][0] + sites[j][1] * sites[j][1] -
+             sites[i][0] * sites[i][0] - sites[i][1] * sites[i][1]) * 0.5;
+        if (clip_halfplane_reusing(cell, scratch, nx, ny, constant))
+          update_radius();
+      }
+
+      // Every omitted site is farther away than search_radius. If that is at
+      // least twice the cell radius, none of their bisectors can intersect it.
+      if (search_radius_squared >= radius_squared * 4.000000000004) {
+        // Reapply the small relevant set in original site order to retain the
+        // byte-stable geometry of the all-pairs implementation.
+        std::sort(relevant.begin(), relevant.end());
+        cell.clear();
+        cell.insert(cell.end(), boundary.begin(), boundary.end());
+        for (const auto j : relevant) {
+          const double nx = sites[j][0] - sites[i][0];
+          const double ny = sites[j][1] - sites[i][1];
+          const double constant =
+              (sites[j][0] * sites[j][0] + sites[j][1] * sites[j][1] -
+               sites[i][0] * sites[i][0] - sites[i][1] * sites[i][1]) * 0.5;
+          clip_halfplane_reusing(cell, scratch, nx, ny, constant);
+        }
+        break;
+      }
+      search_radius = std::sqrt(radius_squared) * 2.000000000002;
     }
     if (cell.size() >= 3) cells[i] = std::move(cell);
   }

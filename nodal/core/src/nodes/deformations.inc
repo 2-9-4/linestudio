@@ -674,10 +674,11 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
     const auto fitness = fitness_value ? *fitness_value : FitnessPtr{};
     auto style = basic_style(context);
     auto result = std::make_shared<Geometry2D>();
-    for (std::size_t path = 0; path < source->path_count(); ++path) {
-      if (context.cancelled()) break;
+    std::vector<std::vector<std::vector<Point>>> path_cells(source->path_count());
+    const auto subdivide_path = [&](std::size_t path) {
+      if (context.cancelled()) return;
       const auto boundary = source->path_points(path);
-      if (boundary.size() < 3) continue;
+      if (boundary.size() < 3) return;
       const auto center = centroid(boundary);
       const double tone = field
           ? clamp01(field->sample(center[0], center[1], context.render.time_seconds))
@@ -722,11 +723,20 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
         if (point_in_polygon(candidate, boundary)) sites.push_back(candidate);
       }
       if (sites.size() < 2) {
-        result->add_polyline(boundary, true, style);
-        continue;
+        path_cells[path].push_back(boundary);
+        return;
       }
+#ifdef SHADE_HAS_CGAL
+      DynamicVoronoiDiagram diagram(sites, boundary);
+      auto topology = diagram.topology();
+      auto cells = diagram.cells(context, topology);
+#else
       auto cells = voronoi_cells(sites, boundary, context);
+#endif
       if (fitness) {
+#ifdef SHADE_HAS_CGAL
+        std::vector<std::int8_t> fitness_cache(sites.size(), -1);
+#endif
         const auto maximum_passes = sites.size();
         for (std::size_t pass = 0;
              pass < maximum_passes && sites.size() >= 2 && !context.cancelled();
@@ -734,28 +744,122 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
           std::vector<std::size_t> failing;
           for (std::size_t index = 0;
                index < cells.size() && !context.cancelled(); ++index) {
-            if (!cells[index].empty() && !fitness_passes(*fitness, cells[index]))
+            if (cells[index].empty()) continue;
+#ifdef SHADE_HAS_CGAL
+            if (fitness_cache[index] < 0)
+              fitness_cache[index] =
+                  fitness_passes(*fitness, cells[index]) ? 1 : 0;
+            if (fitness_cache[index] == 0)
+#else
+            if (!fitness_passes(*fitness, cells[index]))
+#endif
               failing.push_back(index);
           }
           if (failing.empty()) break;
 
+#ifndef SHADE_HAS_CGAL
+          std::vector<std::array<double, 4>> cell_bounds(cells.size());
+          for (std::size_t index = 0; index < cells.size(); ++index) {
+            auto& bounds = cell_bounds[index];
+            bounds = {std::numeric_limits<double>::max(),
+                      std::numeric_limits<double>::max(),
+                      std::numeric_limits<double>::lowest(),
+                      std::numeric_limits<double>::lowest()};
+            for (const auto& point : cells[index]) {
+              bounds[0] = std::min(bounds[0], point[0]);
+              bounds[1] = std::min(bounds[1], point[1]);
+              bounds[2] = std::max(bounds[2], point[0]);
+              bounds[3] = std::max(bounds[3], point[1]);
+            }
+          }
+
+          const auto bounds_may_touch = [&](std::size_t first,
+                                            std::size_t second) {
+            constexpr double adjacency_tolerance = 0.1;
+            const auto& a = cell_bounds[first];
+            const auto& b = cell_bounds[second];
+            return !(a[2] + adjacency_tolerance <= b[0] ||
+                     b[2] + adjacency_tolerance <= a[0] ||
+                     a[3] + adjacency_tolerance <= b[1] ||
+                     b[3] + adjacency_tolerance <= a[1]);
+          };
+#endif
           std::vector<std::size_t> selected;
           for (const auto index : failing) {
             const bool neighboring_selected = std::any_of(
                 selected.begin(), selected.end(), [&](const auto other) {
-                  return cells_adjacent(cells[index], cells[other]);
+#ifdef SHADE_HAS_CGAL
+                  return std::binary_search(topology[index].begin(),
+                                            topology[index].end(), other) &&
+                         cells_adjacent(cells[index], cells[other]);
+#else
+                  return bounds_may_touch(index, other) &&
+                         cells_adjacent(cells[index], cells[other]);
+#endif
                 });
             if (!neighboring_selected) selected.push_back(index);
           }
           if (selected.empty() || selected.size() == sites.size()) break;
-          std::sort(selected.rbegin(), selected.rend());
-          for (const auto index : selected) sites.erase(sites.begin() + index);
+          std::vector<bool> removed(sites.size(), false);
+          for (const auto index : selected) removed[index] = true;
+#ifdef SHADE_HAS_CGAL
+          std::vector<bool> affected(sites.size(), false);
+          for (const auto index : selected)
+            for (const auto neighbor : topology[index]) affected[neighbor] = true;
+          std::vector<std::int8_t> retained_fitness;
+          retained_fitness.reserve(sites.size() - selected.size());
+#endif
+          std::vector<Point> retained;
+          retained.reserve(sites.size() - selected.size());
+          for (std::size_t index = 0; index < sites.size(); ++index) {
+            if (removed[index]) continue;
+            retained.push_back(sites[index]);
+#ifdef SHADE_HAS_CGAL
+            retained_fitness.push_back(
+                affected[index] ? -1 : fitness_cache[index]);
+#endif
+          }
+#ifdef SHADE_HAS_CGAL
+          diagram.remove(selected);
+#endif
+          sites = std::move(retained);
+#ifdef SHADE_HAS_CGAL
+          fitness_cache = std::move(retained_fitness);
+          topology = diagram.topology();
+          cells = diagram.cells(context, topology);
+#else
           cells = voronoi_cells(sites, boundary, context);
+#endif
         }
       }
-      for (const auto& cell : cells) {
-        if (!cell.empty()) result->add_polyline(cell, true, style);
+      path_cells[path] = std::move(cells);
+    };
+#ifdef SHADE_HAS_CGAL
+    std::atomic<std::size_t> next_path{0};
+    const auto worker = [&] {
+      for (;;) {
+        const auto path = next_path.fetch_add(1, std::memory_order_relaxed);
+        if (path >= source->path_count()) break;
+        subdivide_path(path);
       }
+    };
+    const auto detected_threads =
+        std::max(1U, std::thread::hardware_concurrency());
+    const auto worker_count = std::min<std::size_t>(
+        {source->path_count(), static_cast<std::size_t>(detected_threads), 8});
+    std::vector<std::thread> workers;
+    workers.reserve(worker_count > 0 ? worker_count - 1 : 0);
+    for (std::size_t index = 1; index < worker_count; ++index)
+      workers.emplace_back(worker);
+    worker();
+    for (auto& pending : workers) pending.join();
+#else
+    for (std::size_t path = 0; path < source->path_count(); ++path)
+      subdivide_path(path);
+#endif
+    for (const auto& cells : path_cells) {
+      for (const auto& cell : cells)
+        if (!cell.empty()) result->add_polyline(cell, true, style);
     }
     return {{{"geometry", std::const_pointer_cast<const Geometry2D>(result)}},
             {}};

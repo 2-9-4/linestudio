@@ -11,6 +11,7 @@ option(SHADE_BUILD_BENCHMARKS "Build Shade scheduler benchmark" ON)
 option(SHADE_ENABLE_WERROR "Treat compiler warnings as errors" OFF)
 option(SHADE_WASM_THREADS "Build the Emscripten target with pthreads" OFF)
 option(SHADE_GEOMETRY_BACKENDS "Use pinned Clipper2, Earcut, and Manifold backends" ON)
+option(SHADE_CGAL_ACCELERATION "Use CGAL for native Voronoi subdivision acceleration" ON)
 
 # Thread feature flags must reach every object file that can be linked into the
 # shared-memory WASM binary, including third-party static libraries.
@@ -20,6 +21,9 @@ endif()
 
 find_package(Threads REQUIRED)
 find_package(nlohmann_json 3.11 QUIET)
+if(SHADE_CGAL_ACCELERATION AND NOT EMSCRIPTEN)
+  find_package(CGAL QUIET)
+endif()
 if(NOT nlohmann_json_FOUND)
   include(FetchContent)
   FetchContent_Declare(nlohmann_json
@@ -87,6 +91,13 @@ add_library(shade_core
 )
 target_include_directories(shade_core PUBLIC core/include)
 target_link_libraries(shade_core PUBLIC Threads::Threads nlohmann_json::nlohmann_json)
+if(CGAL_FOUND)
+  add_library(shade_cgal core/src/delaunay.cpp)
+  target_include_directories(shade_cgal PUBLIC core/include)
+  target_link_libraries(shade_cgal PRIVATE CGAL::CGAL)
+  target_link_libraries(shade_core PRIVATE shade_cgal)
+  target_compile_definitions(shade_core PRIVATE SHADE_HAS_CGAL=1)
+endif()
 if(SHADE_GEOMETRY_BACKENDS)
   target_link_libraries(shade_core PUBLIC Clipper2 shade_earcut manifold::manifold)
   target_compile_definitions(shade_core PUBLIC
