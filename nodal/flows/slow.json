@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "graphId": "examples-double-triangle",
+  "nodes": [
+    {
+      "id": "n13",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": 295,
+        "y": 462
+      },
+      "parameters": {
+        "gamma": 1
+      }
+    },
+    {
+      "id": "n24",
+      "type": "attribute/Perimeter",
+      "typeVersion": 1,
+      "position": {
+        "x": 794,
+        "y": -115
+      },
+      "parameters": {}
+    },
+    {
+      "id": "n15",
+      "type": "gradient/Preview",
+      "typeVersion": 1,
+      "position": {
+        "x": 734.486083984375,
+        "y": 559.7066040039062
+      },
+      "parameters": {
+        "width": 250,
+        "height": 250
+      }
+    },
+    {
+      "id": "n26",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": 1039,
+        "y": -81
+      },
+      "parameters": {
+        "gamma": 0.01
+      }
+    },
+    {
+      "id": "n20",
+      "type": "util/Histogram",
+      "typeVersion": 1,
+      "position": {
+        "x": 1282,
+        "y": 2
+      },
+      "parameters": {
+        "buckets": 4
+      }
+    },
+    {
+      "id": "n21",
+      "type": "color/BucketColors",
+      "typeVersion": 1,
+      "position": {
+        "x": 1562.1,
+        "y": 32.10000000000003
+      },
+      "parameters": {
+        "colors": 5
+      }
+    },
+    {
+      "id": "n17",
+      "type": "gradient/Remap",
+      "typeVersion": 1,
+      "position": {
+        "x": 323,
+        "y": 116
+      },
+      "parameters": {
+        "output_min": 0,
+        "output_max": 1,
+        "input_min": 0,
+        "input_max": 0,
+        "sample_x": 0,
+        "sample_y": 0,
+        "sample_width": 250,
+        "sample_height": 250
+      }
+    },
+    {
+      "id": "n29",
+      "type": "deform/Offset",
+      "typeVersion": 1,
+      "position": {
+        "x": 908,
+        "y": 231
+      },
+      "parameters": {
+        "mode": "Gradient",
+        "clamp": false,
+        "round": false,
+        "resolution": 1,
+        "distance": 0.6
+      }
+    },
+    {
+      "id": "n14",
+      "type": "generate/TriSubdiv",
+      "typeVersion": 1,
+      "position": {
+        "x": 590,
+        "y": -2
+      },
+      "parameters": {
+        "width": 350,
+        "height": 350,
+        "base_size": 11,
+        "max_level": 2,
+        "stroke": "#000000",
+        "stroke_width": 0.5,
+        "cx": -50,
+        "cy": -70,
+        "pattern": "hexagon"
+      }
+    },
+    {
+      "id": "n34",
+      "type": "gradient/Invert",
+      "typeVersion": 1,
+      "position": {
+        "x": 1053,
+        "y": 577
+      },
+      "parameters": {}
+    },
+    {
+      "id": "n35",
+      "type": "deform/Offset",
+      "typeVersion": 1,
+      "position": {
+        "x": 992.0056412602212,
+        "y": 604.0752448791952
+      },
+      "parameters": {
+        "mode": "Gradient",
+        "clamp": false,
+        "round": false,
+        "resolution": 8,
+        "distance": 0.6
+      }
+    },
+    {
+      "id": "n36",
+      "type": "deform/Offset",
+      "typeVersion": 1,
+      "position": {
+        "x": 1296,
+        "y": 430
+      },
+      "parameters": {
+        "mode": "Fixed",
+        "clamp": false,
+        "round": false,
+        "resolution": 8,
+        "distance": 0.1
+      }
+    },
+    {
+      "id": "n33",
+      "type": "deform/Offset",
+      "typeVersion": 1,
+      "position": {
+        "x": 1233,
+        "y": 269
+      },
+      "parameters": {
+        "mode": "Fixed",
+        "clamp": false,
+        "round": false,
+        "resolution": 1,
+        "distance": 0.1
+      }
+    },
+    {
+      "id": "n38",
+      "type": "util/CombineSVGs",
+      "typeVersion": 1,
+      "position": {
+        "x": 1826,
+        "y": 309
+      },
+      "parameters": {}
+    },
+    {
+      "id": "n37",
+      "type": "color/ColorAssign",
+      "typeVersion": 1,
+      "position": {
+        "x": 1591,
+        "y": 485
+      },
+      "parameters": {
+        "color": "#a51d2d"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 2182,
+        "y": -24
+      },
+      "parameters": {
+        "file_name": "output",
+        "width": 350,
+        "height": 350,
+        "background_color": "0",
+        "background": false
+      }
+    },
+    {
+      "id": "n18",
+      "type": "deform/ClipBoundary",
+      "typeVersion": 1,
+      "position": {
+        "x": 1859,
+        "y": -29
+      },
+      "parameters": {
+        "cx": 125,
+        "cy": 125,
+        "width": 250,
+        "height": 260,
+        "shape": "rectangle",
+        "mode": "clip"
+      }
+    },
+    {
+      "id": "0259ec95-cc7d-4e2b-9195-101b9b3c3ec6",
+      "type": "gradient/PerlinNoise3D",
+      "typeVersion": 1,
+      "position": {
+        "x": -62.98206315927819,
+        "y": 127.45055708939049
+      },
+      "parameters": {
+        "seed": 42,
+        "noise_scale": 120,
+        "time_scale": 1,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2,
+        "time": 0
+      }
+    },
+    {
+      "id": "88d2aaab-34d3-4657-b708-c726826b240b",
+      "type": "util/Time",
+      "typeVersion": 1,
+      "position": {
+        "x": -414.34134980242334,
+        "y": 95.0054143733102
+      },
+      "parameters": {
+        "fps": 30,
+        "duration": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e39",
+      "from": {
+        "node": "n20",
+        "port": "histogram"
+      },
+      "to": {
+        "node": "n21",
+        "port": "histogram"
+      }
+    },
+    {
+      "id": "e54",
+      "from": {
+        "node": "n24",
+        "port": "attribute"
+      },
+      "to": {
+        "node": "n26",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e60",
+      "from": {
+        "node": "n26",
+        "port": "output"
+      },
+      "to": {
+        "node": "n20",
+        "port": "attribute"
+      }
+    },
+    {
+      "id": "e62",
+      "from": {
+        "node": "n13",
+        "port": "output"
+      },
+      "to": {
+        "node": "n17",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e73",
+      "from": {
+        "node": "n14",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n29",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e74",
+      "from": {
+        "node": "n17",
+        "port": "output"
+      },
+      "to": {
+        "node": "n15",
+        "port": "field"
+      }
+    },
+    {
+      "id": "e75",
+      "from": {
+        "node": "n17",
+        "port": "output"
+      },
+      "to": {
+        "node": "n29",
+        "port": "gradient"
+      }
+    },
+    {
+      "id": "e76",
+      "from": {
+        "node": "n29",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n33",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e77",
+      "from": {
+        "node": "n33",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n24",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e78",
+      "from": {
+        "node": "n33",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n20",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e81",
+      "from": {
+        "node": "n18",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n5",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e82",
+      "from": {
+        "node": "n17",
+        "port": "output"
+      },
+      "to": {
+        "node": "n34",
+        "port": "input"
+      }
+    },
+    {
+      "id": "e83",
+      "from": {
+        "node": "n14",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n35",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e84",
+      "from": {
+        "node": "n34",
+        "port": "field"
+      },
+      "to": {
+        "node": "n35",
+        "port": "gradient"
+      }
+    },
+    {
+      "id": "e85",
+      "from": {
+        "node": "n35",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n36",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e86",
+      "from": {
+        "node": "n36",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n37",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e87",
+      "from": {
+        "node": "n33",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n38",
+        "port": "geometry_1"
+      }
+    },
+    {
+      "id": "e88",
+      "from": {
+        "node": "n37",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n38",
+        "port": "geometry_2"
+      }
+    },
+    {
+      "id": "e89",
+      "from": {
+        "node": "n38",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "n18",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "592363a0-6047-4fe8-be40-f5ccda1adb22",
+      "from": {
+        "node": "0259ec95-cc7d-4e2b-9195-101b9b3c3ec6",
+        "port": "field"
+      },
+      "to": {
+        "node": "n13",
+        "port": "input"
+      }
+    },
+    {
+      "id": "507ab661-7568-4453-96b1-6ed109972e97",
+      "from": {
+        "node": "88d2aaab-34d3-4657-b708-c726826b240b",
+        "port": "seconds"
+      },
+      "to": {
+        "node": "0259ec95-cc7d-4e2b-9195-101b9b3c3ec6",
+        "port": "time"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": -557.6497303132055,
+      "y": 104.15198283211078,
+      "zoom": 0.9631642022185359
+    },
+    "selectedOutput": "n5",
+    "pinnedPreviews": []
+  }
+}

@@ -390,6 +390,38 @@ void offset_geometry_test() {
   const auto collapsed = execute_offset(3.0);
   require(collapsed && collapsed->path_count() == 0,
           "clamped Offset retained a polygon beyond its inradius");
+
+  const auto area = [](const auto& polygon) {
+    double doubled_area = 0.0;
+    for (std::size_t index = 0; index < polygon.size(); ++index) {
+      const auto& next = polygon[(index + 1) % polygon.size()];
+      doubled_area += polygon[index][0] * next[1] -
+                      next[0] * polygon[index][1];
+    }
+    return 0.5 * doubled_area;
+  };
+  const auto outset = execute_offset(-1.0);
+  require(outset && outset->path_count() == 1 &&
+              std::abs(area(outset->path_points(0))) >
+                  std::abs(area(geometry->path_points(0))),
+          "convex outward Offset did not expand the polygon");
+
+  auto clockwise = std::make_shared<shade::Geometry2D>();
+  clockwise->add_polyline(
+      {{5, 5 * std::sqrt(3.0)}, {10, 0}, {0, 0}}, true, {});
+  const shade::InputMap clockwise_inputs{
+      {"geometry", std::const_pointer_cast<const shade::Geometry2D>(clockwise)}};
+  const auto clockwise_outset_result = shade::execute_node({
+      node("offset", "deform/Offset",
+           {{"mode", "Fixed"}, {"clamp", false}, {"round", false},
+            {"resolution", 1}, {"distance", 1.0}}),
+      clockwise_inputs, render, cancellation});
+  const auto clockwise_outset =
+      std::get<shade::GeometryPtr>(clockwise_outset_result.outputs.at("geometry"));
+  require(clockwise_outset && clockwise_outset->path_count() == 1 &&
+              std::abs(area(clockwise_outset->path_points(0))) >
+                  std::abs(area(clockwise->path_points(0))),
+          "clockwise outward Offset did not preserve winding semantics");
 }
 
 void utility_and_raster_parity_test() {

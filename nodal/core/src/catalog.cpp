@@ -182,7 +182,7 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("deform/Offset", "Offset",
       {p("mode", PK::Choice, "\"Fixed\"", {}, {}, 1.0, {"Fixed", "Gradient"}),
        p("clamp", PK::Boolean, "false"), p("round", PK::Boolean, "false"),
-       p("resolution", PK::Integer, "8", 2.0, 32.0),
+       p("resolution", PK::Integer, "8", 1.0, 32.0),
        p("distance", PK::Float, "-5")},
       {port("geometry", VT::Geometry2D), port("gradient", VT::ScalarField2D, true)},
       {port("geometry", VT::Geometry2D)}, false, true));

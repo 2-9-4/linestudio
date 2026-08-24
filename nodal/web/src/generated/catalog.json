@@ -2458,7 +2458,7 @@
         "kind": "integer",
         "label": "resolution",
         "maximum": 32.0,
-        "minimum": 2.0,
+        "minimum": 1.0,
         "step": 1.0
       },
       {

@@ -100,15 +100,44 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
     const bool clamp = bool_input(context, "clamp", false);
     const bool round = bool_input(context, "round", false);
     const int resolution = std::clamp(integer_input(context, "resolution", 8), 2, 32);
+#ifdef SHADE_HAS_CLIPPER2
+    if (!round && !use_gradient) {
+      if (auto packed =
+              try_fast_packed_triangle_offset(*source, distance)) {
+        return {{{"geometry", std::const_pointer_cast<const Geometry2D>(packed)}}, {}};
+      }
+    }
+#endif
     auto result = std::make_shared<Geometry2D>();
+    result->commands.reserve(source->commands.size());
+    result->coordinates.reserve(source->coordinates.size());
+    result->path_command_offsets.reserve(source->path_command_offsets.size());
+    result->path_coordinate_offsets.reserve(source->path_coordinate_offsets.size());
+    result->path_style_ids.reserve(source->path_style_ids.size());
+    result->styles = source->styles;
     for (std::size_t path = 0; path < source->path_count(); ++path) {
       if (context.cancelled()) break;
-      auto points = source->path_points(path);
+      std::array<Point, 16> linear_points{};
+      const auto linear_count = copy_linear_path(*source, path, linear_points);
+      std::vector<Point> owned_points;
+      if (linear_count == 0) owned_points = source->path_points(path);
+      const std::span<const Point> points = linear_count > 0
+          ? std::span<const Point>(linear_points.data(), linear_count)
+          : std::span<const Point>(owned_points);
       if (points.size() < 3) {
-        result->add_polyline(points, source->path_closed(path), source->path_style(path));
+        if (owned_points.empty())
+          owned_points.assign(points.begin(), points.end());
+        result->add_polyline(owned_points, source->path_closed(path),
+                             source->path_style(path));
         continue;
       }
-      const auto center = centroid(points);
+      Point center{};
+      for (const auto& point : points) {
+        center[0] += point[0];
+        center[1] += point[1];
+      }
+      center[0] /= static_cast<double>(points.size());
+      center[1] /= static_cast<double>(points.size());
       const double local_distance = use_gradient && field
           ? distance * clamp01(field->sample(center[0], center[1], context.render.time_seconds))
           : distance;
@@ -119,20 +148,27 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
           ? std::abs(local_distance) *
                 (1.0 - std::cos(std::numbers::pi / (2.0 * resolution)))
           : 0.0;
-      if (clamp && !round && source->path_closed(path)) {
-        if (auto fast_offset =
-                try_fast_inward_miter_offset(points, local_distance)) {
-          if (!fast_offset->empty())
-            result->add_polyline(*fast_offset, true, source->path_style(path));
+      if (!round && source->path_closed(path)) {
+        std::array<Point, 16> fast_offset{};
+        std::size_t fast_count = 0;
+        if (try_fast_miter_offset(points, local_distance, clamp,
+                                  fast_offset, fast_count)) {
+          if (fast_count > 0)
+            append_linear_path(
+                *result,
+                std::span<const Point>(fast_offset.data(), fast_count),
+                source->path_style_ids[path]);
           continue;
         }
       }
+      if (owned_points.empty())
+        owned_points.assign(points.begin(), points.end());
       // The legacy offset uses a left-hand edge normal, so the same numeric
       // distance changes sign when polygon winding changes. Clipper's delta is
       // orientation-independent for closed polygons.
-      const double winding = polygon_area(points) >= 0.0 ? 1.0 : -1.0;
+      const double winding = polygon_area(owned_points) >= 0.0 ? 1.0 : -1.0;
       const auto offset_paths = Clipper2Lib::InflatePaths(
-          Clipper2Lib::PathsD{to_clipper_path(points)},
+          Clipper2Lib::PathsD{to_clipper_path(owned_points)},
           -local_distance * winding, join, Clipper2Lib::EndType::Polygon,
           2.0, 4, arc_tolerance);
       for (const auto& offset : offset_paths) {
@@ -140,24 +176,31 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
         if (clamp && local_distance * winding > 0.0) {
           const bool inside = std::all_of(
               offset_points.begin(), offset_points.end(),
-              [&](const Point& point) { return point_in_polygon(point, points); });
+              [&](const Point& point) {
+                return point_in_polygon(point, owned_points);
+              });
           if (!inside || std::abs(polygon_area(offset_points)) >
-                             std::abs(polygon_area(points)) + 1e-6)
+                             std::abs(polygon_area(owned_points)) + 1e-6)
             continue;
         }
         result->add_polyline(offset_points, true, source->path_style(path));
       }
 #else
+      if (owned_points.empty())
+        owned_points.assign(points.begin(), points.end());
       double average = 0.0;
-      for (const auto& point : points) average += std::hypot(point[0] - center[0], point[1] - center[1]);
-      average = points.empty() ? 1.0 : average / static_cast<double>(points.size());
+      for (const auto& point : owned_points)
+        average += std::hypot(point[0] - center[0], point[1] - center[1]);
+      average = owned_points.empty()
+          ? 1.0 : average / static_cast<double>(owned_points.size());
       const double scale = std::max(0.0, (average + local_distance) /
                                              std::max(kEpsilon, average));
-      for (auto& point : points) {
+      for (auto& point : owned_points) {
         point[0] = center[0] + (point[0] - center[0]) * scale;
         point[1] = center[1] + (point[1] - center[1]) * scale;
       }
-      result->add_polyline(points, source->path_closed(path), source->path_style(path));
+      result->add_polyline(owned_points, source->path_closed(path),
+                           source->path_style(path));
 #endif
     }
 #ifdef SHADE_HAS_CLIPPER2

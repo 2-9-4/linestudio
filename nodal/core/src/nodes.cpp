@@ -25,6 +25,7 @@
 #include <numeric>
 #include <optional>
 #include <random>
+#include <span>
 #include <string_view>
 #include <thread>
 
@@ -37,7 +38,7 @@ double polygon_area(const std::vector<Point>& points);
 
 
 #ifdef SHADE_HAS_CLIPPER2
-Clipper2Lib::PathD to_clipper_path(const std::vector<Point>& points) {
+Clipper2Lib::PathD to_clipper_path(std::span<const Point> points) {
   Clipper2Lib::PathD path;
   path.reserve(points.size());
   for (const auto& point : points) path.push_back({point[0], point[1]});
@@ -51,12 +52,13 @@ std::vector<Point> from_clipper_path(const Clipper2Lib::PathD& path) {
   return points;
 }
 
-// Clipper's robust polygon cleanup is essential for concave, outward, and
-// rounded offsets. For a convex inward miter offset, however, the raw offset
-// ring cannot self-intersect before it collapses. Constructing that ring
-// directly avoids running a complete clipping operation for every small cell.
-std::optional<std::vector<Point>> try_fast_inward_miter_offset(
-    const std::vector<Point>& points, double distance) {
+// Clipper's robust polygon cleanup is essential for concave and rounded
+// offsets. A convex miter offset, however, is just the intersection of each
+// pair of adjacent shifted edges. Constructing that ring directly avoids
+// running a complete clipping operation for every small cell.
+bool try_fast_miter_offset(std::span<const Point> points, double distance,
+                           bool clamp, std::array<Point, 16>& offset,
+                           std::size_t& offset_count) {
   constexpr std::size_t max_stack_points = 16;
   constexpr double scale = 10000.0;  // Match InflatePaths precision below.
   constexpr double inverse_scale = 1.0 / scale;
@@ -65,18 +67,29 @@ std::optional<std::vector<Point>> try_fast_inward_miter_offset(
   // The integer-scaled normals straddle Clipper's exact threshold by a few
   // ulps for nominally 60-degree corners, so leave a small equivalence band.
   constexpr double miter_cosine_limit = -0.5001;  // Miter limit 2.
+  double doubled_area = 0.0;
+  for (std::size_t index = 0; index < points.size(); ++index) {
+    const auto& current = points[index];
+    const auto& next = points[(index + 1) % points.size()];
+    doubled_area += current[0] * next[1] - next[0] * current[1];
+  }
+  const double area = 0.5 * doubled_area;
   if (points.size() < 3 || points.size() > max_stack_points ||
-      !std::isfinite(distance) || distance < 0.0 || distance > max_coordinate ||
-      polygon_area(points) <= kEpsilon)
-    return std::nullopt;
-  if (distance <= kEpsilon) return points;
+      !std::isfinite(distance) || std::abs(distance) > max_coordinate ||
+      std::abs(area) <= kEpsilon)
+    return false;
+  if (std::abs(distance) <= kEpsilon) {
+    std::copy(points.begin(), points.end(), offset.begin());
+    offset_count = points.size();
+    return true;
+  }
 
   std::array<Point, max_stack_points> scaled{};
   for (std::size_t index = 0; index < points.size(); ++index) {
     if (!std::isfinite(points[index][0]) || !std::isfinite(points[index][1]) ||
         std::abs(points[index][0]) > max_coordinate ||
         std::abs(points[index][1]) > max_coordinate)
-      return std::nullopt;
+      return false;
     scaled[index] = {
         static_cast<double>(std::llround(points[index][0] * scale)),
         static_cast<double>(std::llround(points[index][1] * scale))};
@@ -88,14 +101,14 @@ std::optional<std::vector<Point>> try_fast_inward_miter_offset(
     const auto& next = scaled[(index + 1) % points.size()];
     const double dx = next[0] - current[0];
     const double dy = next[1] - current[1];
-    const double length = std::hypot(dx, dy);
-    if (length <= kEpsilon) return std::nullopt;
+    const double length = std::sqrt(dx * dx + dy * dy);
+    if (length <= kEpsilon) return false;
     normals[index] = {dy / length, -dx / length};
   }
 
   const double delta = -distance * scale;
-  std::vector<Point> offset;
-  offset.reserve(points.size());
+  const double winding = area > 0.0 ? 1.0 : -1.0;
+  const bool inset = distance * winding > 0.0;
   for (std::size_t index = 0; index < points.size(); ++index) {
     const auto previous = (index + points.size() - 1) % points.size();
     const auto& before = normals[previous];
@@ -104,11 +117,11 @@ std::optional<std::vector<Point>> try_fast_inward_miter_offset(
     const double cosine = after[0] * before[0] + after[1] * before[1];
     // These are the cases where Clipper needs concavity cleanup or a square
     // join. Leave them on the general path to preserve exact behavior.
-    if ((cosine > -0.999 && sine * delta < 0.0) ||
+    if ((cosine > -0.999 && sine * winding > 0.0) ||
         (cosine <= 0.999 && cosine <= miter_cosine_limit))
-      return std::nullopt;
+      return false;
     const double divisor = cosine + 1.0;
-    if (std::abs(divisor) <= kEpsilon) return std::nullopt;
+    if (std::abs(divisor) <= kEpsilon) return false;
     const double ratio = delta / divisor;
     const Point candidate{
         static_cast<double>(std::llround(
@@ -116,21 +129,152 @@ std::optional<std::vector<Point>> try_fast_inward_miter_offset(
         static_cast<double>(std::llround(
             scaled[index][1] + (before[1] + after[1]) * ratio)),
     };
-    // A convex inset ceases to exist once any constructed intersection falls
-    // outside one of the shifted edge half-planes. Clipper would return no
-    // path in that case, so represent the collapsed result with an empty ring.
-    for (std::size_t edge = 0; edge < points.size(); ++edge) {
-      const auto& start = scaled[edge];
-      const double signed_distance =
-          -(candidate[0] - start[0]) * normals[edge][0] -
-          (candidate[1] - start[1]) * normals[edge][1];
-      if (signed_distance + 1.0 < distance * scale)
-        return std::vector<Point>{};
+    if (inset) {
+      // A convex inset ceases to exist once any constructed intersection falls
+      // outside one of the shifted edge half-planes.
+      for (std::size_t edge = 0; edge < points.size(); ++edge) {
+        const auto& start = scaled[edge];
+        const double signed_distance = winding *
+            (-(candidate[0] - start[0]) * normals[edge][0] -
+             (candidate[1] - start[1]) * normals[edge][1]);
+        if (signed_distance + 1.0 < distance * winding * scale) {
+          if (clamp) {
+            offset_count = 0;
+            return true;
+          }
+          return false;
+        }
+      }
     }
-    offset.push_back(
-        {candidate[0] * inverse_scale, candidate[1] * inverse_scale});
+    offset[index] =
+        {candidate[0] * inverse_scale, candidate[1] * inverse_scale};
   }
-  return offset;
+  offset_count = points.size();
+  return true;
+}
+#endif
+
+std::size_t copy_linear_path(const Geometry2D& geometry, std::size_t path,
+                             std::array<Point, 16>& points) {
+  const auto command_begin = geometry.path_command_offsets[path];
+  const auto command_end = geometry.path_command_offsets[path + 1];
+  std::size_t coordinate = geometry.path_coordinate_offsets[path];
+  std::size_t count = 0;
+  for (auto command = command_begin; command < command_end; ++command) {
+    const auto opcode = geometry.commands[command];
+    if (opcode == PathCommand::MoveTo || opcode == PathCommand::LineTo) {
+      if (count == points.size()) return 0;
+      points[count++] = {geometry.coordinates[coordinate],
+                         geometry.coordinates[coordinate + 1]};
+      coordinate += 2;
+    } else if (opcode != PathCommand::Close) {
+      return 0;
+    }
+  }
+  return count;
+}
+
+void append_linear_path(Geometry2D& geometry, std::span<const Point> points,
+                        std::uint32_t style_id) {
+  if (points.empty()) return;
+  for (std::size_t index = 0; index < points.size(); ++index) {
+    geometry.commands.push_back(index == 0 ? PathCommand::MoveTo
+                                            : PathCommand::LineTo);
+    geometry.coordinates.push_back(points[index][0]);
+    geometry.coordinates.push_back(points[index][1]);
+  }
+  geometry.commands.push_back(PathCommand::Close);
+  geometry.path_command_offsets.push_back(
+      static_cast<std::uint32_t>(geometry.commands.size()));
+  geometry.path_coordinate_offsets.push_back(
+      static_cast<std::uint32_t>(geometry.coordinates.size()));
+  geometry.path_style_ids.push_back(style_id);
+}
+
+#ifdef SHADE_HAS_CLIPPER2
+bool try_fast_triangle_offset(const std::array<Point, 3>& points,
+                              double distance, std::array<Point, 3>& offset) {
+  const double doubled_area =
+      points[0][0] * points[1][1] - points[1][0] * points[0][1] +
+      points[1][0] * points[2][1] - points[2][0] * points[1][1] +
+      points[2][0] * points[0][1] - points[0][0] * points[2][1];
+  if (!std::isfinite(distance) || std::abs(doubled_area) <= kEpsilon)
+    return false;
+  if (std::abs(distance) <= kEpsilon) {
+    offset = points;
+    return true;
+  }
+  const double winding = doubled_area > 0.0 ? 1.0 : -1.0;
+  std::array<Point, 3> normals{};
+  double perimeter = 0.0;
+  for (std::size_t index = 0; index < points.size(); ++index) {
+    const auto& current = points[index];
+    const auto& next = points[(index + 1) % points.size()];
+    const double dx = next[0] - current[0];
+    const double dy = next[1] - current[1];
+    const double length = std::sqrt(dx * dx + dy * dy);
+    const double inverse_length = 1.0 / length;
+    if (!std::isfinite(inverse_length)) return false;
+    perimeter += length;
+    normals[index] = {dy * inverse_length, -dx * inverse_length};
+  }
+  if (distance * winding > 0.0 &&
+      distance * winding >= std::abs(doubled_area) / perimeter)
+    return false;
+  for (std::size_t index = 0; index < points.size(); ++index) {
+    const auto& before = normals[(index + points.size() - 1) % points.size()];
+    const auto& after = normals[index];
+    const double sine = after[0] * before[1] - after[1] * before[0];
+    const double cosine = after[0] * before[0] + after[1] * before[1];
+    if ((cosine > -0.999 && sine * winding > 0.0) || cosine <= -0.5001)
+      return false;
+    const double ratio = -distance / (cosine + 1.0);
+    offset[index] = {
+        points[index][0] + (before[0] + after[0]) * ratio,
+        points[index][1] + (before[1] + after[1]) * ratio,
+    };
+  }
+  return true;
+}
+
+std::shared_ptr<Geometry2D> try_fast_packed_triangle_offset(
+    const Geometry2D& source, double distance) {
+  if (source.path_count() == 0 ||
+      source.path_command_offsets.size() != source.path_count() + 1 ||
+      source.path_coordinate_offsets.size() != source.path_count() + 1 ||
+      source.path_style_ids.size() != source.path_count())
+    return {};
+  auto result = std::make_shared<Geometry2D>();
+  result->commands = source.commands;
+  result->coordinates.resize(source.coordinates.size());
+  result->path_command_offsets = source.path_command_offsets;
+  result->path_coordinate_offsets = source.path_coordinate_offsets;
+  result->path_style_ids = source.path_style_ids;
+  result->styles = source.styles;
+  for (std::size_t path = 0; path < source.path_count(); ++path) {
+    const auto command = source.path_command_offsets[path];
+    const auto coordinate = source.path_coordinate_offsets[path];
+    if (source.path_command_offsets[path + 1] != command + 4 ||
+        source.path_coordinate_offsets[path + 1] != coordinate + 6 ||
+        source.commands[command] != PathCommand::MoveTo ||
+        source.commands[command + 1] != PathCommand::LineTo ||
+        source.commands[command + 2] != PathCommand::LineTo ||
+        source.commands[command + 3] != PathCommand::Close)
+      return {};
+    const std::array<Point, 3> points{{
+        {source.coordinates[coordinate], source.coordinates[coordinate + 1]},
+        {source.coordinates[coordinate + 2], source.coordinates[coordinate + 3]},
+        {source.coordinates[coordinate + 4], source.coordinates[coordinate + 5]},
+    }};
+    std::array<Point, 3> offset{};
+    if (!try_fast_triangle_offset(points, distance, offset))
+      return {};
+    for (std::size_t index = 0; index < points.size(); ++index) {
+      result->coordinates[coordinate + index * 2] = offset[index][0];
+      result->coordinates[coordinate + index * 2 + 1] = offset[index][1];
+    }
+  }
+  return result;
 }
 
 Clipper2Lib::PathsD to_clipper_paths(const Geometry2D& geometry) {

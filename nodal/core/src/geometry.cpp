@@ -46,12 +46,25 @@ double random_gradient(std::int32_t ix, std::int32_t iy, std::int32_t iz,
                        static_cast<std::uint32_t>(iy) * 0x85ebca6bU ^
                        static_cast<std::uint32_t>(iz) * 0xc2b2ae35U ^
                        static_cast<std::uint32_t>(seed));
-  const double angle = (static_cast<double>(bits & 0xffffU) / 65535.0) *
-                       (2.0 * kPi);
-  const double gz = static_cast<double>((bits >> 16U) & 0xffU) / 127.5 - 1.0;
-  const double radius = std::sqrt(std::max(0.0, 1.0 - gz * gz));
-  return std::cos(angle) * radius * dx + std::sin(angle) * radius * dy +
-         gz * dz;
+  struct CachedGradient {
+    std::uint32_t bits{0};
+    double gx{0.0};
+    double gy{0.0};
+    double gz{0.0};
+    bool valid{false};
+  };
+  thread_local std::array<CachedGradient, 1024> cache{};
+  auto& gradient = cache[bits & (cache.size() - 1)];
+  if (!gradient.valid || gradient.bits != bits) {
+    const double angle =
+        (static_cast<double>(bits & 0xffffU) / 65535.0) * (2.0 * kPi);
+    const double gz =
+        static_cast<double>((bits >> 16U) & 0xffU) / 127.5 - 1.0;
+    const double radius = std::sqrt(std::max(0.0, 1.0 - gz * gz));
+    gradient = {bits, std::cos(angle) * radius,
+                std::sin(angle) * radius, gz, true};
+  }
+  return gradient.gx * dx + gradient.gy * dy + gradient.gz * dz;
 }
 
 double fade(double value) {
@@ -268,7 +281,8 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
           }
           return 1.0 - clamp01(std::abs(weights > 0.0 ? total / weights : 0.0) * 2.0);
         }
-        case FieldOpcode::Gamma: return std::pow(clamp01(lhs), a[0]);
+        case FieldOpcode::Gamma:
+          return a[0] == 1.0 ? clamp01(lhs) : std::pow(clamp01(lhs), a[0]);
         case FieldOpcode::Log: return clamp01(a[1] * std::log(1.0 + std::max(0.0, lhs)) / std::log(std::max(1.000001, a[0])));
         case FieldOpcode::Invert: return 1.0 - lhs;
         case FieldOpcode::Sine: return clamp01(0.5 + 0.5 * std::sin(lhs * a[0] + a[1]));
@@ -344,7 +358,10 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
         values[index] = 1.0 - clamp01(billow * 2.0);
         break;
       }
-      case FieldOpcode::Gamma: values[index] = std::pow(clamp01(lhs), a[0]); break;
+      case FieldOpcode::Gamma:
+        values[index] = a[0] == 1.0
+            ? clamp01(lhs) : std::pow(clamp01(lhs), a[0]);
+        break;
       case FieldOpcode::Log:
         values[index] = clamp01(a[1] * std::log(1.0 + std::max(0.0, lhs)) /
                                 std::log(std::max(1.000001, a[0])));
