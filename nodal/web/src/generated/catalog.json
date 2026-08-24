@@ -4418,7 +4418,7 @@
         "key": "preview",
         "label": "preview",
         "optional": false,
-        "type": "Geometry2D"
+        "type": "Artifact"
       },
       {
         "key": "artifact",

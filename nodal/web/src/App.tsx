@@ -14,7 +14,7 @@ import {
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { catalog, catalogByType, defaultParameters, typeColors } from './catalog';
 import { NodeCard, type EditorNode } from './components/NodeCard';
 import { Preview } from './components/Preview';
@@ -103,6 +103,7 @@ export default function App() {
   const [variation, setVariation] = useState(0);
   const [variationCount, setVariationCount] = useState(1);
   const [playing, setPlaying] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState<number>();
   const renderContext = useRef({
     timeSeconds: 0, durationSeconds: 4, progress: 0,
     frame: 0, frameCount: 120, variationIndex: 0, variationCount: 1,
@@ -666,6 +667,25 @@ export default function App() {
     categories.set(descriptor.category, values);
   }
 
+  const resizePreview = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const panel = event.currentTarget.nextElementSibling;
+    if (!(panel instanceof HTMLElement)) return;
+    const startX = event.clientX;
+    const startWidth = panel.getBoundingClientRect().width;
+    const onMove = (moveEvent: PointerEvent) => {
+      const paletteWidth = paletteOpen ? 230 : 0;
+      const maximum = Math.max(260, window.innerWidth - paletteWidth - 330);
+      setPreviewWidth(Math.min(maximum, Math.max(260, startWidth + startX - moveEvent.clientX)));
+    };
+    const onEnd = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd, { once: true });
+  }, [paletteOpen]);
+
   return (
     <main className="app-shell">
       <header className="toolbar">
@@ -799,7 +819,10 @@ export default function App() {
           </ReactFlow>
         </section>
 
-        <Preview value={previewValue} running={runningNodes.size > 0} status={status} />
+        <div className="preview-resize-handle" role="separator" aria-label="Resize preview panel"
+          aria-orientation="vertical" onPointerDown={resizePreview} />
+        <Preview value={previewValue} running={runningNodes.size > 0} status={status}
+          width={previewWidth} />
       </div>
 
       {(runtimeError || diagnostics.length > 0) && <footer className="diagnostic-bar">

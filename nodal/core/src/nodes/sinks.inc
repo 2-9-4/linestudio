@@ -2,8 +2,6 @@ NodeResult execute_sink(const NodeExecutionContext& context) {
   if (context.node.type == "svg/SVGOutput") {
     const auto geometry = geometry_input(context);
     if (!geometry) return {{}, {node_error(context.node, "output.geometry.missing", "SVG Output needs geometry")}};
-    OutputMap outputs{{"preview", geometry}};
-    if (!context.render.export_artifacts) return {std::move(outputs), {}};
     const double width = numeric_input(context, "width", 900.0);
     const double height = numeric_input(context, "height", 700.0);
     const auto background = bool_input(context, "background", true) ?
@@ -13,7 +11,11 @@ NodeResult execute_sink(const NodeExecutionContext& context) {
     artifact->mime_type = "image/svg+xml";
     artifact->file_name = text_input(context, "file_name", "output") + ".svg";
     artifact->bytes.assign(svg.begin(), svg.end());
-    outputs.emplace("artifact", std::const_pointer_cast<const Artifact>(artifact));
+    const auto preview = std::const_pointer_cast<const Artifact>(artifact);
+    // The geometry-only preview cannot show SVG-level settings such as the
+    // background. Preview the actual serialized SVG so it matches exports.
+    OutputMap outputs{{"preview", preview}};
+    if (context.render.export_artifacts) outputs.emplace("artifact", preview);
     return {std::move(outputs), {}};
   }
   if (context.node.type == "output/GradientPNG" || context.node.type == "gradient/Preview") {

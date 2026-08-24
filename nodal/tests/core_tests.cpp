@@ -165,8 +165,10 @@ void incremental_runtime_test() {
           "unrelated node executed");
   const auto sink = initial.sinks.find("output");
   require(sink != initial.sinks.end(), "sink output missing");
-  require(sink->second.contains("preview"), "packed geometry preview missing");
-  require(!sink->second.contains("artifact"), "live evaluation serialized an SVG artifact");
+  require(sink->second.contains("preview"), "SVG preview missing");
+  require(std::holds_alternative<shade::ArtifactPtr>(sink->second.at("preview")),
+          "SVG preview was not serialized as an artifact");
+  require(!sink->second.contains("artifact"), "live evaluation exposed the export artifact");
 
   const auto edit_diagnostics = runtime.apply_parameter("rotate", "angle", 45, 2);
   require(edit_diagnostics.empty(), "parameter edit failed");
@@ -219,6 +221,31 @@ void incremental_runtime_test() {
               std::find(rewired.executed_nodes.begin(), rewired.executed_nodes.end(), "rotate") ==
                   rewired.executed_nodes.end(),
           "structural edit discarded unaffected upstream cache entries");
+}
+
+void svg_preview_background_test() {
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  geometry->add_polyline({{0, 0}, {100, 100}}, false, {});
+  const shade::InputMap inputs{{"geometry", std::const_pointer_cast<const shade::Geometry2D>(geometry)}};
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+
+  const auto with_background = shade::execute_node({
+      node("output", "svg/SVGOutput", {{"background", true}, {"background_color", "#123456"}}),
+      inputs, render, cancellation});
+  const auto background_preview = std::get<shade::ArtifactPtr>(with_background.outputs.at("preview"));
+  const std::string background_svg(background_preview->bytes.begin(), background_preview->bytes.end());
+  require(background_svg.find("<rect width=\"100%\" height=\"100%\" fill=\"#123456\"/>") != std::string::npos,
+          "SVG preview did not include the selected background color");
+
+  const auto without_background = shade::execute_node({
+      node("output", "svg/SVGOutput", {{"background", false}, {"background_color", "#123456"}}),
+      inputs, render, cancellation});
+  const auto transparent_preview = std::get<shade::ArtifactPtr>(without_background.outputs.at("preview"));
+  const std::string transparent_svg(transparent_preview->bytes.begin(), transparent_preview->bytes.end());
+  require(transparent_svg.find("<rect ") == std::string::npos,
+          "SVG preview included a background while the setting was disabled");
 }
 
 void parallel_scheduler_test() {
@@ -558,6 +585,7 @@ int main() try {
   all_nodes_dispatch_test();
   graph_validation_test();
   incremental_runtime_test();
+  svg_preview_background_test();
   parallel_scheduler_test();
   cancellation_and_all_sinks_test();
   geometry_and_export_test();

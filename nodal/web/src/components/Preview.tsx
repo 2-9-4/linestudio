@@ -171,13 +171,14 @@ function MeshPreview({ value }: { value: MeshValue }) {
   return <div ref={host} className="mesh-preview" />;
 }
 
-export function Preview({ value, running, status }: {
+export function Preview({ value, running, status, width }: {
   value?: RuntimeValue;
   running: boolean;
   status: string;
+  width?: number;
 }) {
   return (
-    <section className="preview-panel">
+    <section className="preview-panel" style={width ? { width } : undefined}>
       <header>
         <h2>Preview</h2>
         <span className={running ? 'preview-running' : ''}>{status}</span>

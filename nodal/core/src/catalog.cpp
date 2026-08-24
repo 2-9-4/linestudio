@@ -326,7 +326,7 @@ NodeCatalog::NodeCatalog() {
       {p("file_name", PK::String, "\"output\""), p("width", PK::Float, "900", 1.0),
        p("height", PK::Float, "700", 1.0), p("background_color", PK::Color, "\"#ffffff\""),
        p("background", PK::Boolean, "true")}, {port("geometry", VT::Geometry2D)},
-      {port("preview", VT::Geometry2D), port("artifact", VT::Artifact, true)}, true));
+      {port("preview", VT::Artifact), port("artifact", VT::Artifact, true)}, true));
   nodes_.push_back(n("output/GradientPNG", "Gradient PNG Output",
       {p("file_name", PK::String, "\"gradient\""), p("width", PK::Integer, "900", 1.0),
        p("height", PK::Integer, "700", 1.0), p("scale", PK::Float, "1", 0.1)},
