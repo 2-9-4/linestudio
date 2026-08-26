@@ -551,7 +551,15 @@ export default function App() {
         const next = (renderContext.current.frame + 1) % frameCount;
         await previewFrame(next);
         const wait = Math.max(0, 1000 / Math.max(1, fps) - (performance.now() - started));
-        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+        if (wait > 0) {
+          await new Promise((resolve) => setTimeout(resolve, wait));
+        } else {
+          // When rendering takes longer than a frame interval, immediately
+          // starting the next worker request can keep the event loop busy
+          // indefinitely. Yield through a paint before continuing so the
+          // completed frame is visible while playback catches up.
+          await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+        }
       }
     };
     void play().catch((error: unknown) => {
