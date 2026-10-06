@@ -576,6 +576,237 @@
     "category": "generate",
     "inputs": [
       {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "fixed_radius",
+        "label": "fixed radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "rolling_radius",
+        "label": "rolling radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "pen_offset",
+        "label": "pen offset",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "curve",
+        "label": "curve",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "turns",
+        "label": "turns",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "samples_per_turn",
+        "label": "samples per turn",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "phase_degrees",
+        "label": "phase degrees",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "rotation",
+        "label": "rotation",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "scale_x",
+        "label": "scale x",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "scale_y",
+        "label": "scale y",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "close_path",
+        "label": "close path",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      },
+      {
+        "default": 180,
+        "key": "fixed_radius",
+        "kind": "float",
+        "label": "fixed radius",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": 60,
+        "key": "rolling_radius",
+        "kind": "float",
+        "label": "rolling radius",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": 120,
+        "key": "pen_offset",
+        "kind": "float",
+        "label": "pen offset",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "choices": [
+          "hypotrochoid",
+          "epitrochoid"
+        ],
+        "default": "hypotrochoid",
+        "key": "curve",
+        "kind": "choice",
+        "label": "curve",
+        "step": 1.0
+      },
+      {
+        "default": 3,
+        "key": "turns",
+        "kind": "float",
+        "label": "turns",
+        "maximum": 200.0,
+        "minimum": 0.1,
+        "step": 0.1
+      },
+      {
+        "default": 240,
+        "key": "samples_per_turn",
+        "kind": "integer",
+        "label": "samples per turn",
+        "maximum": 2000.0,
+        "minimum": 8.0,
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "phase_degrees",
+        "kind": "float",
+        "label": "phase degrees",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "rotation",
+        "kind": "float",
+        "label": "rotation",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "scale_x",
+        "kind": "float",
+        "label": "scale x",
+        "maximum": 20.0,
+        "minimum": -20.0,
+        "step": 0.01
+      },
+      {
+        "default": 1,
+        "key": "scale_y",
+        "kind": "float",
+        "label": "scale y",
+        "maximum": 20.0,
+        "minimum": -20.0,
+        "step": 0.01
+      },
+      {
+        "default": false,
+        "key": "close_path",
+        "kind": "boolean",
+        "label": "close path",
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Spirograph",
+    "type": "generate/Spirograph",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
         "key": "width",
         "label": "width",
         "optional": true,

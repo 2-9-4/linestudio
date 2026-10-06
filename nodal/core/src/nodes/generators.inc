@@ -83,6 +83,41 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
       }
       geometry->add_polyline(points, false, style);
     }
+  } else if (type == "generate/Spirograph") {
+    const double cx = numeric_input(context, "cx", 450.0);
+    const double cy = numeric_input(context, "cy", 350.0);
+    const double fixed_radius = std::max(0.1, std::abs(numeric_input(context, "fixed_radius", 180.0)));
+    const double rolling_radius = std::max(0.1, std::abs(numeric_input(context, "rolling_radius", 60.0)));
+    const double pen_offset = std::max(0.0, numeric_input(context, "pen_offset", 120.0));
+    const bool epitrochoid = text_input(context, "curve", "hypotrochoid") == "epitrochoid";
+    const double turns = std::clamp(numeric_input(context, "turns", 3.0), 0.1, 200.0);
+    const int samples_per_turn = std::clamp(integer_input(context, "samples_per_turn", 240), 8, 2000);
+    const double phase = numeric_input(context, "phase_degrees", 0.0) * std::numbers::pi / 180.0;
+    const double rotation = numeric_input(context, "rotation", 0.0) * std::numbers::pi / 180.0;
+    const double scale_x = numeric_input(context, "scale_x", 1.0);
+    const double scale_y = numeric_input(context, "scale_y", 1.0);
+    const bool close_path = bool_input(context, "close_path", false);
+    const double orbit_radius = epitrochoid ? fixed_radius + rolling_radius
+                                            : fixed_radius - rolling_radius;
+    const double rolling_frequency = orbit_radius / rolling_radius;
+    const int count = std::max(2, static_cast<int>(std::llround(turns * samples_per_turn)));
+    const double cosine = std::cos(rotation);
+    const double sine = std::sin(rotation);
+    std::vector<Point> points;
+    points.reserve(static_cast<std::size_t>(count + 1));
+    for (int i = 0; i <= count && !context.cancelled(); ++i) {
+      const double angle = phase + 2.0 * std::numbers::pi * turns * i / count;
+      const double rolling_angle = rolling_frequency * angle;
+      const double x = epitrochoid
+                           ? orbit_radius * std::cos(angle) - pen_offset * std::cos(rolling_angle)
+                           : orbit_radius * std::cos(angle) + pen_offset * std::cos(rolling_angle);
+      const double y = orbit_radius * std::sin(angle) - pen_offset * std::sin(rolling_angle);
+      const double transformed_x = x * scale_x;
+      const double transformed_y = y * scale_y;
+      points.push_back({cx + transformed_x * cosine - transformed_y * sine,
+                        cy + transformed_x * sine + transformed_y * cosine});
+    }
+    if (points.size() >= 2) geometry->add_polyline(points, close_path, style);
   } else if (type == "generate/MeanderingFill") {
     const double width = numeric_input(context, "width", 900.0);
     const double height = numeric_input(context, "height", 700.0);

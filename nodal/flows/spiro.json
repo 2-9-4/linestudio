@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "graphId": "0ad1e6e4-e8cc-4eb0-8152-a08add80dca6",
+  "nodes": [
+    {
+      "id": "output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 893,
+        "y": 131
+      },
+      "parameters": {
+        "file_name": "output",
+        "width": 1000,
+        "height": 1000,
+        "background_color": "#f6f2e8",
+        "background": true
+      }
+    },
+    {
+      "id": "e4763052-0fd3-4049-81ac-db26a54b0332",
+      "type": "generate/Spirograph",
+      "typeVersion": 1,
+      "position": {
+        "x": 282.05728565346647,
+        "y": 163.84847672518788
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "fixed_radius": 200,
+        "rolling_radius": 60,
+        "pen_offset": 120,
+        "curve": "hypotrochoid",
+        "turns": 3,
+        "samples_per_turn": 200,
+        "phase_degrees": 0,
+        "rotation": 4,
+        "scale_x": 1,
+        "scale_y": 1,
+        "close_path": true,
+        "stroke": "#e5a50a",
+        "stroke_width": 1
+      }
+    },
+    {
+      "id": "530959e4-e247-4cd7-a2a9-111bb71e008d",
+      "type": "generate/Spirograph",
+      "typeVersion": 1,
+      "position": {
+        "x": 292.05728565346647,
+        "y": 733.8484767251879
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "fixed_radius": 200,
+        "rolling_radius": 60,
+        "pen_offset": 120,
+        "curve": "hypotrochoid",
+        "turns": 3,
+        "samples_per_turn": 200,
+        "phase_degrees": 5,
+        "rotation": 4,
+        "scale_x": 1,
+        "scale_y": 1,
+        "close_path": true,
+        "stroke": "#ed333b",
+        "stroke_width": 1
+      }
+    },
+    {
+      "id": "72ee1510-656a-4f5f-9aa2-cd76fc725f92",
+      "type": "util/CombineSVGs",
+      "typeVersion": 1,
+      "position": {
+        "x": 612.6138351875521,
+        "y": 577.5670010171013
+      },
+      "parameters": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "28edb89c-5a75-49db-bfdf-8c9c5aa57071",
+      "from": {
+        "node": "e4763052-0fd3-4049-81ac-db26a54b0332",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "72ee1510-656a-4f5f-9aa2-cd76fc725f92",
+        "port": "geometry_1"
+      }
+    },
+    {
+      "id": "da5a0b77-ea69-4eb7-88fd-84f69ac112a3",
+      "from": {
+        "node": "530959e4-e247-4cd7-a2a9-111bb71e008d",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "72ee1510-656a-4f5f-9aa2-cd76fc725f92",
+        "port": "geometry_2"
+      }
+    },
+    {
+      "id": "3e384a1c-38d4-4309-9808-3f6570204e90",
+      "from": {
+        "node": "72ee1510-656a-4f5f-9aa2-cd76fc725f92",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "output",
+        "port": "geometry"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 145.386164812448,
+      "y": -146.06700101710135,
+      "zoom": 1
+    },
+    "selectedOutput": "output",
+    "pinnedPreviews": []
+  }
+}
