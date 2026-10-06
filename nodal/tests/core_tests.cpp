@@ -77,8 +77,9 @@ shade::GraphDocument example_graph() {
 
 void catalog_test() {
   shade::NodeCatalog catalog;
-  require(catalog.nodes().size() == 67, "catalog must expose all 67 legacy node types");
+  require(catalog.nodes().size() == 68, "catalog must expose all 68 node types");
   require(catalog.find("generate/VoronoiFracture") != nullptr, "Voronoi node missing");
+  require(catalog.find("generate/LineGrid") != nullptr, "Line Grid node missing");
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
   require(catalog.find("svg/SVGOutput")->inputs.front().type == shade::ValueType::Geometry2D,
           "SVG output must have typed geometry input");
@@ -345,6 +346,27 @@ void geometry_and_export_test() {
           "ZIP local header invalid");
 }
 
+void line_grid_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto result = shade::execute_node({
+      node("grid", "generate/LineGrid",
+           {{"width", 100}, {"height", 60}, {"cols", 2}, {"rows", 3}}),
+      {}, render, cancellation});
+  const auto geometry = std::get<shade::GeometryPtr>(result.outputs.at("geometry"));
+  require(geometry && geometry->path_count() == 7,
+          "Line Grid did not emit one path per grid line");
+  require(!geometry->path_closed(0) && !geometry->path_closed(4),
+          "Line Grid emitted closed paths");
+  require(geometry->path_points(0).front() == std::array<double, 2>{0, 0} &&
+              geometry->path_points(0).back() == std::array<double, 2>{100, 0},
+          "Line Grid horizontal line coordinates are incorrect");
+  require(geometry->path_points(4).front() == std::array<double, 2>{0, 0} &&
+              geometry->path_points(4).back() == std::array<double, 2>{0, 60},
+          "Line Grid vertical line coordinates are incorrect");
+}
+
 void line_crackle_inputs_test() {
   const auto positive_noise = constant_field(1.0);
   const auto full_amplitude = constant_field(1.0);
@@ -589,6 +611,7 @@ int main() try {
   parallel_scheduler_test();
   cancellation_and_all_sinks_test();
   geometry_and_export_test();
+  line_grid_test();
   line_crackle_inputs_test();
   offset_geometry_test();
   utility_and_raster_parity_test();

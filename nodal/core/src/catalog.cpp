@@ -60,6 +60,13 @@ NodeCatalog::NodeCatalog() {
        p("stroke", PK::Color, "\"#000000\""),
        p("stroke_width", PK::Float, "1", 0.0)}, {},
       {port("geometry", VT::Geometry2D)}, false, true));
+  nodes_.push_back(n("generate/LineGrid", "Line Grid",
+      {p("width", PK::Float, "900", 1.0), p("height", PK::Float, "700", 1.0),
+       p("cols", PK::Integer, "12", 1.0, 200.0),
+       p("rows", PK::Integer, "10", 1.0, 200.0),
+       p("stroke", PK::Color, "\"#000000\""),
+       p("stroke_width", PK::Float, "1", 0.0)}, {},
+      {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("generate/HexGrid", "Hex Grid",
       {p("width", PK::Float, "900", 1.0), p("height", PK::Float, "700", 1.0),
        p("size", PK::Float, "40", 1.0), p("stroke", PK::Color, "\"#000000\""),

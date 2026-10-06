@@ -21,6 +21,20 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
                                 {x, y + cell_height}}, true, style);
       }
     }
+  } else if (type == "generate/LineGrid") {
+    const double width = numeric_input(context, "width", 900.0);
+    const double height = numeric_input(context, "height", 700.0);
+    const int cols = std::max(1, integer_input(context, "cols", 12));
+    const int rows = std::max(1, integer_input(context, "rows", 10));
+    const double cell_width = width / cols, cell_height = height / rows;
+    for (int row = 0; row <= rows && !context.cancelled(); ++row) {
+      const double y = row * cell_height;
+      geometry->add_polyline({{0.0, y}, {width, y}}, false, style);
+    }
+    for (int col = 0; col <= cols && !context.cancelled(); ++col) {
+      const double x = col * cell_width;
+      geometry->add_polyline({{x, 0.0}, {x, height}}, false, style);
+    }
   } else if (type == "generate/HexGrid") {
     const double width = numeric_input(context, "width", 900.0);
     const double height = numeric_input(context, "height", 700.0);

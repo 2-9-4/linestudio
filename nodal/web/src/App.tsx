@@ -768,7 +768,7 @@ export default function App() {
       <div className="workspace">
         {paletteOpen && <aside className="node-palette">
           <input ref={paletteSearch} value={search} onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search 67 nodes…" aria-label="Search nodes" />
+            placeholder="Search 68 nodes…" aria-label="Search nodes" />
           <div className="palette-results">
             {[...categories.entries()].map(([category, descriptors]) => (
               <section key={category}>

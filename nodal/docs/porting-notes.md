@@ -1,6 +1,6 @@
 # Porting notes
 
-All 67 legacy node keys are present in the generated catalog and dispatch through the C++ runtime. The port preserves node names, parameter intent, seeded behavior, and broad visual output while using typed packed data instead of SVG path strings.
+All 68 node keys are present in the generated catalog and dispatch through the C++ runtime. The port preserves node names, parameter intent, seeded behavior, and broad visual output while using typed packed data instead of SVG path strings.
 
 Intentional fixes and changes:
 

@@ -27,6 +27,7 @@
   registerLineCrackleNode();
   registerCellColorsNode();
   registerSquareGridNode();
+  registerLineGridNode();
   registerHexGridNode();
   registerTriSubdivNode();
   registerMeanderingFillNode();

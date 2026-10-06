@@ -219,6 +219,111 @@
         "type": "Float64"
       },
       {
+        "key": "cols",
+        "label": "cols",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "rows",
+        "label": "rows",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 12,
+        "key": "cols",
+        "kind": "integer",
+        "label": "cols",
+        "maximum": 200.0,
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 10,
+        "key": "rows",
+        "kind": "integer",
+        "label": "rows",
+        "maximum": 200.0,
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Line Grid",
+    "type": "generate/LineGrid",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
         "key": "size",
         "label": "size",
         "optional": true,

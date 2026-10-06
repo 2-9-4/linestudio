@@ -51,6 +51,54 @@ function registerSquareGridNode() {
 }
 
 
+function registerLineGridNode() {
+  function LineGridNode() {
+    addWidgetInputs(this, [
+      { name: "width",        type: 0, widgetType: "number", default: 900,      options: { min: 10, max: 4000, step: 10 } },
+      { name: "height",       type: 0, widgetType: "number", default: 700,      options: { min: 10, max: 4000, step: 10 } },
+      { name: "cols",         type: 0, widgetType: "number", default: 12,       options: { min: 1, max: 200, step: 1 } },
+      { name: "rows",         type: 0, widgetType: "number", default: 10,       options: { min: 1, max: 200, step: 1 } },
+      { name: "stroke",       type: 0, widgetType: "string", default: "#000000" },
+      { name: "stroke_width", type: 0, widgetType: "number", default: 0.5,      options: { min: 0.1, max: 10, step: 0.1 } },
+    ]);
+    this.addOutput("svg_element", 0);
+    this.size = [210, 170];
+  }
+
+  LineGridNode.title = "Line Grid";
+
+  LineGridNode.prototype.getConnectionPos = function (is_input, slot, out) {
+    return widgetInputConnectionPos(this, is_input, slot, out);
+  };
+
+  LineGridNode.prototype.onExecute = function () {
+    var w    = getWidgetInputValue(this, 0);
+    var h    = getWidgetInputValue(this, 1);
+    var cols = Math.max(1, Math.round(getWidgetInputValue(this, 2)));
+    var rows = Math.max(1, Math.round(getWidgetInputValue(this, 3)));
+    var stroke = getWidgetInputValue(this, 4);
+    var sw     = getWidgetInputValue(this, 5);
+
+    var cw = w / cols;
+    var ch = h / rows;
+    var lines = [];
+
+    for (var r = 0; r <= rows; r++) {
+      var y = r * ch;
+      lines.push({ d: "M0," + y + "L" + w + "," + y, stroke: stroke, strokeWidth: String(sw) });
+    }
+    for (var c = 0; c <= cols; c++) {
+      var x = c * cw;
+      lines.push({ d: "M" + x + ",0L" + x + "," + h, stroke: stroke, strokeWidth: String(sw) });
+    }
+
+    this.setOutputData(0, lines);
+  };
+
+  LiteGraph.registerNodeType("generate/LineGrid", LineGridNode);
+}
+
+
 function registerHexGridNode() {
   function HexGridNode() {
     addWidgetInputs(this, [
