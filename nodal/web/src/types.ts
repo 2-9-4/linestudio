@@ -55,11 +55,19 @@ export interface GraphDocument {
   graphId: string;
   nodes: GraphNodeDocument[];
   edges: GraphEdgeDocument[];
+  repeatGroups?: RepeatGroupDocument[];
   ui: {
     viewport: { x: number; y: number; zoom: number };
     selectedOutput: string;
     pinnedPreviews: string[];
   };
+}
+
+/** A canvas selection evaluated once per repeat index. */
+export interface RepeatGroupDocument {
+  id: string;
+  nodeIds: string[];
+  count: number;
 }
 
 export interface Diagnostic {

@@ -9,6 +9,7 @@ export interface EditorNodeData extends Record<string, unknown> {
   diagnostics: Diagnostic[];
   timing?: NodeTiming;
   running: boolean;
+  repeating: boolean;
   connectedInputKeys: ReadonlySet<string>;
   onParameterChange: (nodeId: string, key: string, value: unknown) => void;
 }
@@ -57,14 +58,16 @@ function ParameterEditor({
 }
 
 function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
-  const parameterKeys = new Set(data.descriptor.parameters.map((parameter) => parameter.key));
-  const dataInputs = data.descriptor.inputs.filter((port) => !parameterKeys.has(port.key));
+  const visibleParameters = data.descriptor.type === 'util/RepeatIndex' ? [] : data.descriptor.parameters;
+  const parameterKeys = new Set(visibleParameters.map((parameter) => parameter.key));
+  const dataInputs = data.descriptor.type === 'util/RepeatIndex' ? []
+    : data.descriptor.inputs.filter((port) => !parameterKeys.has(port.key));
   const error = data.diagnostics.some((diagnostic) => diagnostic.severity === 'error');
   const warning = data.diagnostics.some((diagnostic) => diagnostic.severity === 'warning');
   return (
     <article className={`node-card ${selected ? 'selected' : ''} ${error ? 'error' : warning ? 'warning' : ''}`}>
       <header className="node-card-header">
-        <span>{data.descriptor.title}</span>
+          <span>{data.descriptor.title}{data.repeating && <small className="repeat-badge">× repeat</small>}</span>
         <span className={`node-state ${data.running ? 'running' : ''}`}>
           {data.running ? 'running' : data.timing ? `${data.timing.milliseconds.toFixed(1)} ms` : 'idle'}
         </span>
@@ -79,7 +82,7 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
       ))}
 
       <div className="node-parameters">
-        {data.descriptor.parameters.map((parameter) => {
+        {visibleParameters.map((parameter) => {
           const port = data.descriptor.inputs.find((input) => input.key === parameter.key);
           const connected = port && data.connectedInputKeys.has(port.key);
           return (

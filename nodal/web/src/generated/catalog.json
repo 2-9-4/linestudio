@@ -4353,6 +4353,62 @@
     "category": "util",
     "inputs": [
       {
+        "key": "index",
+        "label": "index",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "count",
+        "label": "count",
+        "optional": true,
+        "type": "Int32"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "index",
+        "label": "index",
+        "optional": false,
+        "type": "Float64"
+      },
+      {
+        "key": "normalized",
+        "label": "normalized",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "index",
+        "kind": "integer",
+        "label": "index",
+        "maximum": 63.0,
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "count",
+        "kind": "integer",
+        "label": "count",
+        "maximum": 64.0,
+        "minimum": 1.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Repeat Index",
+    "type": "util/RepeatIndex",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
         "key": "input",
         "label": "input",
         "optional": false,
@@ -4536,6 +4592,409 @@
     "sink": false,
     "title": "Combine SVGs",
     "type": "util/CombineSVGs",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "iteration_0",
+        "label": "iteration 0",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_1",
+        "label": "iteration 1",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_2",
+        "label": "iteration 2",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_3",
+        "label": "iteration 3",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_4",
+        "label": "iteration 4",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_5",
+        "label": "iteration 5",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_6",
+        "label": "iteration 6",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_7",
+        "label": "iteration 7",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_8",
+        "label": "iteration 8",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_9",
+        "label": "iteration 9",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_10",
+        "label": "iteration 10",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_11",
+        "label": "iteration 11",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_12",
+        "label": "iteration 12",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_13",
+        "label": "iteration 13",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_14",
+        "label": "iteration 14",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_15",
+        "label": "iteration 15",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_16",
+        "label": "iteration 16",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_17",
+        "label": "iteration 17",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_18",
+        "label": "iteration 18",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_19",
+        "label": "iteration 19",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_20",
+        "label": "iteration 20",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_21",
+        "label": "iteration 21",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_22",
+        "label": "iteration 22",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_23",
+        "label": "iteration 23",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_24",
+        "label": "iteration 24",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_25",
+        "label": "iteration 25",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_26",
+        "label": "iteration 26",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_27",
+        "label": "iteration 27",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_28",
+        "label": "iteration 28",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_29",
+        "label": "iteration 29",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_30",
+        "label": "iteration 30",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_31",
+        "label": "iteration 31",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_32",
+        "label": "iteration 32",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_33",
+        "label": "iteration 33",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_34",
+        "label": "iteration 34",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_35",
+        "label": "iteration 35",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_36",
+        "label": "iteration 36",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_37",
+        "label": "iteration 37",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_38",
+        "label": "iteration 38",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_39",
+        "label": "iteration 39",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_40",
+        "label": "iteration 40",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_41",
+        "label": "iteration 41",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_42",
+        "label": "iteration 42",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_43",
+        "label": "iteration 43",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_44",
+        "label": "iteration 44",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_45",
+        "label": "iteration 45",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_46",
+        "label": "iteration 46",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_47",
+        "label": "iteration 47",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_48",
+        "label": "iteration 48",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_49",
+        "label": "iteration 49",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_50",
+        "label": "iteration 50",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_51",
+        "label": "iteration 51",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_52",
+        "label": "iteration 52",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_53",
+        "label": "iteration 53",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_54",
+        "label": "iteration 54",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_55",
+        "label": "iteration 55",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_56",
+        "label": "iteration 56",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_57",
+        "label": "iteration 57",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_58",
+        "label": "iteration 58",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_59",
+        "label": "iteration 59",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_60",
+        "label": "iteration 60",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_61",
+        "label": "iteration 61",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_62",
+        "label": "iteration 62",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "iteration_63",
+        "label": "iteration 63",
+        "optional": true,
+        "type": "Geometry2D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Repeat Collect",
+    "type": "util/RepeatCollect",
     "version": 1
   },
   {

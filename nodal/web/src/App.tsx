@@ -21,6 +21,7 @@ import { Preview } from './components/Preview';
 import { defaultGraph } from './defaultGraph';
 import { downloadGraph, downloadRuntimeArchive, downloadRuntimeValue } from './export';
 import { connectionAllowed, expandSelectionByConnections } from './graph';
+import { createRepeatGroup, expandRepeatGroups, extendRepeatGroup, MAX_REPEAT_COUNT, repeatGroupForNode } from './repeat';
 import { RuntimeClient } from './runtime/client';
 import type {
   Diagnostic,
@@ -144,7 +145,7 @@ export default function App() {
     setRunningNodes(new Set(next.nodes.map((node) => node.id)));
     setStatus('Compiling graph…');
     try {
-      const loadDiagnostics = await runtime.current!.loadGraph(next);
+      const loadDiagnostics = await runtime.current!.loadGraph(expandRepeatGroups(next));
       setDiagnostics(loadDiagnostics);
       await runtime.current!.setActiveSinks(next.ui.selectedOutput ? [next.ui.selectedOutput] : []);
       const event = await runtime.current!.evaluate(currentRevision, renderContext.current);
@@ -165,6 +166,10 @@ export default function App() {
     if (!target) return;
     target.parameters[key] = value;
     setDocument(next);
+    if (repeatGroupForNode(next, nodeId)) {
+      void runFullGraph(next);
+      return;
+    }
     const currentRevision = ++revision.current;
     setRunningNodes(new Set([nodeId]));
     setStatus(`Updating ${catalogByType.get(target.type)?.title ?? target.type}…`);
@@ -179,7 +184,7 @@ export default function App() {
         setRuntimeError(error instanceof Error ? error.message : String(error));
         setRunningNodes(new Set());
       });
-  }, [acceptEvaluation, remember, setDocument]);
+  }, [acceptEvaluation, remember, runFullGraph, setDocument]);
 
   useEffect(() => {
     // Own the worker in the effect rather than constructing it during render.
@@ -241,11 +246,12 @@ export default function App() {
         diagnostics: diagnosticsByNode.get(graphNode.id) ?? [],
         timing: timings.get(graphNode.id) as NodeTiming | undefined,
         running: runningNodes.has(graphNode.id),
+        repeating: Boolean(repeatGroupForNode(document, graphNode.id)),
         connectedInputKeys,
         onParameterChange: changeParameter,
       },
     }];
-  }), [changeParameter, diagnosticsByNode, document.edges, document.nodes, nodeMeasurements, runningNodes, selectedNodeIds, timings]);
+  }), [changeParameter, diagnosticsByNode, document, document.edges, document.nodes, nodeMeasurements, runningNodes, selectedNodeIds, timings]);
 
   const flowEdges = useMemo(() => document.edges.map((edge) =>
     flowEdge(edge, selectedEdgeIds.has(edge.id))), [document.edges, selectedEdgeIds]);
@@ -262,7 +268,7 @@ export default function App() {
     const currentRevision = ++revision.current;
     setStatus('Applying graph edits…');
     setRunningNodes(new Set(next.nodes.map((node) => node.id)));
-    void runtime.current!.applyEdits(next, currentRevision)
+    void runtime.current!.applyEdits(expandRepeatGroups(next), currentRevision)
       .then((editDiagnostics) => {
         setDiagnostics(editDiagnostics);
         return runtime.current!.setActiveSinks(next.ui.selectedOutput ? [next.ui.selectedOutput] : []);
@@ -280,6 +286,37 @@ export default function App() {
     setSelectedNodeIds((current) => expandSelectionByConnections(documentRef.current, current));
     setSelectedEdgeIds(new Set());
   }, []);
+
+  const changeRepeatMembership = useCallback((mode: 'create' | 'add') => {
+    const current = documentRef.current;
+    if (!selectedNodeIds.size) return;
+    try {
+      const next = mode === 'create'
+        ? createRepeatGroup(current, selectedNodeIds)
+        : extendRepeatGroup(current, selectedNodeIds);
+      commitStructural(next);
+      setRuntimeError('');
+    } catch (error) {
+      setRuntimeError(error instanceof Error ? error.message : String(error));
+    }
+  }, [commitStructural, selectedNodeIds]);
+
+  const updateRepeatCount = useCallback((count: number) => {
+    const current = documentRef.current;
+    const group = current.repeatGroups?.[0];
+    if (!group) return;
+    const next = cloneGraph(current);
+    next.repeatGroups = [{ ...group, count: Math.max(1, Math.min(MAX_REPEAT_COUNT, Math.round(count) || 1)) }];
+    commitStructural(next);
+  }, [commitStructural]);
+
+  const clearRepeatGroup = useCallback(() => {
+    const current = documentRef.current;
+    if (!current.repeatGroups?.length) return;
+    const next = cloneGraph(current);
+    next.repeatGroups = [];
+    commitStructural(next);
+  }, [commitStructural]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -431,6 +468,11 @@ export default function App() {
       } else if (change.type === 'remove') {
         next.nodes = next.nodes.filter((node) => node.id !== change.id);
         next.edges = next.edges.filter((edge) => edge.from.node !== change.id && edge.to.node !== change.id);
+        if (next.repeatGroups?.length) {
+          next.repeatGroups = next.repeatGroups.map((group) => ({
+            ...group, nodeIds: group.nodeIds.filter((id) => id !== change.id),
+          })).filter((group) => group.nodeIds.length > 0);
+        }
         if (next.ui.selectedOutput === change.id) next.ui.selectedOutput = '';
         structural = true;
       }
@@ -516,6 +558,7 @@ export default function App() {
   }, [runFullGraph, setDocument]);
 
   const outputNodes = document.nodes.filter((node) => catalogByType.get(node.type)?.sink);
+  const repeatGroup = document.repeatGroups?.[0];
   const selectedValues = evaluation?.sinks[document.ui.selectedOutput];
   const previewValue = selectedValues
     ? Object.values(selectedValues).find((value) => value.kind === 'geometry') ?? Object.values(selectedValues)[0]
@@ -665,6 +708,7 @@ export default function App() {
   }, [acceptEvaluation, variationCount]);
 
   const filteredCatalog = catalog.filter((descriptor) => {
+    if (descriptor.type === 'util/RepeatCollect') return false;
     const query = search.toLowerCase();
     return !query || descriptor.title.toLowerCase().includes(query) || descriptor.type.toLowerCase().includes(query);
   });
@@ -707,6 +751,22 @@ export default function App() {
         <button onClick={expandSelection} title="Select every node directly connected to the current selection (E)">
           Expand Selection (E)
         </button>
+        {!repeatGroup
+          ? <button onClick={() => changeRepeatMembership('create')} disabled={!selectedNodeIds.size}
+              title="Repeat selected nodes and combine their geometry outputs">
+              Repeat Selection
+            </button>
+          : <>
+            <button onClick={() => changeRepeatMembership('add')} disabled={!selectedNodeIds.size}
+              title="Add selected nodes to the repeat group">
+              Add to Repeat ({repeatGroup.nodeIds.length})
+            </button>
+            <label className="compact-control">Repeat
+              <input type="number" min="1" max={MAX_REPEAT_COUNT} value={repeatGroup.count}
+                aria-label="Repeat count" onChange={(event) => updateRepeatCount(Number(event.target.value))} />
+            </label>
+            <button onClick={clearRepeatGroup} title="Run the nodes once and remove repeat behavior">Clear Repeat</button>
+          </>}
         <button onClick={() => void exportAll()} disabled={!outputNodes.length}>Export All</button>
         <button onClick={() => void exportAnimation()} disabled={!document.ui.selectedOutput}>Export Animation</button>
         <button onClick={() => void exportVariations()} disabled={!document.ui.selectedOutput}>Export Variations</button>

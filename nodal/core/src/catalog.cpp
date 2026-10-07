@@ -321,6 +321,9 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("util/SeedVariations", "Seed Variations",
       {p("base", PK::Integer, "42"), p("step", PK::Integer, "1"), p("count", PK::Integer, "1", 1.0)}, {},
       {port("value", VT::Int32)}));
+  nodes_.push_back(n("util/RepeatIndex", "Repeat Index",
+      {p("index", PK::Integer, "0", 0.0, 63.0), p("count", PK::Integer, "1", 1.0, 64.0)}, {},
+      {port("index", VT::Float64), port("normalized", VT::Float64)}));
   nodes_.push_back(n("util/Reroute", "Reroute", {}, {port("input", VT::Generic)},
       {port("output", VT::Generic)}));
   nodes_.push_back(n("util/Split", "Split", {}, {port("input", VT::Generic)},
@@ -332,6 +335,12 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("util/CombineSVGs", "Combine SVGs", {},
       {port("geometry_1", VT::Geometry2D, true), port("geometry_2", VT::Geometry2D, true),
        port("geometry_3", VT::Geometry2D, true), port("geometry_4", VT::Geometry2D, true)},
+      {port("geometry", VT::Geometry2D)}));
+  std::vector<PortDescriptor> repeat_inputs;
+  repeat_inputs.reserve(64);
+  for (int index = 0; index < 64; ++index)
+    repeat_inputs.push_back(port("iteration_" + std::to_string(index), VT::Geometry2D, true));
+  nodes_.push_back(n("util/RepeatCollect", "Repeat Collect", {}, std::move(repeat_inputs),
       {port("geometry", VT::Geometry2D)}));
   nodes_.push_back(n("util/PunchHoles", "Punch Holes", {},
       {port("shells", VT::Geometry2D), port("holes", VT::Geometry2D)},

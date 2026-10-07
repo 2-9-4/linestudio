@@ -29,6 +29,12 @@ NodeResult execute_utility(const NodeExecutionContext& context) {
     const auto index = std::clamp(context.render.variation_index, 0, count - 1);
     return {{{"value", static_cast<std::int32_t>(base + index * step)}}, {}};
   }
+  if (type == "util/RepeatIndex") {
+    const auto index = std::max(0, integer_input(context, "index", 0));
+    const auto count = std::max(1, integer_input(context, "count", 1));
+    const double normalized = count > 1 ? static_cast<double>(index) / (count - 1) : 0.0;
+    return {{{"index", static_cast<double>(index)}, {"normalized", normalized}}, {}};
+  }
   if (type == "util/Reroute") {
     const auto found = context.inputs.find("input");
     return found == context.inputs.end() ? NodeResult{} : NodeResult{{{"output", found->second}}, {}};
@@ -51,6 +57,16 @@ NodeResult execute_utility(const NodeExecutionContext& context) {
     auto result = std::make_shared<Geometry2D>();
     for (int i = 1; i <= 4; ++i) {
       if (const auto* geometry = input<GeometryPtr>(context, "geometry_" + std::to_string(i)); geometry && *geometry)
+        result->append(**geometry);
+    }
+    return {{{"geometry", std::const_pointer_cast<const Geometry2D>(result)}}, {}};
+  }
+  if (type == "util/RepeatCollect") {
+    auto result = std::make_shared<Geometry2D>();
+    for (int index = 0; index < 64; ++index) {
+      const auto found = context.inputs.find("iteration_" + std::to_string(index));
+      if (found == context.inputs.end()) continue;
+      if (const auto* geometry = std::get_if<GeometryPtr>(&found->second); geometry && *geometry)
         result->append(**geometry);
     }
     return {{{"geometry", std::const_pointer_cast<const Geometry2D>(result)}}, {}};

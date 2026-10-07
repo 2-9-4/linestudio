@@ -129,6 +129,7 @@ Runtime::~Runtime() {
 }
 
 std::vector<Diagnostic> Runtime::load_graph(GraphDocument document) {
+  document = expand_repeat_groups(std::move(document), catalog_);
   auto compiled = std::make_shared<CompiledGraph>(std::move(document), catalog_);
   auto diagnostics = compiled->diagnostics();
   std::unique_lock lock(mutex_);
@@ -157,6 +158,7 @@ std::vector<Diagnostic> Runtime::load_graph(GraphDocument document) {
 
 std::vector<Diagnostic> Runtime::apply_edits(GraphDocument document,
                                              std::uint64_t revision) {
+  document = expand_repeat_groups(std::move(document), catalog_);
   auto compiled = std::make_shared<CompiledGraph>(std::move(document), catalog_);
   auto diagnostics = compiled->diagnostics();
   if (!compiled->valid()) return diagnostics;

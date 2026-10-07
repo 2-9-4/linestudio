@@ -45,11 +45,18 @@ struct Viewport {
   double zoom{1.0};
 };
 
+struct RepeatGroupDocument {
+  std::string id;
+  std::vector<std::string> node_ids;
+  std::int32_t count{1};
+};
+
 struct GraphDocument {
   std::uint32_t schema_version{1};
   std::string graph_id;
   std::vector<GraphNode> nodes;
   std::vector<GraphEdge> edges;
+  std::vector<RepeatGroupDocument> repeat_groups;
   Viewport viewport;
   std::string selected_output;
   std::vector<std::string> pinned_previews;
@@ -57,6 +64,9 @@ struct GraphDocument {
   [[nodiscard]] static GraphDocument from_json(const Json& json);
   [[nodiscard]] Json to_json() const;
 };
+
+[[nodiscard]] GraphDocument expand_repeat_groups(GraphDocument document,
+                                                  const NodeCatalog& catalog);
 
 struct Diagnostic {
   enum class Severity : std::uint8_t { Info, Warning, Error };

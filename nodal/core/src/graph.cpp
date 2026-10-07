@@ -4,6 +4,8 @@
 #include <cmath>
 #include <deque>
 #include <stdexcept>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace shade {
 namespace {
@@ -56,6 +58,13 @@ GraphDocument GraphDocument::from_json(const Json& json) {
                item.at("to").at("port").get<std::string>()};
     result.edges.push_back(std::move(edge));
   }
+  for (const auto& item : json.value("repeatGroups", Json::array())) {
+    RepeatGroupDocument group;
+    group.id = item.value("id", std::string{});
+    group.node_ids = item.value("nodeIds", std::vector<std::string>{});
+    group.count = item.value("count", 1);
+    result.repeat_groups.push_back(std::move(group));
+  }
   const auto ui = json.value("ui", Json::object());
   const auto viewport = ui.value("viewport", Json::object());
   result.viewport = {viewport.value("x", 0.0), viewport.value("y", 0.0),
@@ -86,12 +95,104 @@ Json GraphDocument::to_json() const {
         {"to", {{"node", edge.to.node}, {"port", edge.to.port}}},
     });
   }
+  result["repeatGroups"] = Json::array();
+  for (const auto& group : repeat_groups) {
+    result["repeatGroups"].push_back({{"id", group.id}, {"nodeIds", group.node_ids},
+                                      {"count", group.count}});
+  }
   result["ui"] = {
       {"viewport", {{"x", viewport.x}, {"y", viewport.y}, {"zoom", viewport.zoom}}},
       {"selectedOutput", selected_output},
       {"pinnedPreviews", pinned_previews},
   };
   return result;
+}
+
+GraphDocument expand_repeat_groups(GraphDocument document,
+                                   const NodeCatalog& catalog) {
+  if (document.repeat_groups.empty()) return document;
+  const auto& group = document.repeat_groups.front();
+  std::unordered_set<std::string> member_ids(group.node_ids.begin(), group.node_ids.end());
+  std::vector<GraphNode> members;
+  std::vector<GraphNode> outside_nodes;
+  for (const auto& node : document.nodes) {
+    if (member_ids.contains(node.id)) members.push_back(node);
+    else outside_nodes.push_back(node);
+  }
+  document.repeat_groups.clear();
+  if (members.empty()) {
+    document.nodes = std::move(outside_nodes);
+    return document;
+  }
+
+  const auto count = std::clamp(group.count, 1, 64);
+  const auto copy_id = [&](const std::string& node_id, int iteration) {
+    return node_id + "__" + group.id + "__" + std::to_string(iteration);
+  };
+  std::unordered_map<std::string, std::string> collector_ids;
+  for (const auto& edge : document.edges) {
+    if (!member_ids.contains(edge.from.node) || member_ids.contains(edge.to.node)) continue;
+    const auto key = edge.from.node + "\x1f" + edge.from.port;
+    if (!collector_ids.contains(key))
+      collector_ids.emplace(key, "repeat-collect-" + group.id + "-" +
+          std::to_string(collector_ids.size()));
+  }
+
+  std::vector<GraphNode> expanded_nodes = std::move(outside_nodes);
+  std::vector<GraphEdge> expanded_edges;
+  for (const auto& edge : document.edges) {
+    if (!member_ids.contains(edge.from.node) && !member_ids.contains(edge.to.node))
+      expanded_edges.push_back(edge);
+  }
+  for (int iteration = 0; iteration < count; ++iteration) {
+    for (const auto& original : members) {
+      auto copy = original;
+      copy.id = copy_id(original.id, iteration);
+      if (copy.type == "util/RepeatIndex") {
+        copy.parameters["index"] = iteration;
+        copy.parameters["count"] = count;
+      }
+      expanded_nodes.push_back(std::move(copy));
+    }
+    for (const auto& edge : document.edges) {
+      const bool from_inside = member_ids.contains(edge.from.node);
+      const bool to_inside = member_ids.contains(edge.to.node);
+      if (from_inside && to_inside) {
+        expanded_edges.push_back({edge.id + "__repeat_" + std::to_string(iteration),
+            {copy_id(edge.from.node, iteration), edge.from.port},
+            {copy_id(edge.to.node, iteration), edge.to.port}});
+      } else if (!from_inside && to_inside) {
+        expanded_edges.push_back({edge.id + "__repeat_" + std::to_string(iteration),
+            edge.from, {copy_id(edge.to.node, iteration), edge.to.port}});
+      } else if (from_inside && !to_inside) {
+        const auto key = edge.from.node + "\x1f" + edge.from.port;
+        expanded_edges.push_back({edge.id + "__repeat_" + std::to_string(iteration),
+            {copy_id(edge.from.node, iteration), edge.from.port},
+            {collector_ids.at(key), "iteration_" + std::to_string(iteration)}});
+      }
+    }
+  }
+  for (const auto& [key, collector_id] : collector_ids) {
+    const auto separator = key.find('\x1f');
+    const auto source_id = key.substr(0, separator);
+    const auto source = std::find_if(members.begin(), members.end(), [&](const GraphNode& node) {
+      return node.id == source_id;
+    });
+    const auto port_name = key.substr(separator + 1);
+    const auto x = source == members.end() ? 0.0 : source->position.x + 250.0;
+    const auto y = source == members.end() ? 0.0 : source->position.y;
+    const auto* collector_descriptor = catalog.find("util/RepeatCollect");
+    expanded_nodes.push_back({collector_id, "util/RepeatCollect",
+        collector_descriptor ? collector_descriptor->version : 1, {x, y}, Json::object()});
+    for (const auto& edge : document.edges) {
+      if (!member_ids.contains(edge.from.node) || member_ids.contains(edge.to.node) ||
+          edge.from.node != source_id || edge.from.port != port_name) continue;
+      expanded_edges.push_back({edge.id + "__repeat_join", {collector_id, "geometry"}, edge.to});
+    }
+  }
+  document.nodes = std::move(expanded_nodes);
+  document.edges = std::move(expanded_edges);
+  return document;
 }
 
 CompiledGraph::CompiledGraph(GraphDocument document, const NodeCatalog& catalog)
