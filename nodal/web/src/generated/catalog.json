@@ -618,6 +618,12 @@
         "type": "Float64"
       },
       {
+        "key": "snap_to_full_pattern",
+        "label": "snap to full pattern",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
         "key": "samples_per_turn",
         "label": "samples per turn",
         "optional": true,
@@ -732,6 +738,13 @@
         "maximum": 200.0,
         "minimum": 0.1,
         "step": 0.1
+      },
+      {
+        "default": false,
+        "key": "snap_to_full_pattern",
+        "kind": "boolean",
+        "label": "snap to full pattern",
+        "step": 1.0
       },
       {
         "default": 240,
@@ -4403,6 +4416,78 @@
     "sink": false,
     "title": "Repeat Index",
     "type": "util/RepeatIndex",
+    "version": 1
+  },
+  {
+    "category": "util",
+    "inputs": [
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "index",
+        "label": "index",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "minimum",
+        "label": "minimum",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "maximum",
+        "label": "maximum",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "value",
+        "label": "value",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 1,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "index",
+        "kind": "float",
+        "label": "index",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "minimum",
+        "kind": "float",
+        "label": "minimum",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "maximum",
+        "kind": "float",
+        "label": "maximum",
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Indexed Random",
+    "type": "util/Random",
     "version": 1
   },
   {

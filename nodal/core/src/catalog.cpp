@@ -88,6 +88,7 @@ NodeCatalog::NodeCatalog() {
        p("curve", PK::Choice, "\"hypotrochoid\"", {}, {}, 1.0,
          {"hypotrochoid", "epitrochoid"}),
        p("turns", PK::Float, "3", 0.1, 200.0, 0.1),
+       p("snap_to_full_pattern", PK::Boolean, "false"),
        p("samples_per_turn", PK::Integer, "240", 8.0, 2000.0),
        p("phase_degrees", PK::Float, "0", {}, {}, 1.0),
        p("rotation", PK::Float, "0", {}, {}, 1.0),
@@ -324,6 +325,10 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("util/RepeatIndex", "Repeat Index",
       {p("index", PK::Integer, "0", 0.0, 63.0), p("count", PK::Integer, "1", 1.0, 64.0)}, {},
       {port("index", VT::Float64), port("normalized", VT::Float64)}));
+  nodes_.push_back(n("util/Random", "Indexed Random",
+      {p("seed", PK::Integer, "1"), p("index", PK::Float, "0"),
+       p("minimum", PK::Float, "0"), p("maximum", PK::Float, "1")}, {},
+      {port("value", VT::Float64)}));
   nodes_.push_back(n("util/Reroute", "Reroute", {}, {port("input", VT::Generic)},
       {port("output", VT::Generic)}));
   nodes_.push_back(n("util/Split", "Split", {}, {port("input", VT::Generic)},

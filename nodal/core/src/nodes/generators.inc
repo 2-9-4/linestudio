@@ -86,11 +86,67 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
   } else if (type == "generate/Spirograph") {
     const double cx = numeric_input(context, "cx", 450.0);
     const double cy = numeric_input(context, "cy", 350.0);
-    const double fixed_radius = std::max(0.1, std::abs(numeric_input(context, "fixed_radius", 180.0)));
-    const double rolling_radius = std::max(0.1, std::abs(numeric_input(context, "rolling_radius", 60.0)));
+    double fixed_radius = std::max(0.1, std::abs(numeric_input(context, "fixed_radius", 180.0)));
+    double rolling_radius = std::max(0.1, std::abs(numeric_input(context, "rolling_radius", 60.0)));
     const double pen_offset = std::max(0.0, numeric_input(context, "pen_offset", 120.0));
     const bool epitrochoid = text_input(context, "curve", "hypotrochoid") == "epitrochoid";
-    const double turns = std::clamp(numeric_input(context, "turns", 3.0), 0.1, 200.0);
+    double turns = std::clamp(numeric_input(context, "turns", 3.0), 0.1, 200.0);
+    const bool snap_to_full_pattern = bool_input(context, "snap_to_full_pattern", false);
+    if (snap_to_full_pattern) {
+      const int first_turn = std::clamp(static_cast<int>(std::ceil(turns)), 1, 100);
+      const double original_ratio = fixed_radius / rolling_radius;
+      turns = first_turn;
+
+      // Prefer the fewest whole turns that already close the curve. For
+      // arbitrary nodal inputs, rationalize the radii with the least relative
+      // radius change, balancing that against adding more turns.
+      bool closed_without_radius_change = false;
+      for (int candidate_turn = first_turn; candidate_turn <= 100; ++candidate_turn) {
+        const double rolling_cycles = original_ratio * candidate_turn;
+        const double nearest_cycles = std::round(rolling_cycles);
+        const double tolerance = 1e-10 * std::max(1.0, std::abs(rolling_cycles));
+        if (nearest_cycles >= 1.0 && std::abs(rolling_cycles - nearest_cycles) <= tolerance) {
+          turns = candidate_turn;
+          closed_without_radius_change = true;
+          break;
+        }
+      }
+
+      if (!closed_without_radius_change) {
+        double best_score = std::numeric_limits<double>::infinity();
+        double snapped_fixed_radius = fixed_radius;
+        double snapped_rolling_radius = rolling_radius;
+        for (int candidate_turn = first_turn; candidate_turn <= 100; ++candidate_turn) {
+          const double cycles = original_ratio * candidate_turn;
+          const std::array<double, 2> cycle_candidates{
+              std::max(1.0, std::floor(cycles)),
+              std::max(1.0, std::ceil(cycles))};
+          for (const double target_cycles : cycle_candidates) {
+            const double turn_cost = static_cast<double>(candidate_turn - first_turn) / 100.0;
+            const double exact_fixed = rolling_radius * target_cycles / candidate_turn;
+            const double fixed_change = std::abs(exact_fixed - fixed_radius) / fixed_radius;
+            if (std::isfinite(exact_fixed) && exact_fixed > 0.0 &&
+                fixed_change + turn_cost < best_score) {
+              best_score = fixed_change + turn_cost;
+              snapped_fixed_radius = exact_fixed;
+              snapped_rolling_radius = rolling_radius;
+              turns = candidate_turn;
+            }
+            const double target_rolling = fixed_radius * candidate_turn / target_cycles;
+            const double rolling_change = std::abs(target_rolling - rolling_radius) / rolling_radius;
+            if (std::isfinite(target_rolling) && target_rolling > 0.0 &&
+                rolling_change + turn_cost < best_score) {
+              best_score = rolling_change + turn_cost;
+              snapped_fixed_radius = fixed_radius;
+              snapped_rolling_radius = target_rolling;
+              turns = candidate_turn;
+            }
+          }
+        }
+        fixed_radius = snapped_fixed_radius;
+        rolling_radius = snapped_rolling_radius;
+      }
+    }
     const int samples_per_turn = std::clamp(integer_input(context, "samples_per_turn", 240), 8, 2000);
     const double phase = numeric_input(context, "phase_degrees", 0.0) * std::numbers::pi / 180.0;
     const double rotation = numeric_input(context, "rotation", 0.0) * std::numbers::pi / 180.0;
@@ -117,6 +173,7 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
       points.push_back({cx + transformed_x * cosine - transformed_y * sine,
                         cy + transformed_x * sine + transformed_y * cosine});
     }
+    if (snap_to_full_pattern && points.size() >= 2) points.back() = points.front();
     if (points.size() >= 2) geometry->add_polyline(points, close_path, style);
   } else if (type == "generate/MeanderingFill") {
     const double width = numeric_input(context, "width", 900.0);

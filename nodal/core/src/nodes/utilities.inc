@@ -35,6 +35,19 @@ NodeResult execute_utility(const NodeExecutionContext& context) {
     const double normalized = count > 1 ? static_cast<double>(index) / (count - 1) : 0.0;
     return {{{"index", static_cast<double>(index)}, {"normalized", normalized}}, {}};
   }
+  if (type == "util/Random") {
+    auto state = static_cast<std::uint64_t>(integer_input(context, "seed", 1));
+    const auto index = static_cast<std::int64_t>(std::floor(numeric_input(context, "index", 0.0)));
+    state ^= static_cast<std::uint64_t>(index) + 0x9e3779b97f4a7c15ULL;
+    state = (state ^ (state >> 30U)) * 0xbf58476d1ce4e5b9ULL;
+    state = (state ^ (state >> 27U)) * 0x94d049bb133111ebULL;
+    state ^= state >> 31U;
+    const double unit = static_cast<double>(state >> 11U) * (1.0 / 9007199254740992.0);
+    const double minimum = numeric_input(context, "minimum", 0.0);
+    const double maximum = numeric_input(context, "maximum", 1.0);
+    const auto [low, high] = std::minmax(minimum, maximum);
+    return {{{"value", low + (high - low) * unit}}, {}};
+  }
   if (type == "util/Reroute") {
     const auto found = context.inputs.find("input");
     return found == context.inputs.end() ? NodeResult{} : NodeResult{{{"output", found->second}}, {}};

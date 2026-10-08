@@ -32,4 +32,6 @@ Graphs must be DAGs. Duplicate IDs, missing endpoints, unknown ports, multiple c
 
 The editor may also store one `repeatGroups` entry with a set of `nodeIds` and an iteration `count` (1–64). Select nodes and choose **Repeat Selection**; the editor adds a `Repeat Index` node to the group. Wire its `index` or `normalized` output to numeric inputs, and use **Add to Repeat** to include more nodes. The runtime expands the group into indexed DAG copies and joins each geometry output in iteration order. Keep output sinks outside the group; outputs crossing the group boundary must be geometry.
 
+The Spirograph node's **snap to full pattern** option rounds turns upward to a whole number, searches up to 100 turns for a closed radius ratio, then minimally adjusts one radius if needed. It uses evaluated input values, including values connected from other nodes, and makes the final sampled point exactly equal the first.
+
 Schema version 1 is a clean break from LiteGraph JSON. Future schema changes require an explicit document migration and future node-contract changes increment `typeVersion`.
