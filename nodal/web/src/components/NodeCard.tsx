@@ -17,11 +17,13 @@ export interface EditorNodeData extends Record<string, unknown> {
 export type EditorNode = Node<EditorNodeData, 'shade'>;
 
 function ParameterEditor({
+  nodeType,
   nodeId,
   parameter,
   value,
   onChange,
 }: {
+  nodeType: string;
   nodeId: string;
   parameter: ParameterDescriptor;
   value: unknown;
@@ -31,6 +33,45 @@ function ParameterEditor({
     className: 'nodrag node-parameter-input',
     'aria-label': parameter.label,
   };
+  if (nodeType === 'gradient/PNG' && parameter.key === 'png_data') {
+    const hasImage = typeof value === 'string' && value.length > 0;
+    return <div className="png-parameter-editor">
+      <input {...common} type="file" accept="image/png,.png"
+        aria-label="Choose PNG image"
+        onChange={async (event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (!file) return;
+          try {
+            const bitmap = await createImageBitmap(file);
+            const scale = Math.min(1, 512 / bitmap.width, 512 / bitmap.height);
+            const width = Math.max(1, Math.round(bitmap.width * scale));
+            const height = Math.max(1, Math.round(bitmap.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            if (!context) throw new Error('Canvas image decoding is unavailable');
+            context.drawImage(bitmap, 0, 0, width, height);
+            bitmap.close();
+            const rgba = context.getImageData(0, 0, width, height).data;
+            const gray = new Uint8Array(width * height);
+            for (let pixel = 0; pixel < gray.length; pixel += 1) {
+              const index = pixel * 4;
+              const luminance = 0.2126 * rgba[index] + 0.7152 * rgba[index + 1] + 0.0722 * rgba[index + 2];
+              gray[pixel] = Math.round(luminance * rgba[index + 3] / 255);
+            }
+            let binary = '';
+            for (let offset = 0; offset < gray.length; offset += 0x8000)
+              binary += String.fromCharCode(...gray.subarray(offset, offset + 0x8000));
+            onChange(nodeId, parameter.key, `${width}x${height}:${btoa(binary)}`);
+          } catch (error) {
+            console.error('Could not read PNG image', error);
+          }
+        }} />
+      <small>{hasImage ? 'PNG loaded' : 'Choose a PNG'}</small>
+    </div>;
+  }
   if (parameter.kind === 'boolean') {
     return <input {...common} type="checkbox" checked={Boolean(value)}
       onChange={(event) => onChange(nodeId, parameter.key, event.target.checked)} />;
@@ -93,6 +134,7 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
               {connected
                 ? <small>{port.type}</small>
                 : <ParameterEditor nodeId={data.document.id} parameter={parameter}
+                    nodeType={data.document.type}
                     value={data.document.parameters[parameter.key] ?? parameter.default}
                     onChange={data.onParameterChange} />}
             </label>

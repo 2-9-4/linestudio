@@ -83,6 +83,7 @@ enum class FieldOpcode : std::uint8_t {
   Offset,
   Quantize,
   Remap,
+  RasterSample,
 };
 
 struct FieldInstruction {
@@ -90,11 +91,19 @@ struct FieldInstruction {
   std::array<double, 8> args{};
   std::int32_t lhs{-1};
   std::int32_t rhs{-1};
+  std::int32_t raster{-1};
+};
+
+struct RasterFieldData {
+  std::uint32_t width{0};
+  std::uint32_t height{0};
+  std::vector<std::uint8_t> values;
 };
 
 struct ScalarField2D {
   std::vector<FieldInstruction> instructions;
   std::int32_t root{-1};
+  std::vector<RasterFieldData> rasters;
 
   [[nodiscard]] double sample(double x, double y, double z = 0.0) const;
   [[nodiscard]] std::size_t byte_size() const noexcept;

@@ -243,6 +243,27 @@ const PathStyle& Geometry2D::path_style(std::size_t path_index) const {
 
 double ScalarField2D::sample(double x, double y, double /*z*/) const {
   if (root < 0 || static_cast<std::size_t>(root) >= instructions.size()) return 0.5;
+  const auto raster_sample = [&](const FieldInstruction& instruction,
+                                 double sample_x, double sample_y) {
+    if (instruction.raster < 0 || static_cast<std::size_t>(instruction.raster) >= rasters.size()) return 0.0;
+    const auto& raster = rasters[static_cast<std::size_t>(instruction.raster)];
+    const auto& args = instruction.args;
+    if (raster.width == 0 || raster.height == 0 || raster.values.size() !=
+        static_cast<std::size_t>(raster.width) * raster.height) return 0.0;
+    const double image_x = clamp01(sample_x / std::max(1e-12, args[0])) * (raster.width - 1);
+    const double image_y = clamp01(sample_y / std::max(1e-12, args[1])) * (raster.height - 1);
+    const auto x0 = static_cast<std::uint32_t>(std::floor(image_x));
+    const auto y0 = static_cast<std::uint32_t>(std::floor(image_y));
+    const auto x1 = std::min(x0 + 1, raster.width - 1);
+    const auto y1 = std::min(y0 + 1, raster.height - 1);
+    const double tx = image_x - x0, ty = image_y - y0;
+    const auto at = [&](std::uint32_t px, std::uint32_t py) {
+      return raster.values[static_cast<std::size_t>(py) * raster.width + px] / 255.0;
+    };
+    const double top = at(x0, y0) * (1.0 - tx) + at(x1, y0) * tx;
+    const double bottom = at(x0, y1) * (1.0 - tx) + at(x1, y1) * tx;
+    return top * (1.0 - ty) + bottom * ty;
+  };
   // Coordinate offsets need to resample their source at another position.
   // Evaluate the expression recursively only when one is present; ordinary
   // fields keep the allocation-free linear evaluator below.
@@ -256,6 +277,7 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
       const auto rhs = instruction.rhs >= 0 ? self(self, instruction.rhs, sample_x, sample_y) : 0.0;
       switch (instruction.opcode) {
         case FieldOpcode::Constant: return a[0];
+        case FieldOpcode::RasterSample: return raster_sample(instruction, sample_x, sample_y);
         case FieldOpcode::LinearY: return a[1] == a[0] ? 0.0 : clamp01((sample_y - a[0]) / (a[1] - a[0]));
         case FieldOpcode::Radial: return a[2] <= 0.0 ? 0.0 : clamp01(std::hypot(sample_x - a[0], sample_y - a[1]) / a[2]);
         case FieldOpcode::Perlin2D:
@@ -312,6 +334,7 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
     const auto& a = instruction.args;
     switch (instruction.opcode) {
       case FieldOpcode::Constant: values[index] = a[0]; break;
+      case FieldOpcode::RasterSample: values[index] = raster_sample(instruction, x, y); break;
       case FieldOpcode::LinearY:
         values[index] = a[1] == a[0] ? 0.0 : clamp01((y - a[0]) / (a[1] - a[0]));
         break;
@@ -390,7 +413,9 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
 }
 
 std::size_t ScalarField2D::byte_size() const noexcept {
-  return instructions.size() * sizeof(FieldInstruction);
+  std::size_t size = instructions.size() * sizeof(FieldInstruction);
+  for (const auto& raster : rasters) size += raster.values.size();
+  return size;
 }
 
 std::size_t Mesh3D::byte_size() const noexcept {

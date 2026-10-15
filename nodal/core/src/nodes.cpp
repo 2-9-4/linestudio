@@ -798,9 +798,12 @@ ColorRGBA mix_color(ColorRGBA a, ColorRGBA b, double amount) {
 
 std::int32_t append_field(ScalarField2D& target, const ScalarField2D& source) {
   const auto offset = static_cast<std::int32_t>(target.instructions.size());
+  const auto raster_offset = static_cast<std::int32_t>(target.rasters.size());
+  target.rasters.insert(target.rasters.end(), source.rasters.begin(), source.rasters.end());
   for (auto instruction : source.instructions) {
     if (instruction.lhs >= 0) instruction.lhs += offset;
     if (instruction.rhs >= 0) instruction.rhs += offset;
+    if (instruction.raster >= 0) instruction.raster += raster_offset;
     target.instructions.push_back(instruction);
   }
   return source.root < 0 ? -1 : source.root + offset;

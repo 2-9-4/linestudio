@@ -70,6 +70,9 @@ button { color: inherit; }
 .node-parameter-input { width: 100%; min-width: 0; height: 24px; border: 1px solid #3b4251; border-radius: 4px; background: #101219; color: #e7e9ee; padding: 2px 5px; font-size: 10px; }
 .node-parameter-input[type="color"] { padding: 2px; }
 .node-parameter-input[type="checkbox"] { width: 16px; justify-self: end; }
+.png-parameter-editor { min-width: 0; }
+.png-parameter-editor input[type="file"] { width: 100%; height: auto; padding: 2px; font-size: 9px; }
+.png-parameter-editor small { display: block; padding-top: 2px; color: #8d96a8; font-size: 8px; }
 .node-diagnostics { overflow: hidden; padding: 6px 9px; background: #59313a; color: #ffd9dc; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .react-flow__handle { width: 9px; height: 9px; border: 2px solid #151820; }
 .react-flow__edge-path { stroke: #677083; stroke-width: 1.7; }

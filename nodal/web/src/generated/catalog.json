@@ -1470,6 +1470,67 @@
     "category": "gradient",
     "inputs": [
       {
+        "key": "png_data",
+        "label": "png data",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": "",
+        "key": "png_data",
+        "kind": "string",
+        "label": "png data",
+        "step": 1.0
+      },
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 0.001,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "PNG Gradient",
+    "type": "gradient/PNG",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
         "key": "top",
         "label": "top",
         "optional": true,

@@ -1,5 +1,54 @@
 NodeResult execute_field_node(const NodeExecutionContext& context) {
   const auto& type = context.node.type;
+  if (type == "gradient/PNG") {
+    const auto encoded = text_input(context, "png_data", "");
+    const auto separator = encoded.find(':');
+    const auto dimension_separator = encoded.find('x');
+    if (separator == std::string::npos || dimension_separator == std::string::npos ||
+        dimension_separator > separator)
+      return {{}, {node_error(context.node, "gradient.png.missing",
+          "Choose a PNG image to create this gradient")}};
+    std::uint32_t width = 0, height = 0;
+    try {
+      width = static_cast<std::uint32_t>(std::stoul(encoded.substr(0, dimension_separator)));
+      height = static_cast<std::uint32_t>(std::stoul(encoded.substr(dimension_separator + 1,
+          separator - dimension_separator - 1)));
+    } catch (...) {
+      return {{}, {node_error(context.node, "gradient.png.invalid",
+          "The embedded PNG samples are invalid")}};
+    }
+    const auto& base64 = encoded.substr(separator + 1);
+    auto decode_base64 = [](const std::string& input) {
+      static constexpr std::string_view alphabet =
+          "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+      std::vector<std::uint8_t> output;
+      output.reserve(input.size() * 3 / 4);
+      std::uint32_t accumulator = 0;
+      int bits = 0;
+      for (const char character : input) {
+        const auto value = alphabet.find(character);
+        if (value == std::string_view::npos) continue;
+        accumulator = (accumulator << 6U) | static_cast<std::uint32_t>(value);
+        bits += 6;
+        if (bits >= 8) {
+          bits -= 8;
+          output.push_back(static_cast<std::uint8_t>((accumulator >> bits) & 0xffU));
+        }
+      }
+      return output;
+    };
+    auto samples = decode_base64(base64);
+    if (width == 0 || height == 0 || width > 512 || height > 512 ||
+        samples.size() != static_cast<std::size_t>(width) * height)
+      return {{}, {node_error(context.node, "gradient.png.invalid",
+          "The embedded PNG samples are invalid")}};
+    auto field = std::make_shared<ScalarField2D>();
+    field->rasters.push_back({width, height, std::move(samples)});
+    field->instructions.push_back({FieldOpcode::RasterSample,
+        {numeric_input(context, "width", 900.0), numeric_input(context, "height", 700.0)}, -1, -1, 0});
+    field->root = 0;
+    return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
+  }
   if (type == "gradient/Linear") {
     auto field = std::make_shared<ScalarField2D>();
     field->instructions.push_back({FieldOpcode::LinearY,
@@ -149,7 +198,7 @@ NodeResult execute_field_node(const NodeExecutionContext& context) {
             0.5 + 0.5 * std::sin(clamp01(value) * args[0] + args[1])));
       } else {
         auto field = ScalarField2D{
-            {{FieldOpcode::Constant, {value}, -1, -1}, {opcode, args, 0, -1}}, 1};
+            {{FieldOpcode::Constant, {value}, -1, -1}, {opcode, args, 0, -1}}, 1, {}};
         output->values.push_back(field.sample(0, 0));
       }
     }

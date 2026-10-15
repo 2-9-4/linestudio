@@ -135,6 +135,10 @@ NodeCatalog::NodeCatalog() {
       {port("geometry", VT::Geometry2D)}, false, true));
 
   // Gradient and field nodes.
+  nodes_.push_back(n("gradient/PNG", "PNG Gradient",
+      {p("png_data", PK::String, "\"\""), p("width", PK::Float, "900", 0.001),
+       p("height", PK::Float, "700", 0.001)}, {},
+      {port("field", VT::ScalarField2D)}));
   nodes_.push_back(n("gradient/Linear", "Linear Gradient",
       {p("top", PK::Float, "0"), p("bottom", PK::Float, "700")}, {},
       {port("field", VT::ScalarField2D)}));
