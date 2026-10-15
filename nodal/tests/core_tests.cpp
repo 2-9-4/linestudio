@@ -9,6 +9,7 @@
 #include <future>
 #include <iostream>
 #include <memory>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 
@@ -574,6 +575,36 @@ void field_and_mesh_parity_test() {
           "Extrude 3D did not preserve per-triangle material metadata");
 }
 
+void png_color_channels_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const shade::InputMap inputs;
+  const auto result = shade::execute_node({
+      node("png", "gradient/PNG", {{"png_data", "2x2x4:/wAA/wD/AP8AAP//////gA=="}, {"scale", 2}}),
+      inputs, render, cancellation});
+  require(result.diagnostics.empty() && result.outputs.size() == 4, "PNG color channels missing");
+  const std::array<const char*, 4> ports{"field", "r", "g", "b"};
+  const std::array<std::array<int, 4>, 4> expected{{
+      {54, 182, 18, 128}, {255, 0, 0, 128}, {0, 255, 0, 128}, {0, 0, 255, 128}}};
+  const std::array<std::array<double, 2>, 4> corners{{{0, 0}, {4, 0}, {0, 4}, {4, 4}}};
+  for (std::size_t channel = 0; channel < ports.size(); ++channel) {
+    const auto field = std::get<shade::FieldPtr>(result.outputs.at(ports[channel]));
+    require(field->shape == shade::CanvasShape{4, 4}, "PNG color channel lost proportional dimensions");
+    for (std::size_t corner = 0; corner < corners.size(); ++corner)
+      require(std::abs(field->sample(corners[corner][0], corners[corner][1]) * 255 -
+                       expected[channel][corner]) < 1e-6, "PNG channel pixel or alpha is incorrect");
+    const double average = std::accumulate(expected[channel].begin(), expected[channel].end(), 0.0) / 4;
+    require(std::abs(field->sample(2, 2) * 255 - average) < 1e-6, "PNG channel interpolation is incorrect");
+  }
+  const auto legacy = shade::execute_node({
+      node("legacy", "gradient/PNG", {{"png_data", "1x1:gA=="}}), inputs, render, cancellation});
+  require(legacy.diagnostics.empty(), "Previously saved grayscale PNG data failed to load");
+  for (const auto port : ports)
+    require(std::abs(std::get<shade::FieldPtr>(legacy.outputs.at(port))->sample(0, 0) * 255 - 128) < 1e-6,
+            "Legacy grayscale data must remain compatible with all PNG outputs");
+}
+
 void png_shape_inheritance_test() {
   shade::GraphDocument graph;
   graph.graph_id = "png-shape-inheritance";
@@ -673,6 +704,7 @@ int main() try {
   offset_geometry_test();
   utility_and_raster_parity_test();
   field_and_mesh_parity_test();
+  png_color_channels_test();
   png_shape_inheritance_test();
   seeded_stability_test();
   std::cout << "all shade core tests passed\n";

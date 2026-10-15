@@ -8,11 +8,16 @@ NodeResult execute_field_node(const NodeExecutionContext& context) {
         dimension_separator > separator)
       return {{}, {node_error(context.node, "gradient.png.missing",
           "Choose a PNG image to create this gradient")}};
-    std::uint32_t width = 0, height = 0;
+    std::uint32_t width = 0, height = 0, channels = 1;
     try {
+      const auto channel_separator = encoded.find('x', dimension_separator + 1);
+      const bool has_channels = channel_separator != std::string::npos && channel_separator < separator;
       width = static_cast<std::uint32_t>(std::stoul(encoded.substr(0, dimension_separator)));
       height = static_cast<std::uint32_t>(std::stoul(encoded.substr(dimension_separator + 1,
-          separator - dimension_separator - 1)));
+          (has_channels ? channel_separator : separator) - dimension_separator - 1)));
+      if (has_channels)
+        channels = static_cast<std::uint32_t>(std::stoul(encoded.substr(channel_separator + 1,
+            separator - channel_separator - 1)));
     } catch (...) {
       return {{}, {node_error(context.node, "gradient.png.invalid",
           "The embedded PNG samples are invalid")}};
@@ -38,18 +43,37 @@ NodeResult execute_field_node(const NodeExecutionContext& context) {
       return output;
     };
     auto samples = decode_base64(base64);
+    const auto pixel_count = static_cast<std::size_t>(width) * height;
     if (width == 0 || height == 0 || width > 512 || height > 512 ||
-        samples.size() != static_cast<std::size_t>(width) * height)
+        (channels != 1 && channels != 4) || samples.size() != pixel_count * channels)
       return {{}, {node_error(context.node, "gradient.png.invalid",
           "The embedded PNG samples are invalid")}};
-    auto field = std::make_shared<ScalarField2D>();
     const double scale = numeric_input(context, "scale", 1.0);
-    field->rasters.push_back({width, height, std::move(samples)});
-    field->shape = CanvasShape{width * scale, height * scale};
-    field->instructions.push_back({FieldOpcode::RasterSample,
-        {field->shape->width, field->shape->height}, -1, -1, 0});
-    field->root = 0;
-    return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
+    OutputMap outputs;
+    static constexpr std::array<const char*, 4> ports{"field", "r", "g", "b"};
+    for (std::size_t channel = 0; channel < ports.size(); ++channel) {
+      std::vector<std::uint8_t> values(pixel_count);
+      for (std::size_t pixel = 0; pixel < pixel_count; ++pixel) {
+        if (channels == 1) {
+          // Older graphs contain only luminance; retain them as grayscale RGB.
+          values[pixel] = samples[pixel];
+        } else {
+          const auto index = pixel * 4;
+          const double value = channel == 0
+              ? 0.2126 * samples[index] + 0.7152 * samples[index + 1] + 0.0722 * samples[index + 2]
+              : samples[index + channel - 1];
+          values[pixel] = static_cast<std::uint8_t>(std::lround(value * samples[index + 3] / 255.0));
+        }
+      }
+      auto field = std::make_shared<ScalarField2D>();
+      field->rasters.push_back({width, height, std::move(values)});
+      field->shape = CanvasShape{width * scale, height * scale};
+      field->instructions.push_back({FieldOpcode::RasterSample,
+          {field->shape->width, field->shape->height}, -1, -1, 0});
+      field->root = 0;
+      outputs.emplace(ports[channel], std::const_pointer_cast<const ScalarField2D>(field));
+    }
+    return {std::move(outputs), {}};
   }
   if (type == "gradient/Linear") {
     auto field = std::make_shared<ScalarField2D>();

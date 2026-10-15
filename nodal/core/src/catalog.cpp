@@ -146,7 +146,9 @@ NodeCatalog::NodeCatalog() {
   // Gradient and field nodes.
   nodes_.push_back(n("gradient/PNG", "PNG Gradient",
       {p("png_data", PK::String, "\"\""), p("scale", PK::Float, "1", 0.01, 20.0, 0.01)}, {},
-      {port("field", VT::ScalarField2D)}));
+      {{"field", "grayscale", VT::ScalarField2D, false},
+       {"r", "R", VT::ScalarField2D, false}, {"g", "G", VT::ScalarField2D, false},
+       {"b", "B", VT::ScalarField2D, false}}));
   nodes_.push_back(n("gradient/Linear", "Linear Gradient",
       {p("top", PK::Float, "0"), p("bottom", PK::Float, "700")}, {},
       {port("field", VT::ScalarField2D)}));

@@ -67,7 +67,7 @@ function graphFromFile(file: File): Promise<GraphDocument> {
       }
       if (node.type === 'gradient/PNG') {
         const data = String(node.parameters.png_data ?? '');
-        const match = /^(\d+)x(\d+):/.exec(data);
+        const match = /^(\d+)x(\d+)(?:x4)?:/.exec(data);
         if (node.parameters.scale === undefined && match) {
           const imageWidth = Number(match[1]);
           const imageHeight = Number(match[2]);

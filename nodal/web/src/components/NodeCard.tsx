@@ -35,6 +35,7 @@ function ParameterEditor({
   };
   if (nodeType === 'gradient/PNG' && parameter.key === 'png_data') {
     const hasImage = typeof value === 'string' && value.length > 0;
+    const hasColor = typeof value === 'string' && /^\d+x\d+x4:/.test(value);
     return <div className="png-parameter-editor">
       <input {...common} type="file" accept="image/png,.png"
         aria-label="Choose PNG image"
@@ -55,21 +56,15 @@ function ParameterEditor({
             context.drawImage(bitmap, 0, 0, width, height);
             bitmap.close();
             const rgba = context.getImageData(0, 0, width, height).data;
-            const gray = new Uint8Array(width * height);
-            for (let pixel = 0; pixel < gray.length; pixel += 1) {
-              const index = pixel * 4;
-              const luminance = 0.2126 * rgba[index] + 0.7152 * rgba[index + 1] + 0.0722 * rgba[index + 2];
-              gray[pixel] = Math.round(luminance * rgba[index + 3] / 255);
-            }
             let binary = '';
-            for (let offset = 0; offset < gray.length; offset += 0x8000)
-              binary += String.fromCharCode(...gray.subarray(offset, offset + 0x8000));
-            onChange(nodeId, parameter.key, `${width}x${height}:${btoa(binary)}`);
+            for (let offset = 0; offset < rgba.length; offset += 0x8000)
+              binary += String.fromCharCode(...rgba.subarray(offset, offset + 0x8000));
+            onChange(nodeId, parameter.key, `${width}x${height}x4:${btoa(binary)}`);
           } catch (error) {
             console.error('Could not read PNG image', error);
           }
         }} />
-      <small>{hasImage ? 'PNG loaded' : 'Choose a PNG'}</small>
+      <small>{hasImage ? hasColor ? 'PNG loaded' : 'Re-upload PNG for RGB' : 'Choose a PNG'}</small>
     </div>;
   }
   if (nodeType === 'gradient/PNG' && parameter.key === 'scale') {

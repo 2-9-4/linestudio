@@ -1589,7 +1589,25 @@
     "outputs": [
       {
         "key": "field",
-        "label": "field",
+        "label": "grayscale",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "r",
+        "label": "R",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "g",
+        "label": "G",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "b",
+        "label": "B",
         "optional": false,
         "type": "ScalarField2D"
       }
