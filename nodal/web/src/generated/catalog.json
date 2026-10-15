@@ -1180,6 +1180,18 @@
         "label": "color",
         "optional": true,
         "type": "Color"
+      },
+      {
+        "key": "fill",
+        "label": "fill",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "crop_overlaps",
+        "label": "crop overlaps",
+        "optional": true,
+        "type": "Bool"
       }
     ],
     "outputs": [
@@ -1235,6 +1247,20 @@
         "key": "color",
         "kind": "color",
         "label": "color",
+        "step": 1.0
+      },
+      {
+        "default": true,
+        "key": "fill",
+        "kind": "boolean",
+        "label": "fill",
+        "step": 1.0
+      },
+      {
+        "default": false,
+        "key": "crop_overlaps",
+        "kind": "boolean",
+        "label": "crop overlaps",
         "step": 1.0
       }
     ],

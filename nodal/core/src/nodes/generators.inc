@@ -195,17 +195,56 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
     const double max_radius = std::max(0.0, numeric_input(context, "max_radius", 5.0));
     const auto field = field_input(context);
     auto dot_style = style;
-    dot_style.has_fill = true;
+    dot_style.has_fill = bool_input(context, "fill", true);
     dot_style.fill = color_input(context, "color", "#000000");
     dot_style.has_stroke = false;
+    const bool crop_overlaps = bool_input(context, "crop_overlaps", false);
     for (double y = spacing * 0.5; y < height && !context.cancelled(); y += spacing) {
       for (double x = spacing * 0.5; x < width && !context.cancelled(); x += spacing) {
         const double radius = max_radius * (field ? clamp01(field->sample(x, y)) : 0.5);
         if (radius <= 0.01) continue;
         std::vector<Point> points;
-        for (int i = 0; i < 16; ++i) {
-          const double angle = static_cast<double>(i) / 16.0 * 2.0 * std::numbers::pi;
+        for (int i = 0; i < 32; ++i) {
+          const double angle = static_cast<double>(i) / 32.0 * 2.0 * std::numbers::pi;
           points.push_back({x + std::cos(angle) * radius, y + std::sin(angle) * radius});
+        }
+        if (crop_overlaps) {
+          // Clip the dot to its grid cell so oversized neighboring dots cannot overlap.
+          const double left = x - spacing * 0.5;
+          const double right = x + spacing * 0.5;
+          const double top = y - spacing * 0.5;
+          const double bottom = y + spacing * 0.5;
+          const auto clip = [&](auto inside, auto intersect) {
+            std::vector<Point> clipped;
+            if (points.empty()) return clipped;
+            Point previous = points.back();
+            bool previous_inside = inside(previous);
+            for (const Point& current : points) {
+              const bool current_inside = inside(current);
+              if (current_inside != previous_inside) clipped.push_back(intersect(previous, current));
+              if (current_inside) clipped.push_back(current);
+              previous = current;
+              previous_inside = current_inside;
+            }
+            return clipped;
+          };
+          points = clip([&](const Point& p) { return p[0] >= left; }, [&](const Point& a, const Point& b) {
+            const double t = (left - a[0]) / (b[0] - a[0]);
+            return Point{left, a[1] + t * (b[1] - a[1])};
+          });
+          points = clip([&](const Point& p) { return p[0] <= right; }, [&](const Point& a, const Point& b) {
+            const double t = (right - a[0]) / (b[0] - a[0]);
+            return Point{right, a[1] + t * (b[1] - a[1])};
+          });
+          points = clip([&](const Point& p) { return p[1] >= top; }, [&](const Point& a, const Point& b) {
+            const double t = (top - a[1]) / (b[1] - a[1]);
+            return Point{a[0] + t * (b[0] - a[0]), top};
+          });
+          points = clip([&](const Point& p) { return p[1] <= bottom; }, [&](const Point& a, const Point& b) {
+            const double t = (bottom - a[1]) / (b[1] - a[1]);
+            return Point{a[0] + t * (b[0] - a[0]), bottom};
+          });
+          if (points.size() < 3) continue;
         }
         geometry->add_polyline(points, true, dot_style);
       }

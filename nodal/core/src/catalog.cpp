@@ -123,7 +123,8 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("generate/HalftoneDither", "Halftone Dither",
       {p("width", PK::Float, "900", 1.0), p("height", PK::Float, "700", 1.0),
        p("spacing", PK::Float, "12", 1.0), p("max_radius", PK::Float, "5", 0.0),
-       p("color", PK::Color, "\"#000000\"")},
+       p("color", PK::Color, "\"#000000\""),
+       p("fill", PK::Boolean, "true"), p("crop_overlaps", PK::Boolean, "false")},
       {port("gradient", VT::ScalarField2D, true)},
       {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("generate/CirclePacking", "Circle Packing",

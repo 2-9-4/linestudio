@@ -2,8 +2,8 @@
 // Supports dots, squares, and diamonds; Bayer 4x4 dithering for smoother transitions
 
 function registerHalftoneDitherNode() {
-  // 7 widget inputs, 1 non-widget input (gradient), 2 extra widget rows (pattern + color)
-  var layout = layoutNodeWithBottomInputs(7, 1, 2);
+  // 9 widget inputs, 1 non-widget input (gradient), 2 extra widget rows (pattern + color)
+  var layout = layoutNodeWithBottomInputs(9, 1, 2);
 
   function HalftoneDitherNode() {
     addWidgetInputs(this, [
@@ -14,6 +14,8 @@ function registerHalftoneDitherNode() {
       { name: "size_max",         type: 0, widgetType: "number", default: 0.9,  options: { min: 0, max: 1, step: 0.05 } },
       { name: "tone_gamma",       type: 0, widgetType: "number", default: 1.1,  options: { min: 0.5, max: 3, step: 0.1 } },
       { name: "dither_strength",  type: 0, widgetType: "number", default: 0.7,  options: { min: 0, max: 1, step: 0.1 } },
+      { name: "fill",             type: 0, widgetType: "toggle", default: true },
+      { name: "crop_overlaps",    type: 0, widgetType: "toggle", default: false },
     ]);
     this.addWidget("combo", "pattern", "dots", function () {}, { values: ["dots", "squares", "diamonds"] });
     this.addWidget("text", "color", "#000000", function () {});
@@ -42,6 +44,37 @@ function registerHalftoneDitherNode() {
     return v < lo ? lo : v > hi ? hi : v;
   }
 
+  function clipPolygonToCell(points, left, top, right, bottom) {
+    var boundaries = [
+      { inside: function (p) { return p[0] >= left; }, edge: left, axis: 0 },
+      { inside: function (p) { return p[0] <= right; }, edge: right, axis: 0 },
+      { inside: function (p) { return p[1] >= top; }, edge: top, axis: 1 },
+      { inside: function (p) { return p[1] <= bottom; }, edge: bottom, axis: 1 }
+    ];
+    boundaries.forEach(function (boundary) {
+      var output = [];
+      if (!points.length) return;
+      var previous = points[points.length - 1];
+      var previousInside = boundary.inside(previous);
+      points.forEach(function (current) {
+        var currentInside = boundary.inside(current);
+        if (currentInside !== previousInside) {
+          var otherAxis = 1 - boundary.axis;
+          var t = (boundary.edge - previous[boundary.axis]) / (current[boundary.axis] - previous[boundary.axis]);
+          var intersection = [];
+          intersection[boundary.axis] = boundary.edge;
+          intersection[otherAxis] = previous[otherAxis] + t * (current[otherAxis] - previous[otherAxis]);
+          output.push(intersection);
+        }
+        if (currentInside) output.push(current);
+        previous = current;
+        previousInside = currentInside;
+      });
+      points = output;
+    });
+    return points;
+  }
+
   HalftoneDitherNode.prototype.onExecute = function () {
     var width          = getWidgetInputValue(this, 0);
     var height         = getWidgetInputValue(this, 1);
@@ -50,13 +83,15 @@ function registerHalftoneDitherNode() {
     var sizeMax        = getWidgetInputValue(this, 4);
     var toneGamma      = getWidgetInputValue(this, 5);
     var ditherStrength = getWidgetInputValue(this, 6);
+    var fillEnabled    = getWidgetInputValue(this, 7);
+    var cropOverlaps   = getWidgetInputValue(this, 8);
 
-    // Extra (non-input) widgets start at index 7
-    var pattern = this.widgets[7].value;
-    var color   = this.widgets[8].value || "#000000";
+    // Extra (non-input) widgets start at index 9
+    var pattern = this.widgets[9].value;
+    var color   = this.widgets[10].value || "#000000";
 
-    // Non-widget input: gradient (slot 7, after 7 widget inputs)
-    var gradient = this.getInputData(7);
+    // Non-widget input: gradient (slot 9, after 9 widget inputs)
+    var gradient = this.getInputData(9);
     if (!gradient) gradient = { tone: function () { return 0.5; } };
 
     cellSize = Math.max(2, cellSize);
@@ -83,10 +118,24 @@ function registerHalftoneDitherNode() {
         var d;
         if (pattern === "dots") {
           var r = size * 0.5;
-          // SVG circle approximated with two arcs
-          d = "M " + (x - r).toFixed(2) + " " + y.toFixed(2) +
-              " A " + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (x + r).toFixed(2) + " " + y.toFixed(2) +
-              " A " + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (x - r).toFixed(2) + " " + y.toFixed(2) + " Z";
+          if (cropOverlaps) {
+            var circlePoints = [];
+            for (var pointIndex = 0; pointIndex < 32; pointIndex++) {
+              var angle = pointIndex / 32 * Math.PI * 2;
+              circlePoints.push([x + Math.cos(angle) * r, y + Math.sin(angle) * r]);
+            }
+            circlePoints = clipPolygonToCell(circlePoints, x - cellSize * 0.5, y - cellSize * 0.5,
+              x + cellSize * 0.5, y + cellSize * 0.5);
+            if (circlePoints.length < 3) continue;
+            d = "M " + circlePoints.map(function (point) {
+              return point[0].toFixed(2) + " " + point[1].toFixed(2);
+            }).join(" L ") + " Z";
+          } else {
+            // SVG circle approximated with two arcs
+            d = "M " + (x - r).toFixed(2) + " " + y.toFixed(2) +
+                " A " + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (x + r).toFixed(2) + " " + y.toFixed(2) +
+                " A " + r.toFixed(2) + " " + r.toFixed(2) + " 0 1 0 " + (x - r).toFixed(2) + " " + y.toFixed(2) + " Z";
+          }
         } else if (pattern === "squares") {
           var h = size * 0.5;
           d = "M " + (x - h).toFixed(2) + " " + (y - h).toFixed(2) +
@@ -101,7 +150,7 @@ function registerHalftoneDitherNode() {
               " L " + (x - h).toFixed(2) + " " + y.toFixed(2) + " Z";
         }
 
-        result.push({ d: d, fill: color, stroke: "none", strokeWidth: "0" });
+        result.push({ d: d, fill: fillEnabled ? color : "none", stroke: "none", strokeWidth: "0" });
       }
     }
 
