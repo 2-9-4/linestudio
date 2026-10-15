@@ -45,6 +45,15 @@ NodeDescriptor n(std::string type, std::string title,
 
 }  // namespace
 
+bool has_canvas_dimensions(const std::string& type) {
+  return type == "svg/SVGOutput" || type == "output/GradientPNG" ||
+      type == "gradient/Preview" || type == "generate/SquareGrid" ||
+      type == "generate/LineGrid" || type == "generate/HexGrid" ||
+      type == "generate/MeanderingFill" || type == "generate/TriSubdiv" ||
+      type == "generate/HalftoneDither" || type == "generate/CirclePacking" ||
+      type == "generate/VoronoiFracture";
+}
+
 NodeCatalog::NodeCatalog() {
   // Generate
   nodes_.push_back(n("generate/Line", "Line",
@@ -136,8 +145,7 @@ NodeCatalog::NodeCatalog() {
 
   // Gradient and field nodes.
   nodes_.push_back(n("gradient/PNG", "PNG Gradient",
-      {p("png_data", PK::String, "\"\""), p("width", PK::Float, "900", 0.001),
-       p("height", PK::Float, "700", 0.001)}, {},
+      {p("png_data", PK::String, "\"\""), p("scale", PK::Float, "1", 0.01, 20.0, 0.01)}, {},
       {port("field", VT::ScalarField2D)}));
   nodes_.push_back(n("gradient/Linear", "Linear Gradient",
       {p("top", PK::Float, "0"), p("bottom", PK::Float, "700")}, {},
@@ -373,6 +381,11 @@ NodeCatalog::NodeCatalog() {
       {p("file_name", PK::String, "\"gradient\""), p("width", PK::Integer, "900", 1.0),
        p("height", PK::Integer, "700", 1.0), p("scale", PK::Float, "1", 0.1)},
       {port("field", VT::ScalarField2D)}, {port("image", VT::ImageRGBA8)}, true, true));
+
+  for (auto& node : nodes_) {
+    if (has_canvas_dimensions(node.type))
+      node.parameters.insert(node.parameters.begin(), p("override_size", PK::Boolean, "false"));
+  }
 
   // A standalone floating-point input still needs an editable value when it
   // has no incoming edge. Represent that fallback as a parameter with the

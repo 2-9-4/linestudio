@@ -77,7 +77,7 @@ shade::GraphDocument example_graph() {
 
 void catalog_test() {
   shade::NodeCatalog catalog;
-  require(catalog.nodes().size() == 68, "catalog must expose all 68 node types");
+  require(catalog.nodes().size() == 73, "catalog must expose all 73 node types");
   require(catalog.find("generate/VoronoiFracture") != nullptr, "Voronoi node missing");
   require(catalog.find("generate/LineGrid") != nullptr, "Line Grid node missing");
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
@@ -574,6 +574,63 @@ void field_and_mesh_parity_test() {
           "Extrude 3D did not preserve per-triangle material metadata");
 }
 
+void png_shape_inheritance_test() {
+  shade::GraphDocument graph;
+  graph.graph_id = "png-shape-inheritance";
+  graph.nodes = {
+      node("png", "gradient/PNG", {{"png_data", "2x4:AP8A/wD/AP8="}, {"scale", 2.0}}),
+      node("invert", "gradient/Invert"),
+      node("packing", "generate/CirclePacking", {{"width", 900}, {"height", 700},
+           {"margin", 0}, {"min_radius", 1}, {"max_radius", 1}, {"attempts", 10}}),
+      node("colors", "color/CellColors"),
+      node("output", "svg/SVGOutput", {{"width", 123}, {"height", 456}}),
+      node("preview", "gradient/Preview", {{"width", 300}, {"height", 200}}),
+  };
+  graph.edges = {
+      edge("png-invert", "png", "field", "invert", "input"),
+      edge("invert-packing", "invert", "field", "packing", "gradient"),
+      edge("packing-colors", "packing", "geometry", "colors", "geometry"),
+      edge("colors-output", "colors", "geometry", "output", "geometry"),
+      edge("invert-preview", "invert", "field", "preview", "field"),
+  };
+  shade::Runtime runtime({1, 64 * 1024 * 1024});
+  require(runtime.load_graph(graph).empty(), "PNG shape graph failed to load");
+  runtime.set_active_sinks({"output", "preview"});
+  shade::RenderContext context;
+  context.revision = 1;
+  shade::CanvasShape expected_preview{4, 8};
+  const auto check = [&](double width, double height, double packing_width, double packing_height) {
+    const auto result = runtime.evaluate(context);
+    require(result.diagnostics.empty(), "PNG shape graph produced diagnostics");
+    const auto artifact = std::get<shade::ArtifactPtr>(result.sinks.at("output").at("preview"));
+    const std::string svg(artifact->bytes.begin(), artifact->bytes.end());
+    const auto expected = "viewBox=\"0 0 " + std::to_string(static_cast<int>(width)) + " " +
+        std::to_string(static_cast<int>(height)) + "\"";
+    require(svg.find(expected) != std::string::npos, "SVG did not inherit the effective canvas size");
+    const auto packed = std::get<shade::GeometryPtr>(*runtime.output("packing", "geometry"));
+    require(packed->shape == shade::CanvasShape{packing_width, packing_height},
+            "saved generator defaults defeated shape inheritance");
+    const auto preview = std::get<shade::ImagePtr>(result.sinks.at("preview").at("image"));
+    require(preview->width == expected_preview.width && preview->height == expected_preview.height,
+            "gradient preview did not inherit image dimensions");
+  };
+  check(4, 8, 4, 8);
+  context.revision = 2;
+  require(runtime.apply_parameter("png", "scale", 3.0, 2).empty(), "PNG scale edit failed");
+  expected_preview = {6, 12};
+  check(6, 12, 6, 12);
+  // Leave the PNG unchanged while enabling and disabling explicit overrides.
+  context.revision = 3;
+  require(runtime.apply_parameter("packing", "override_size", true, 3).empty(), "size override failed");
+  check(900, 700, 900, 700);
+  context.revision = 4;
+  require(runtime.apply_parameter("packing", "override_size", false, 4).empty(), "size inheritance reset failed");
+  check(6, 12, 6, 12);
+  context.revision = 5;
+  require(runtime.apply_parameter("output", "override_size", true, 5).empty(), "SVG override failed");
+  check(123, 456, 6, 12);
+}
+
 void seeded_stability_test() {
   shade::GraphDocument graph;
   graph.graph_id = "seed-stability";
@@ -616,6 +673,7 @@ int main() try {
   offset_geometry_test();
   utility_and_raster_parity_test();
   field_and_mesh_parity_test();
+  png_shape_inheritance_test();
   seeded_stability_test();
   std::cout << "all shade core tests passed\n";
   return EXIT_SUCCESS;

@@ -43,9 +43,11 @@ NodeResult execute_field_node(const NodeExecutionContext& context) {
       return {{}, {node_error(context.node, "gradient.png.invalid",
           "The embedded PNG samples are invalid")}};
     auto field = std::make_shared<ScalarField2D>();
+    const double scale = numeric_input(context, "scale", 1.0);
     field->rasters.push_back({width, height, std::move(samples)});
+    field->shape = CanvasShape{width * scale, height * scale};
     field->instructions.push_back({FieldOpcode::RasterSample,
-        {numeric_input(context, "width", 900.0), numeric_input(context, "height", 700.0)}, -1, -1, 0});
+        {field->shape->width, field->shape->height}, -1, -1, 0});
     field->root = 0;
     return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
   }
@@ -198,7 +200,7 @@ NodeResult execute_field_node(const NodeExecutionContext& context) {
             0.5 + 0.5 * std::sin(clamp01(value) * args[0] + args[1])));
       } else {
         auto field = ScalarField2D{
-            {{FieldOpcode::Constant, {value}, -1, -1}, {opcode, args, 0, -1}}, 1, {}};
+            {{FieldOpcode::Constant, {value}, -1, -1}, {opcode, args, 0, -1}}, 1, {}, {}};
         output->values.push_back(field.sample(0, 0));
       }
     }

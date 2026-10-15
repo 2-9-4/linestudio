@@ -72,6 +72,17 @@ function ParameterEditor({
       <small>{hasImage ? 'PNG loaded' : 'Choose a PNG'}</small>
     </div>;
   }
+  if (nodeType === 'gradient/PNG' && parameter.key === 'scale') {
+    const scale = Number(value ?? parameter.default);
+    return <div className="png-scale-editor">
+      <input className="nodrag" type="range" aria-label="Proportional image scale"
+        min={parameter.minimum} max={parameter.maximum} step={parameter.step} value={scale}
+        onChange={(event) => onChange(nodeId, parameter.key, event.target.valueAsNumber)} />
+      <input {...common} type="number" min={parameter.minimum} max={parameter.maximum}
+        step={parameter.step} value={scale}
+        onChange={(event) => onChange(nodeId, parameter.key, event.target.valueAsNumber)} />
+    </div>;
+  }
   if (parameter.kind === 'boolean') {
     return <input {...common} type="checkbox" checked={Boolean(value)}
       onChange={(event) => onChange(nodeId, parameter.key, event.target.checked)} />;
@@ -99,8 +110,20 @@ function ParameterEditor({
 }
 
 function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
-  const visibleParameters = data.descriptor.type === 'util/RepeatIndex' ? [] : data.descriptor.parameters;
-  const parameterKeys = new Set(visibleParameters.map((parameter) => parameter.key));
+  const supportsSizeOverride = data.descriptor.parameters.some((parameter) => parameter.key === 'override_size');
+  const hasShapeInput = data.descriptor.inputs.some((port) =>
+    ['Geometry2D', 'ScalarField2D', 'FieldOrAttribute', 'Generic', 'Histogram'].includes(port.type) &&
+    data.connectedInputKeys.has(port.key));
+  const inheritsSize = supportsSizeOverride && hasShapeInput &&
+    !data.document.parameters.override_size && !data.connectedInputKeys.has('override_size');
+  const visibleParameters = data.descriptor.type === 'util/RepeatIndex' ? []
+    : data.descriptor.parameters.filter((parameter) => {
+      if (parameter.key === 'override_size') return hasShapeInput;
+      if (inheritsSize && (parameter.key === 'width' || parameter.key === 'height'))
+        return data.connectedInputKeys.has(parameter.key);
+      return true;
+    });
+  const parameterKeys = new Set(data.descriptor.parameters.map((parameter) => parameter.key));
   const dataInputs = data.descriptor.type === 'util/RepeatIndex' ? []
     : data.descriptor.inputs.filter((port) => !parameterKeys.has(port.key));
   const error = data.diagnostics.some((diagnostic) => diagnostic.severity === 'error');
@@ -123,6 +146,7 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
       ))}
 
       <div className="node-parameters">
+        {inheritsSize && <div className="node-size-note">Size from input</div>}
         {visibleParameters.map((parameter) => {
           const port = data.descriptor.inputs.find((input) => input.key === parameter.key);
           const connected = port && data.connectedInputKeys.has(port.key);

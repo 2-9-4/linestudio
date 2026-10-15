@@ -41,9 +41,16 @@ struct PathStyle {
   bool operator==(const PathStyle&) const = default;
 };
 
+struct CanvasShape {
+  double width{900.0};
+  double height{700.0};
+  bool operator==(const CanvasShape&) const = default;
+};
+
 // Columnar path storage. Each command consumes a fixed number of doubles:
 // M/L=2, Q=4, C=6, A=(rx,ry,rotation,large,sweep,x,y)=7, Z=0.
 struct Geometry2D {
+  std::optional<CanvasShape> shape;
   std::vector<PathCommand> commands;
   std::vector<double> coordinates;
   std::vector<std::uint32_t> path_command_offsets{0};
@@ -104,6 +111,7 @@ struct ScalarField2D {
   std::vector<FieldInstruction> instructions;
   std::int32_t root{-1};
   std::vector<RasterFieldData> rasters;
+  std::optional<CanvasShape> shape;
 
   [[nodiscard]] double sample(double x, double y, double z = 0.0) const;
   [[nodiscard]] std::size_t byte_size() const noexcept;
@@ -141,6 +149,7 @@ struct ImageRGBA8 {
   std::uint32_t width{0};
   std::uint32_t height{0};
   std::vector<std::uint8_t> pixels;
+  std::optional<CanvasShape> shape;
 };
 
 struct Artifact {

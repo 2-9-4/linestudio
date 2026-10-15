@@ -47,6 +47,31 @@ GraphDocument GraphDocument::from_json(const Json& json) {
       node.parameters["offset_y"] = 0.0;
       node.parameters.erase("offset");
     }
+    if (node.type == "gradient/PNG") {
+      if (!node.parameters.contains("scale")) {
+        const auto data = node.parameters.value("png_data", std::string{});
+        const auto dimensions_end = data.find(':');
+        const auto width_end = data.find('x');
+        if (dimensions_end != std::string::npos && width_end < dimensions_end) {
+          try {
+            const auto image_width = std::stod(data.substr(0, width_end));
+            const auto image_height = std::stod(data.substr(width_end + 1,
+                dimensions_end - width_end - 1));
+            if (image_width > 0 && image_height > 0) {
+              if (node.parameters.contains("width") && node.parameters["width"].is_number())
+                node.parameters["scale"] = node.parameters["width"].get<double>() / image_width;
+              else if (node.parameters.contains("height") && node.parameters["height"].is_number())
+                node.parameters["scale"] = node.parameters["height"].get<double>() / image_height;
+            }
+          } catch (...) {
+            // Invalid embedded data remains available for normal node diagnostics.
+          }
+        }
+        if (!node.parameters.contains("scale")) node.parameters["scale"] = 1.0;
+      }
+      node.parameters.erase("width");
+      node.parameters.erase("height");
+    }
     result.nodes.push_back(std::move(node));
   }
   for (const auto& item : json.value("edges", Json::array())) {

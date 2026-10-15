@@ -300,6 +300,12 @@ const T* input(const NodeExecutionContext& context, const std::string& key) {
   return found == context.inputs.end() ? nullptr : std::get_if<T>(&found->second);
 }
 
+bool inherits_canvas_dimensions(const NodeExecutionContext& context) {
+  if (!has_canvas_dimensions(context.node.type) || !context.inferred_shape) return false;
+  if (const auto* override_size = input<bool>(context, "override_size")) return !*override_size;
+  return !boolean_parameter(context.node, "override_size", false);
+}
+
 double numeric_input(const NodeExecutionContext& context, const std::string& key,
                      double fallback) {
   const auto found = context.inputs.find(key);
@@ -307,6 +313,8 @@ double numeric_input(const NodeExecutionContext& context, const std::string& key
     if (const auto* value = std::get_if<double>(&found->second)) return *value;
     if (const auto* value = std::get_if<std::int32_t>(&found->second)) return *value;
   }
+  if ((key == "width" || key == "height") && inherits_canvas_dimensions(context))
+    return key == "width" ? context.inferred_shape->width : context.inferred_shape->height;
   return number_parameter(context.node, key, fallback);
 }
 
@@ -318,6 +326,9 @@ std::int32_t integer_input(const NodeExecutionContext& context,
     if (const auto* value = std::get_if<double>(&found->second))
       return static_cast<std::int32_t>(std::llround(*value));
   }
+  if ((key == "width" || key == "height") && inherits_canvas_dimensions(context))
+    return static_cast<std::int32_t>(std::llround(
+        key == "width" ? context.inferred_shape->width : context.inferred_shape->height));
   return integer_parameter(context.node, key, fallback);
 }
 
@@ -800,6 +811,7 @@ std::int32_t append_field(ScalarField2D& target, const ScalarField2D& source) {
   const auto offset = static_cast<std::int32_t>(target.instructions.size());
   const auto raster_offset = static_cast<std::int32_t>(target.rasters.size());
   target.rasters.insert(target.rasters.end(), source.rasters.begin(), source.rasters.end());
+  if (!target.shape) target.shape = source.shape;
   for (auto instruction : source.instructions) {
     if (instruction.lhs >= 0) instruction.lhs += offset;
     if (instruction.rhs >= 0) instruction.rhs += offset;
@@ -821,6 +833,7 @@ FieldPtr unary_field(const ScalarField2D& source, FieldOpcode opcode,
 FieldPtr binary_field(const ScalarField2D& a, const ScalarField2D& b,
                       FieldOpcode opcode) {
   auto result = std::make_shared<ScalarField2D>();
+  result->shape = a.shape ? a.shape : b.shape;
   const auto lhs = append_field(*result, a);
   const auto rhs = append_field(*result, b);
   result->instructions.push_back({opcode, {}, lhs, rhs});
@@ -882,17 +895,43 @@ std::string string_parameter(const GraphNode& node, const std::string& key,
 NodeResult execute_node(const NodeExecutionContext& context) {
   const auto& type = context.node.type;
   if (context.cancelled()) return {};
-  if (type.starts_with("generate/")) return execute_generator(context);
-  if (type.starts_with("gradient/") && type != "gradient/Preview") return execute_field_node(context);
-  if (type.starts_with("deform/")) return execute_geometry_transform(context);
-  if (type.starts_with("color/") || type.starts_with("attribute/")) return execute_color_attribute(context);
-  if (type.starts_with("fitness/")) return execute_fitness(context);
-  if (type.starts_with("3d/") && type != "3d/Viewer3D") return execute_mesh(context);
-  if (type.starts_with("util/")) return execute_utility(context);
-  if (type == "svg/SVGOutput" || type == "output/GradientPNG" ||
-      type == "gradient/Preview" || type == "3d/Viewer3D")
-    return execute_sink(context);
-  return {{}, {node_error(context.node, "node.unimplemented", "Node is not implemented: " + type)}};
+  NodeResult result;
+  if (type.starts_with("generate/")) result = execute_generator(context);
+  else if (type.starts_with("gradient/") && type != "gradient/Preview") result = execute_field_node(context);
+  else if (type.starts_with("deform/")) result = execute_geometry_transform(context);
+  else if (type.starts_with("color/") || type.starts_with("attribute/")) result = execute_color_attribute(context);
+  else if (type.starts_with("fitness/")) result = execute_fitness(context);
+  else if (type.starts_with("3d/") && type != "3d/Viewer3D") result = execute_mesh(context);
+  else if (type.starts_with("util/")) result = execute_utility(context);
+  else if (type == "svg/SVGOutput" || type == "output/GradientPNG" ||
+           type == "gradient/Preview" || type == "3d/Viewer3D") result = execute_sink(context);
+  else return {{}, {node_error(context.node, "node.unimplemented", "Node is not implemented: " + type)}};
+
+  CanvasShape output_shape = context.inferred_shape.value_or(CanvasShape{});
+  if (has_canvas_dimensions(type)) {
+    output_shape.width = numeric_input(context, "width", 900.0);
+    output_shape.height = numeric_input(context, "height", 700.0);
+  }
+  for (auto& [_, value] : result.outputs) {
+    if (auto* geometry = std::get_if<GeometryPtr>(&value); geometry && *geometry) {
+      if ((*geometry)->shape && !has_canvas_dimensions(type)) continue;
+      if ((*geometry)->shape == output_shape) continue;
+      auto copy = std::make_shared<Geometry2D>(**geometry);
+      copy->shape = output_shape;
+      *geometry = std::const_pointer_cast<const Geometry2D>(copy);
+    } else if (auto* field = std::get_if<FieldPtr>(&value); field && *field) {
+      if ((*field)->shape) continue;
+      auto copy = std::make_shared<ScalarField2D>(**field);
+      copy->shape = output_shape;
+      *field = std::const_pointer_cast<const ScalarField2D>(copy);
+    } else if (auto* image = std::get_if<ImagePtr>(&value); image && *image) {
+      if ((*image)->shape == output_shape) continue;
+      auto copy = std::make_shared<ImageRGBA8>(**image);
+      copy->shape = output_shape;
+      *image = std::const_pointer_cast<const ImageRGBA8>(copy);
+    }
+  }
+  return result;
 }
 
 }  // namespace shade

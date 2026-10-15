@@ -65,6 +65,7 @@ button { color: inherit; }
 .node-port-row small { color: #727b8d; font-size: 8px; }
 .output-row { justify-content: flex-end; }
 .node-parameters { border-block: 1px solid #292e3a; }
+.node-size-note { padding: 5px 9px; color: #8d96a8; font-size: 10px; }
 .node-parameter-row { position: relative; display: grid; grid-template-columns: minmax(60px, 1fr) 100px; align-items: center; min-height: 31px; padding: 3px 9px; gap: 8px; color: #b9bfcb; font-size: 10px; }
 .node-parameter-row + .node-parameter-row { border-top: 1px solid #252a35; }
 .node-parameter-input { width: 100%; min-width: 0; height: 24px; border: 1px solid #3b4251; border-radius: 4px; background: #101219; color: #e7e9ee; padding: 2px 5px; font-size: 10px; }
@@ -73,6 +74,9 @@ button { color: inherit; }
 .png-parameter-editor { min-width: 0; }
 .png-parameter-editor input[type="file"] { width: 100%; height: auto; padding: 2px; font-size: 9px; }
 .png-parameter-editor small { display: block; padding-top: 2px; color: #8d96a8; font-size: 8px; }
+.png-scale-editor { display: grid; grid-template-columns: minmax(0, 1fr) 42px; align-items: center; gap: 4px; }
+.png-scale-editor input[type="range"] { width: 100%; min-width: 0; }
+.png-scale-editor input[type="number"] { width: 42px; padding-inline: 2px; }
 .node-diagnostics { overflow: hidden; padding: 6px 9px; background: #59313a; color: #ffd9dc; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .react-flow__handle { width: 9px; height: 9px; border: 2px solid #151820; }
 .react-flow__edge-path { stroke: #677083; stroke-width: 1.7; }

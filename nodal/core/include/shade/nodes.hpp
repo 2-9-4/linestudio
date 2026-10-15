@@ -29,6 +29,7 @@ struct NodeExecutionContext {
   const InputMap& inputs;
   const RenderContext& render;
   const std::atomic<std::uint64_t>& cancellation_epoch;
+  std::optional<CanvasShape> inferred_shape;
 
   [[nodiscard]] bool cancelled() const noexcept {
     return cancellation_epoch.load(std::memory_order_relaxed) > render.revision;

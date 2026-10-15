@@ -60,10 +60,26 @@ function graphFromFile(file: File): Promise<GraphDocument> {
       throw new Error('This is not a Shade graph schemaVersion 1 document');
     const document = value as GraphDocument;
     for (const node of document.nodes) {
-      if (node.type !== 'gradient/Offset' || !('offset' in node.parameters)) continue;
-      node.parameters.offset_x = node.parameters.offset;
-      node.parameters.offset_y = 0;
-      delete node.parameters.offset;
+      if (node.type === 'gradient/Offset' && 'offset' in node.parameters) {
+        node.parameters.offset_x = node.parameters.offset;
+        node.parameters.offset_y = 0;
+        delete node.parameters.offset;
+      }
+      if (node.type === 'gradient/PNG') {
+        const data = String(node.parameters.png_data ?? '');
+        const match = /^(\d+)x(\d+):/.exec(data);
+        if (node.parameters.scale === undefined && match) {
+          const imageWidth = Number(match[1]);
+          const imageHeight = Number(match[2]);
+          if (imageWidth > 0 && imageHeight > 0) {
+            if (typeof node.parameters.width === 'number') node.parameters.scale = node.parameters.width / imageWidth;
+            else if (typeof node.parameters.height === 'number') node.parameters.scale = node.parameters.height / imageHeight;
+          }
+        }
+        node.parameters.scale ??= 1;
+        delete node.parameters.width;
+        delete node.parameters.height;
+      }
     }
     return document;
   });

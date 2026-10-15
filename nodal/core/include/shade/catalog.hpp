@@ -64,5 +64,6 @@ class NodeCatalog {
 };
 
 [[nodiscard]] std::string parameter_kind_name(ParameterKind kind);
+[[nodiscard]] bool has_canvas_dimensions(const std::string& type);
 
 }  // namespace shade

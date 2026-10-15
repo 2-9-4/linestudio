@@ -7,6 +7,7 @@
 #include <future>
 #include <limits>
 #include <set>
+#include <string_view>
 
 namespace shade {
 class WorkStealingPool {
@@ -105,6 +106,32 @@ struct ReadyTask {
     return node > other.node;
   }
 };
+
+std::optional<CanvasShape> shape_of(const Value& value) {
+  if (const auto* geometry = std::get_if<GeometryPtr>(&value); geometry && *geometry)
+    return (*geometry)->shape;
+  if (const auto* field = std::get_if<FieldPtr>(&value); field && *field)
+    return (*field)->shape;
+  if (const auto* image = std::get_if<ImagePtr>(&value); image && *image)
+    return (*image)->shape;
+  if (const auto* histogram = std::get_if<HistogramPtr>(&value);
+      histogram && *histogram && (*histogram)->geometry)
+    return (*histogram)->geometry->shape;
+  return std::nullopt;
+}
+
+std::optional<CanvasShape> infer_shape(const InputMap& inputs) {
+  static constexpr std::string_view preferred[] = {
+      "geometry", "input", "field", "gradient", "a", "b", "mesh"};
+  for (const auto key : preferred) {
+    const auto found = inputs.find(std::string(key));
+    if (found == inputs.end()) continue;
+    if (auto shape = shape_of(found->second)) return shape;
+  }
+  for (const auto& [_, value] : inputs)
+    if (auto shape = shape_of(value)) return shape;
+  return std::nullopt;
+}
 
 }  // namespace
 
@@ -418,7 +445,8 @@ EvaluationResult Runtime::evaluate(const RenderContext& context,
           start - evaluation_started).count();
       NodeResult result;
       try {
-        if (node) result = execute_node({*node, inputs, context, cancellation_epoch_});
+        if (node) result = execute_node(
+            {*node, inputs, context, cancellation_epoch_, infer_shape(inputs)});
       } catch (const std::exception& exception) {
         result.diagnostics.push_back({Diagnostic::Severity::Error,
             "node.exception", exception.what(), task.node, std::nullopt});
