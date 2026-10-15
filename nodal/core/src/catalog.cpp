@@ -198,6 +198,21 @@ NodeCatalog::NodeCatalog() {
        p("value", PK::Float, "1")},
       {port("a", VT::ScalarField2D), port("b", VT::ScalarField2D, true)},
       {port("field", VT::ScalarField2D)}));
+  nodes_.push_back(n("gradient/Blur", "Gaussian Blur",
+      {p("radius", PK::Float, "2", 0.001, 100.0)},
+      {port("input", VT::ScalarField2D)}, {port("output", VT::ScalarField2D)}));
+  nodes_.push_back(n("gradient/Sharpen", "Sharpen",
+      {p("radius", PK::Float, "2", 0.001, 100.0), p("amount", PK::Float, "1", 0.0, 4.0)},
+      {port("input", VT::ScalarField2D)}, {port("output", VT::ScalarField2D)}));
+  nodes_.push_back(n("gradient/EdgeDetect", "Sobel Edge Detect",
+      {p("radius", PK::Float, "1", 0.001, 100.0), p("gain", PK::Float, "1", 0.0, 8.0)},
+      {port("input", VT::ScalarField2D)}, {port("output", VT::ScalarField2D)}));
+  nodes_.push_back(n("gradient/Laplacian", "Laplacian Edges",
+      {p("radius", PK::Float, "1", 0.001, 100.0), p("gain", PK::Float, "1", 0.0, 8.0)},
+      {port("input", VT::ScalarField2D)}, {port("output", VT::ScalarField2D)}));
+  nodes_.push_back(n("gradient/LocalNormalize", "Local Brightness Normalize",
+      {p("radius", PK::Float, "4", 0.001, 100.0), p("contrast", PK::Float, "1", 0.0, 4.0)},
+      {port("input", VT::ScalarField2D)}, {port("output", VT::ScalarField2D)}));
   nodes_.push_back(n("gradient/Preview", "Gradient Preview",
       {p("width", PK::Integer, "300", 1.0), p("height", PK::Integer, "200", 1.0)},
       {port("field", VT::ScalarField2D)}, {}, true, true));

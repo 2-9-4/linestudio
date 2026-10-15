@@ -2561,6 +2561,271 @@
     "category": "gradient",
     "inputs": [
       {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 2,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "maximum": 100.0,
+        "minimum": 0.001,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Gaussian Blur",
+    "type": "gradient/Blur",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "amount",
+        "label": "amount",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 2,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "maximum": 100.0,
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "amount",
+        "kind": "float",
+        "label": "amount",
+        "maximum": 4.0,
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Sharpen",
+    "type": "gradient/Sharpen",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "gain",
+        "label": "gain",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 1,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "maximum": 100.0,
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "gain",
+        "kind": "float",
+        "label": "gain",
+        "maximum": 8.0,
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Sobel Edge Detect",
+    "type": "gradient/EdgeDetect",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "gain",
+        "label": "gain",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 1,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "maximum": 100.0,
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "gain",
+        "kind": "float",
+        "label": "gain",
+        "maximum": 8.0,
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Laplacian Edges",
+    "type": "gradient/Laplacian",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "contrast",
+        "label": "contrast",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "output",
+        "label": "output",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 4,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "maximum": 100.0,
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "contrast",
+        "kind": "float",
+        "label": "contrast",
+        "maximum": 4.0,
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Local Brightness Normalize",
+    "type": "gradient/LocalNormalize",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
         "key": "field",
         "label": "field",
         "optional": false,

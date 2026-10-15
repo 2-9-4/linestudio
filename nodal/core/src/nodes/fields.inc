@@ -1,5 +1,31 @@
 NodeResult execute_field_node(const NodeExecutionContext& context) {
   const auto& type = context.node.type;
+  if (type == "gradient/Blur" || type == "gradient/Sharpen" ||
+      type == "gradient/EdgeDetect" || type == "gradient/Laplacian" ||
+      type == "gradient/LocalNormalize") {
+    const auto source = field_input(context, "input");
+    if (!source)
+      return {{}, {node_error(context.node, "field.input.missing",
+                              "Gradient filter needs an input field")}};
+    std::array<double, 8> args{};
+    args[1] = std::max(0.001, numeric_input(context, "radius", 2.0));
+    if (type == "gradient/Blur") {
+      args[0] = 0.0;
+    } else if (type == "gradient/Sharpen") {
+      args[0] = 1.0;
+      args[2] = numeric_input(context, "amount", 1.0);
+    } else if (type == "gradient/EdgeDetect") {
+      args[0] = 2.0;
+      args[2] = numeric_input(context, "gain", 1.0);
+    } else if (type == "gradient/Laplacian") {
+      args[0] = 3.0;
+      args[2] = numeric_input(context, "gain", 1.0);
+    } else {
+      args[0] = 4.0;
+      args[2] = numeric_input(context, "contrast", 1.0);
+    }
+    return {{{"output", unary_field(*source, FieldOpcode::Neighborhood, args)}}, {}};
+  }
   if (type == "gradient/PNG") {
     const auto encoded = text_input(context, "png_data", "");
     const auto separator = encoded.find(':');

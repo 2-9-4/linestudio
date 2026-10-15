@@ -268,7 +268,8 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
   // Evaluate the expression recursively only when one is present; ordinary
   // fields keep the allocation-free linear evaluator below.
   if (std::any_of(instructions.begin(), instructions.end(), [](const auto& instruction) {
-        return instruction.opcode == FieldOpcode::Offset;
+        return instruction.opcode == FieldOpcode::Offset ||
+               instruction.opcode == FieldOpcode::Neighborhood;
       })) {
     auto evaluate = [&](auto&& self, std::int32_t index, double sample_x, double sample_y) -> double {
       const auto& instruction = instructions[static_cast<std::size_t>(index)];
@@ -317,6 +318,45 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
         case FieldOpcode::Offset: return self(self, instruction.lhs, sample_x - a[0], sample_y - a[1]);
         case FieldOpcode::Quantize: { const auto levels = std::max(2.0, std::round(a[0])); return std::round(clamp01(lhs) * (levels - 1.0)) / (levels - 1.0); }
         case FieldOpcode::Remap: return std::abs(a[1] - a[0]) < 1e-12 ? a[2] : a[2] + ((lhs - a[0]) / (a[1] - a[0])) * (a[3] - a[2]);
+        case FieldOpcode::Neighborhood: {
+          const double radius = std::max(1e-6, a[1]);
+          const auto sample = [&](int dx, int dy) {
+            return self(self, instruction.lhs, sample_x + dx * radius,
+                        sample_y + dy * radius);
+          };
+          if (a[0] == 0.0 || a[0] == 1.0) {
+            double blurred = 0.0;
+            for (int dy = -1; dy <= 1; ++dy)
+              for (int dx = -1; dx <= 1; ++dx)
+                blurred += sample(dx, dy) * ((dx == 0 ? 2.0 : 1.0) * (dy == 0 ? 2.0 : 1.0));
+            blurred /= 16.0;
+            return a[0] == 0.0 ? blurred : clamp01(lhs + a[2] * (lhs - blurred));
+          }
+          if (a[0] == 2.0) {
+            const double tl = sample(-1, -1), tc = sample(0, -1), tr = sample(1, -1);
+            const double ml = sample(-1, 0),                    mr = sample(1, 0);
+            const double bl = sample(-1, 1), bc = sample(0, 1), br = sample(1, 1);
+            const double gx = (tr + 2.0 * mr + br - tl - 2.0 * ml - bl) / 4.0;
+            const double gy = (bl + 2.0 * bc + br - tl - 2.0 * tc - tr) / 4.0;
+            return clamp01(std::hypot(gx, gy) * a[2]);
+          }
+          if (a[0] == 3.0) {
+            const double response = sample(0, -1) + sample(-1, 0) +
+                sample(1, 0) + sample(0, 1) - 4.0 * lhs;
+            return clamp01(0.5 + response * a[2]);
+          }
+          double sum = 0.0, sum_squares = 0.0;
+          for (int dy = -2; dy <= 2; ++dy) {
+            for (int dx = -2; dx <= 2; ++dx) {
+              const double value = sample(dx, dy);
+              sum += value;
+              sum_squares += value * value;
+            }
+          }
+          const double mean = sum / 25.0;
+          const double deviation = std::sqrt(std::max(1e-8, sum_squares / 25.0 - mean * mean));
+          return clamp01(0.5 + (lhs - mean) * a[2] / (2.0 * deviation));
+        }
       }
       return 0.0;
     };
@@ -407,6 +447,9 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
         values[index] = std::abs(a[1] - a[0]) < 1e-12 ? a[2] :
             a[2] + ((lhs - a[0]) / (a[1] - a[0])) * (a[3] - a[2]);
         break;
+      case FieldOpcode::Neighborhood:
+        values[index] = lhs;
+        break;  // Evaluated by the recursive path above.
     }
   }
   return values[static_cast<std::size_t>(root)];

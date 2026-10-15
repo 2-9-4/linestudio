@@ -91,6 +91,7 @@ enum class FieldOpcode : std::uint8_t {
   Quantize,
   Remap,
   RasterSample,
+  Neighborhood,
 };
 
 struct FieldInstruction {
