@@ -3,8 +3,8 @@ import { catalog, catalogByType, defaultParameters, typesCompatible } from './ca
 
 describe('generated node catalog', () => {
   it('contains the full catalog with stable unique keys', () => {
-    expect(catalog).toHaveLength(73);
-    expect(new Set(catalog.map((node) => node.type)).size).toBe(73);
+    expect(catalog).toHaveLength(83);
+    expect(new Set(catalog.map((node) => node.type)).size).toBe(83);
     expect(catalog.every((node) => node.category.length > 0)).toBe(true);
   });
 

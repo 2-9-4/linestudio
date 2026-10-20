@@ -78,7 +78,7 @@ shade::GraphDocument example_graph() {
 
 void catalog_test() {
   shade::NodeCatalog catalog;
-  require(catalog.nodes().size() == 73, "catalog must expose all 73 node types");
+  require(catalog.nodes().size() == 83, "catalog must expose all 83 node types");
   require(catalog.find("generate/VoronoiFracture") != nullptr, "Voronoi node missing");
   require(catalog.find("generate/LineGrid") != nullptr, "Line Grid node missing");
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
@@ -662,6 +662,96 @@ void png_shape_inheritance_test() {
   check(123, 456, 6, 12);
 }
 
+void particle_walk_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto run = [&](const std::string& type, shade::Json parameters, const shade::InputMap& inputs) {
+    return shade::execute_node({node("particles", type, parameters), inputs, render, cancellation});
+  };
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  geometry->shape = shade::CanvasShape{100, 100};
+  // A downhill dead end at x=8 requires an uphill detour through x=10
+  // to reach the target x=0. Duplicate reversed edges must not affect seeding.
+  geometry->add_polyline({{8, 0}, {10, 0}, {10, 10}, {0, 10}, {0, 0}}, false, {});
+  geometry->add_polyline({{10, 0}, {8, 0}}, false, {});
+  geometry->add_polyline({{50, 50}, {60, 50}}, false, {});
+  auto field = std::make_shared<shade::ScalarField2D>();
+  shade::FieldInstruction radial;
+  radial.opcode = shade::FieldOpcode::Radial;
+  radial.args[2] = 100;
+  field->instructions.push_back(radial); field->root = 0;
+  shade::InputMap inputs{{"geometry", shade::GeometryPtr(geometry)}, {"region", shade::FieldPtr(field)}};
+  auto result = run("particle/Distribute", {{"count", 20}, {"minimum", .079}, {"maximum", .081}}, inputs);
+  const auto seeds = std::get<shade::GeometryPtr>(result.outputs.at("particles"));
+  require(result.diagnostics.empty() && seeds->path_count() == 20, "network particle count incorrect");
+  require(seeds->shape == geometry->shape, "particle distribution lost network canvas");
+  for (std::size_t i = 0; i < seeds->path_count(); ++i)
+    require(seeds->path_points(i).front() == std::array<double, 2>{8, 0}, "particle outside seed region");
+  const auto again = run("particle/Distribute", {{"count", 20}, {"minimum", .079}, {"maximum", .081}}, inputs);
+  require(seeds->coordinates == std::get<shade::GeometryPtr>(again.outputs.at("particles"))->coordinates,
+          "seeded distribution must be repeatable");
+  const auto varied = run("particle/Distribute", {{"count", 40}, {"seed", 91}}, inputs);
+  const auto repeated = run("particle/Distribute", {{"count", 40}, {"seed", 91}}, inputs);
+  require(std::get<shade::GeometryPtr>(varied.outputs.at("particles"))->coordinates ==
+          std::get<shade::GeometryPtr>(repeated.outputs.at("particles"))->coordinates,
+          "multi-vertex distribution must be repeatable");
+  inputs["density"] = constant_field(0);
+  result = run("particle/Distribute", {{"count", 20}}, inputs);
+  require(std::get<shade::GeometryPtr>(result.outputs.at("particles"))->empty() && !result.diagnostics.empty(),
+          "zero density must report no eligible seeds");
+  auto start = std::make_shared<shade::Geometry2D>();
+  start->add_polyline({{8, 0}}, false, {});
+  inputs = {{"particles", shade::GeometryPtr(start)}, {"network", shade::GeometryPtr(geometry)},
+            {"gradient", shade::FieldPtr(field)}};
+  result = run("particle/GradientWalk", {{"target", 0}, {"max_length", 100}}, inputs);
+  const auto trail = std::get<shade::GeometryPtr>(result.outputs.at("geometry"));
+  require(trail->path_count() == 1 && trail->path_points(0).size() == 5,
+          "route failed to escape local minimum along existing edges");
+  require(trail->path_points(0).back() == std::array<double, 2>{0, 0}, "route missed target");
+  require(trail->shape == geometry->shape, "walker lost canvas");
+  result = run("particle/GradientWalk", {{"mode", "descent"}, {"target", 0}}, inputs);
+  require(std::get<shade::GeometryPtr>(result.outputs.at("geometry"))->empty(),
+          "strict descent must stop at a local minimum");
+  result = run("particle/GradientWalk", {{"target", 0}, {"max_length", 3}, {"progress", .5}}, inputs);
+  require(std::get<shade::GeometryPtr>(result.outputs.at("geometry"))->path_points(0).back() ==
+              std::array<double, 2>{9.5, 0}, "partial edge length/progress incorrect");
+  inputs["progress"] = 0.0;
+  result = run("particle/GradientWalk", {}, inputs);
+  require(std::get<shade::GeometryPtr>(result.outputs.at("geometry"))->empty() &&
+          std::get<shade::GeometryPtr>(result.outputs.at("particles"))->path_count() == 1,
+          "zero progress must preserve particle without a trail");
+  inputs.erase("progress");
+  start->coordinates = {50, 50};
+  result = run("particle/GradientWalk", {{"target", 0}}, inputs);
+  require(!result.diagnostics.empty() && std::get<shade::GeometryPtr>(result.outputs.at("geometry"))->empty(),
+          "disconnected seeds must report unreachable targets");
+  inputs.erase("network"); start->coordinates = {8, 0};
+  result = run("particle/GradientWalk", {{"target", 0}, {"step_size", 3}}, inputs);
+  const auto free_path = std::get<shade::GeometryPtr>(result.outputs.at("geometry"))->path_points(0);
+  require(std::hypot(free_path.back()[0], free_path.back()[1]) < .001, "free descent failed to converge");
+  inputs = {{"density", constant_field(1)}};
+  result = run("particle/Distribute", {{"count", 12}, {"width", 50}, {"height", 20}}, inputs);
+  const auto free_seeds = std::get<shade::GeometryPtr>(result.outputs.at("particles"));
+  require(free_seeds->path_count() == 12, "free particle distribution count incorrect");
+  for (std::size_t i = 0; i < free_seeds->path_count(); ++i) {
+    const auto p = free_seeds->path_points(i).front();
+    require(p[0] >= 0 && p[0] <= 50 && p[1] >= 0 && p[1] <= 20, "free seed outside canvas");
+  }
+  auto welded = std::make_shared<shade::Geometry2D>();
+  welded->add_polyline({{2, 0}, {1.000009, 0}}, false, {});
+  welded->add_polyline({{1.000011, 0}, {0, 0}}, false, {});
+  start->coordinates = {2, 0};
+  inputs = {{"particles", shade::GeometryPtr(start)}, {"network", shade::GeometryPtr(welded)},
+            {"gradient", shade::FieldPtr(field)}};
+  result = run("particle/GradientWalk", {{"target", 0}}, inputs);
+  require(result.diagnostics.empty() &&
+          std::get<shade::GeometryPtr>(result.outputs.at("geometry"))->path_points(0).back() ==
+              std::array<double, 2>{0, 0}, "welding failed across spatial hash cell boundary");
+  cancellation.store(2);
+  require(run("particle/Distribute", {}, inputs).outputs.empty(), "particle distribution ignored cancellation");
+}
+
 void seeded_stability_test() {
   shade::GraphDocument graph;
   graph.graph_id = "seed-stability";
@@ -706,6 +796,7 @@ int main() try {
   field_and_mesh_parity_test();
   png_color_channels_test();
   png_shape_inheritance_test();
+  particle_walk_test();
   seeded_stability_test();
   std::cout << "all shade core tests passed\n";
   return EXIT_SUCCESS;

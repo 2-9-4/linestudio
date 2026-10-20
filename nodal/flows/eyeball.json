@@ -7,15 +7,16 @@
       "type": "svg/SVGOutput",
       "typeVersion": 1,
       "position": {
-        "x": 1011.0154702980473,
-        "y": 154.36547633419397
+        "x": 1610.5287883398091,
+        "y": 118.30452487303535
       },
       "parameters": {
         "file_name": "output",
-        "width": 900,
-        "height": 700,
+        "width": 1000,
+        "height": 1000,
         "background_color": "#f6f2e8",
-        "background": true
+        "background": false,
+        "override_size": true
       }
     },
     {
@@ -35,7 +36,7 @@
         "min_dist": 0.1,
         "max_dist": 50,
         "seed": 42,
-        "stroke": "#000000",
+        "stroke": "#ffffff",
         "stroke_width": 1
       }
     },
@@ -138,8 +139,8 @@
       "type": "generate/Circle",
       "typeVersion": 1,
       "position": {
-        "x": 329.3280299373386,
-        "y": 248.3413876980016
+        "x": 337.21636306946704,
+        "y": 208.8997220373593
       },
       "parameters": {
         "cx": 500,
@@ -172,6 +173,181 @@
       },
       "parameters": {
         "gamma": 3
+      }
+    },
+    {
+      "id": "walker-field",
+      "type": "gradient/Radial",
+      "typeVersion": 1,
+      "position": {
+        "x": -600,
+        "y": 650
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "radius": 500
+      }
+    },
+    {
+      "id": "walker-seeds",
+      "type": "particle/Distribute",
+      "typeVersion": 1,
+      "position": {
+        "x": -199.28928700774568,
+        "y": 776.2133301140551
+      },
+      "parameters": {
+        "count": 160,
+        "seed": 71,
+        "minimum": 0.88,
+        "maximum": 0.98
+      }
+    },
+    {
+      "id": "walkers",
+      "type": "particle/GradientWalk",
+      "typeVersion": 1,
+      "position": {
+        "x": 100.21140460792265,
+        "y": 816.5345374149183
+      },
+      "parameters": {
+        "mode": "descent",
+        "target": 0.2,
+        "uphill_penalty": 20,
+        "max_steps": 100000,
+        "max_length": 160000,
+        "progress": 1,
+        "step_size": 5,
+        "stroke_width": 2
+      }
+    },
+    {
+      "id": "walker-color",
+      "type": "color/ColorAssign",
+      "typeVersion": 1,
+      "position": {
+        "x": 590.5788064482491,
+        "y": 647.7461905336777
+      },
+      "parameters": {
+        "color": "#a51d2d"
+      }
+    },
+    {
+      "id": "walker-overlay",
+      "type": "util/CombineSVGs",
+      "typeVersion": 1,
+      "position": {
+        "x": 912.7855602693002,
+        "y": 372.31815726871923
+      },
+      "parameters": {}
+    },
+    {
+      "id": "5c97e649-d30e-4589-b2d5-e0fddaa5f44d",
+      "type": "generate/Circle",
+      "typeVersion": 1,
+      "position": {
+        "x": 481.5571219686147,
+        "y": 1502.5955812496975
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "radius": 100,
+        "fill": "#1a5fb4",
+        "stroke": "#000000",
+        "stroke_width": 1
+      }
+    },
+    {
+      "id": "1cc46ade-15e7-4e2a-9a0f-7ab2a5b31e79",
+      "type": "generate/VoronoiFracture",
+      "typeVersion": 1,
+      "position": {
+        "x": 697.6599512634682,
+        "y": 1218.2864481349616
+      },
+      "parameters": {
+        "override_size": true,
+        "width": 1000,
+        "height": 1000,
+        "margin": 400,
+        "cells": 100000,
+        "min_dist": 0.01,
+        "max_dist": 0.1,
+        "seed": 42,
+        "stroke": "#1a5fb4",
+        "stroke_width": 1
+      }
+    },
+    {
+      "id": "5c15f4b6-63b3-45db-9c92-4cc5ab6a8a6d",
+      "type": "gradient/Radial",
+      "typeVersion": 1,
+      "position": {
+        "x": 194.54338393407292,
+        "y": 1321.9517931380908
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "radius": 300
+      }
+    },
+    {
+      "id": "44db75f8-acb4-43c5-8381-c73bc432f47f",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": 443.66773131204985,
+        "y": 1172.522268866397
+      },
+      "parameters": {
+        "gamma": 200
+      }
+    },
+    {
+      "id": "f41a176b-c887-4960-8929-246305b655ff",
+      "type": "deform/ClipToSolid",
+      "typeVersion": 1,
+      "position": {
+        "x": 1186.9690506075408,
+        "y": 1539.8471195897475
+      },
+      "parameters": {
+        "mode": "inside"
+      }
+    },
+    {
+      "id": "a4378da3-513d-43ff-9ee3-1c162beaf373",
+      "type": "deform/ClipToSolid",
+      "typeVersion": 1,
+      "position": {
+        "x": 1303.4869055946315,
+        "y": 1232.648794908224
+      },
+      "parameters": {
+        "mode": "outside"
+      }
+    },
+    {
+      "id": "61309226-11e2-4b2f-987a-fe923c459bc1",
+      "type": "generate/Circle",
+      "typeVersion": 1,
+      "position": {
+        "x": 940.6540158367125,
+        "y": 979.031547801222
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "radius": 50,
+        "fill": "#1a5fb4",
+        "stroke": "#000000",
+        "stroke_width": 1
       }
     }
   ],
@@ -265,17 +441,6 @@
       }
     },
     {
-      "id": "a3c0c538-8e37-4a43-933d-a39fe67be062",
-      "from": {
-        "node": "9301bee8-a030-478f-a80c-32379266baa8",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "output",
-        "port": "geometry"
-      }
-    },
-    {
       "id": "aeb01017-257a-4dbb-92e8-e3fd7ed3be63",
       "from": {
         "node": "f38a2eee-a332-4dac-91c7-15cd19c78f7c",
@@ -296,13 +461,189 @@
         "node": "0f4b7500-dec6-4be5-9df7-e3a715e347d5",
         "port": "gradient"
       }
+    },
+    {
+      "id": "9301bee8-a030-478f-a80c-32379266baa8-geometry-walker-seeds-geometry",
+      "from": {
+        "node": "9301bee8-a030-478f-a80c-32379266baa8",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "walker-seeds",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "walker-field-field-walker-seeds-region",
+      "from": {
+        "node": "walker-field",
+        "port": "field"
+      },
+      "to": {
+        "node": "walker-seeds",
+        "port": "region"
+      }
+    },
+    {
+      "id": "walker-seeds-particles-walkers-particles",
+      "from": {
+        "node": "walker-seeds",
+        "port": "particles"
+      },
+      "to": {
+        "node": "walkers",
+        "port": "particles"
+      }
+    },
+    {
+      "id": "walker-field-field-walkers-gradient",
+      "from": {
+        "node": "walker-field",
+        "port": "field"
+      },
+      "to": {
+        "node": "walkers",
+        "port": "gradient"
+      }
+    },
+    {
+      "id": "9301bee8-a030-478f-a80c-32379266baa8-geometry-walkers-network",
+      "from": {
+        "node": "9301bee8-a030-478f-a80c-32379266baa8",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "walkers",
+        "port": "network"
+      }
+    },
+    {
+      "id": "walker-color-geometry-walker-overlay-geometry_2",
+      "from": {
+        "node": "walker-color",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "walker-overlay",
+        "port": "geometry_2"
+      }
+    },
+    {
+      "id": "walker-overlay-geometry-output-geometry",
+      "from": {
+        "node": "walker-overlay",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "output",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "19d2d786-e1e8-4bf5-a981-96a92350dc4f",
+      "from": {
+        "node": "9301bee8-a030-478f-a80c-32379266baa8",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "walker-overlay",
+        "port": "geometry_1"
+      }
+    },
+    {
+      "id": "6fade2d1-cd62-47a1-b7d5-e16d338f64ad",
+      "from": {
+        "node": "walkers",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "walker-color",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "26d3a7d2-4584-4522-ab25-001c271d1a2b",
+      "from": {
+        "node": "5c15f4b6-63b3-45db-9c92-4cc5ab6a8a6d",
+        "port": "field"
+      },
+      "to": {
+        "node": "44db75f8-acb4-43c5-8381-c73bc432f47f",
+        "port": "input"
+      }
+    },
+    {
+      "id": "15a52bfa-e0d7-4983-8f64-4d831ca17c57",
+      "from": {
+        "node": "44db75f8-acb4-43c5-8381-c73bc432f47f",
+        "port": "output"
+      },
+      "to": {
+        "node": "1cc46ade-15e7-4e2a-9a0f-7ab2a5b31e79",
+        "port": "gradient"
+      }
+    },
+    {
+      "id": "6ed1f0c5-3e05-4632-9aa2-7061dfe2c6a8",
+      "from": {
+        "node": "1cc46ade-15e7-4e2a-9a0f-7ab2a5b31e79",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "f41a176b-c887-4960-8929-246305b655ff",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "05a35074-9dd0-40d3-872d-56b6bd98ebdf",
+      "from": {
+        "node": "5c97e649-d30e-4589-b2d5-e0fddaa5f44d",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "f41a176b-c887-4960-8929-246305b655ff",
+        "port": "solid"
+      }
+    },
+    {
+      "id": "95e98a08-b07d-4381-9891-c35e7e45a089",
+      "from": {
+        "node": "f41a176b-c887-4960-8929-246305b655ff",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "a4378da3-513d-43ff-9ee3-1c162beaf373",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "95bb67f3-fc12-4e25-8b28-4788727c1e01",
+      "from": {
+        "node": "a4378da3-513d-43ff-9ee3-1c162beaf373",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "walker-overlay",
+        "port": "geometry_3"
+      }
+    },
+    {
+      "id": "17f987ce-7efb-47ad-84c3-28436623d9f2",
+      "from": {
+        "node": "61309226-11e2-4b2f-987a-fe923c459bc1",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "a4378da3-513d-43ff-9ee3-1c162beaf373",
+        "port": "solid"
+      }
     }
   ],
   "ui": {
     "viewport": {
-      "x": 601.3331398522292,
-      "y": 676.1800068008373,
-      "zoom": 0.4998733235137248
+      "x": 558.6402803605245,
+      "y": 339.1868473008634,
+      "zoom": 0.28158344904170146
     },
     "selectedOutput": "output",
     "pinnedPreviews": []

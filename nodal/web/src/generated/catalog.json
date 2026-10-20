@@ -1697,6 +1697,303 @@
     "version": 1
   },
   {
+    "category": "particle",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "region",
+        "label": "region",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "density",
+        "label": "density",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "override_size",
+        "label": "override size",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "count",
+        "label": "count",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "minimum",
+        "label": "minimum",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "maximum",
+        "label": "maximum",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "particles",
+        "label": "particles",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": false,
+        "key": "override_size",
+        "kind": "boolean",
+        "label": "override size",
+        "step": 1.0
+      },
+      {
+        "default": 100,
+        "key": "count",
+        "kind": "integer",
+        "label": "count",
+        "maximum": 10000.0,
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1.0
+      },
+      {
+        "default": 900,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 700,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "minimum",
+        "kind": "float",
+        "label": "minimum",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 0.01
+      },
+      {
+        "default": 1,
+        "key": "maximum",
+        "kind": "float",
+        "label": "maximum",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 0.01
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Particle Distribution",
+    "type": "particle/Distribute",
+    "version": 1
+  },
+  {
+    "category": "particle",
+    "inputs": [
+      {
+        "key": "particles",
+        "label": "particles",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "gradient",
+        "label": "gradient",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "network",
+        "label": "network",
+        "optional": true,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "progress",
+        "label": "progress",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "target",
+        "label": "target",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "uphill_penalty",
+        "label": "uphill penalty",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "max_steps",
+        "label": "max steps",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "max_length",
+        "label": "max length",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "step_size",
+        "label": "step size",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "particles",
+        "label": "particles",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "choices": [
+          "route",
+          "descent"
+        ],
+        "default": "route",
+        "key": "mode",
+        "kind": "choice",
+        "label": "mode",
+        "step": 1.0
+      },
+      {
+        "default": 0.05,
+        "key": "target",
+        "kind": "float",
+        "label": "target",
+        "step": 0.01
+      },
+      {
+        "default": 20,
+        "key": "uphill_penalty",
+        "kind": "float",
+        "label": "uphill penalty",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 10000,
+        "key": "max_steps",
+        "kind": "integer",
+        "label": "max steps",
+        "maximum": 100000.0,
+        "minimum": 1.0,
+        "step": 1.0
+      },
+      {
+        "default": 1000,
+        "key": "max_length",
+        "kind": "float",
+        "label": "max length",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "progress",
+        "kind": "float",
+        "label": "progress",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 0.01
+      },
+      {
+        "default": 2,
+        "key": "step_size",
+        "kind": "float",
+        "label": "step size",
+        "minimum": 0.001,
+        "step": 1.0
+      },
+      {
+        "default": 2,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Gradient Walk",
+    "type": "particle/GradientWalk",
+    "version": 1
+  },
+  {
     "category": "gradient",
     "inputs": [
       {

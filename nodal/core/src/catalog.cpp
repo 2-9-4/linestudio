@@ -46,7 +46,7 @@ NodeDescriptor n(std::string type, std::string title,
 }  // namespace
 
 bool has_canvas_dimensions(const std::string& type) {
-  return type == "svg/SVGOutput" || type == "output/GradientPNG" ||
+  return type == "particle/Distribute" || type == "svg/SVGOutput" || type == "output/GradientPNG" ||
       type == "gradient/Preview" || type == "generate/SquareGrid" ||
       type == "generate/LineGrid" || type == "generate/HexGrid" ||
       type == "generate/MeanderingFill" || type == "generate/TriSubdiv" ||
@@ -149,6 +149,28 @@ NodeCatalog::NodeCatalog() {
        p("stroke_width", PK::Float, "1", 0.0)},
       {port("gradient", VT::ScalarField2D, true)},
       {port("geometry", VT::Geometry2D)}, false, true));
+
+  // Particles use one single-point geometry path per particle, so ordinary
+  // geometry nodes can transform, color, and combine particle results.
+  nodes_.push_back(n("particle/Distribute", "Particle Distribution",
+      {p("count", PK::Integer, "100", 0.0, 10000.0), p("seed", PK::Integer, "42"),
+       p("width", PK::Float, "900", 1.0), p("height", PK::Float, "700", 1.0),
+       p("minimum", PK::Float, "0", 0.0, 1.0, 0.01),
+       p("maximum", PK::Float, "1", 0.0, 1.0, 0.01)},
+      {port("geometry", VT::Geometry2D, true), port("region", VT::ScalarField2D, true),
+       port("density", VT::ScalarField2D, true)}, {port("particles", VT::Geometry2D)}));
+  nodes_.push_back(n("particle/GradientWalk", "Gradient Walk",
+      {p("mode", PK::Choice, "\"route\"", {}, {}, 1.0, {"route", "descent"}),
+       p("target", PK::Float, "0.05", {}, {}, 0.01),
+       p("uphill_penalty", PK::Float, "20", 0.0),
+       p("max_steps", PK::Integer, "10000", 1.0, 100000.0),
+       p("max_length", PK::Float, "1000", 0.0),
+       p("progress", PK::Float, "1", 0.0, 1.0, 0.01),
+       p("step_size", PK::Float, "2", 0.001),
+       p("stroke_width", PK::Float, "2", 0.0)},
+      {port("particles", VT::Geometry2D), port("gradient", VT::ScalarField2D),
+       port("network", VT::Geometry2D, true), port("progress", VT::Float64, true)},
+      {port("geometry", VT::Geometry2D), port("particles", VT::Geometry2D)}));
 
   // Gradient and field nodes.
   nodes_.push_back(n("gradient/PNG", "PNG Gradient",

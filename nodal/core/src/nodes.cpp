@@ -23,6 +23,8 @@
 #include <limits>
 #include <numbers>
 #include <numeric>
+#include <queue>
+#include <unordered_map>
 #include <optional>
 #include <random>
 #include <span>
@@ -861,6 +863,7 @@ std::uint32_t seeded_hash(std::uint32_t value) {
 #include "nodes/fields.inc"
 #include "nodes/deformations.inc"
 #include "nodes/attributes_color_fitness.inc"
+#include "nodes/particles.inc"
 #include "nodes/meshes.inc"
 #include "nodes/utilities.inc"
 #include "nodes/sinks.inc"
@@ -898,6 +901,7 @@ NodeResult execute_node(const NodeExecutionContext& context) {
   NodeResult result;
   if (type.starts_with("generate/")) result = execute_generator(context);
   else if (type.starts_with("gradient/") && type != "gradient/Preview") result = execute_field_node(context);
+  else if (type.starts_with("particle/")) result = execute_particle_node(context);
   else if (type.starts_with("deform/")) result = execute_geometry_transform(context);
   else if (type.starts_with("color/") || type.starts_with("attribute/")) result = execute_color_attribute(context);
   else if (type.starts_with("fitness/")) result = execute_fitness(context);
@@ -911,6 +915,10 @@ NodeResult execute_node(const NodeExecutionContext& context) {
   if (has_canvas_dimensions(type)) {
     output_shape.width = numeric_input(context, "width", 900.0);
     output_shape.height = numeric_input(context, "height", 700.0);
+  }
+  if (type == "particle/Distribute") {
+    const auto source = geometry_input(context);
+    if (source && source->shape) output_shape = *source->shape;
   }
   for (auto& [_, value] : result.outputs) {
     if (auto* geometry = std::get_if<GeometryPtr>(&value); geometry && *geometry) {
