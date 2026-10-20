@@ -7,6 +7,25 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
     geometry->add_polyline({{numeric_input(context, "x1", 0.0), numeric_input(context, "y1", 100.0)},
                             {numeric_input(context, "x2", 300.0), numeric_input(context, "y2", 100.0)}},
                            false, style);
+  } else if (type == "generate/Circle") {
+    const double cx = numeric_input(context, "cx", 450.0);
+    const double cy = numeric_input(context, "cy", 350.0);
+    const double radius = std::max(0.0, numeric_input(context, "radius", 100.0));
+    auto circle_style = style;
+    circle_style.fill = color_input(context, "fill", "#000000");
+    circle_style.has_fill = true;
+    circle_style.stroke_width = numeric_input(context, "stroke_width", 0.0);
+    circle_style.has_stroke = circle_style.stroke_width > 0.0;
+    geometry->styles.push_back(circle_style);
+    geometry->commands = {PathCommand::MoveTo, PathCommand::ArcTo,
+                          PathCommand::ArcTo, PathCommand::Close};
+    geometry->coordinates = {
+        cx - radius, cy,
+        radius, radius, 0.0, 0.0, 1.0, cx + radius, cy,
+        radius, radius, 0.0, 0.0, 1.0, cx - radius, cy};
+    geometry->path_command_offsets.push_back(4);
+    geometry->path_coordinate_offsets.push_back(16);
+    geometry->path_style_ids.push_back(0);
   } else if (type == "generate/SquareGrid") {
     const double width = numeric_input(context, "width", 900.0);
     const double height = numeric_input(context, "height", 700.0);
@@ -318,7 +337,7 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
     const double height = numeric_input(context, "height", 700.0);
     const double margin = std::max(0.0, numeric_input(context, "margin", 20.0));
     const int count = std::clamp(integer_input(context, "cells", 100), 1, 2000);
-    const double minimum = std::max(0.5, numeric_input(context, "min_dist", 20.0));
+    const double minimum = std::max(0.01, numeric_input(context, "min_dist", 20.0));
     const double maximum = std::max(minimum, numeric_input(context, "max_dist", 80.0));
     const auto field = field_input(context);
     std::mt19937 random(static_cast<std::uint32_t>(integer_input(context, "seed", 42)));

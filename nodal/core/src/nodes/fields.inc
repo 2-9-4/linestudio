@@ -1,5 +1,181 @@
 NodeResult execute_field_node(const NodeExecutionContext& context) {
   const auto& type = context.node.type;
+  if (type == "gradient/Contours") {
+    const auto source = field_input(context, "input");
+    if (!source)
+      return {{}, {node_error(context.node, "field.input.missing",
+                              "Find Contours needs an input field")}};
+
+    CanvasShape shape = source->shape.value_or(
+        context.inferred_shape.value_or(CanvasShape{}));
+    std::uint32_t width = 0, height = 0;
+    if (!source->rasters.empty()) {
+      width = source->rasters.front().width;
+      height = source->rasters.front().height;
+    }
+    if (width < 2 || height < 2) {
+      width = static_cast<std::uint32_t>(std::clamp(
+          integer_input(context, "resolution", 256), 16, 1024));
+      height = static_cast<std::uint32_t>(std::clamp(
+          std::lround(width * shape.height / std::max(1.0, shape.width)), 16L, 1024L));
+    }
+    shape.width = std::max(1.0, shape.width);
+    shape.height = std::max(1.0, shape.height);
+    const double threshold = numeric_input(context, "threshold", 0.5);
+    std::vector<double> samples(static_cast<std::size_t>(width) * height);
+    for (std::uint32_t y = 0; y < height; ++y) {
+      if (context.cancelled()) return {};
+      const double sample_y = shape.height * y / (height - 1.0);
+      for (std::uint32_t x = 0; x < width; ++x) {
+        const double sample_x = shape.width * x / (width - 1.0);
+        samples[static_cast<std::size_t>(y) * width + x] =
+            source->sample(sample_x, sample_y);
+      }
+    }
+
+    struct ContourSegment { std::uint32_t first, second; };
+    struct ContourPoint { double x, y; };
+    const std::size_t horizontal_count =
+        static_cast<std::size_t>(width - 1) * height;
+    std::vector<ContourPoint> crossings(horizontal_count +
+        static_cast<std::size_t>(width) * (height - 1));
+    std::vector<bool> has_crossing(crossings.size(), false);
+    const auto horizontal_id = [width](std::uint32_t x, std::uint32_t y) {
+      return static_cast<std::uint32_t>(static_cast<std::size_t>(y) * (width - 1) + x);
+    };
+    const auto vertical_id = [horizontal_count, width](std::uint32_t x, std::uint32_t y) {
+      return static_cast<std::uint32_t>(horizontal_count +
+          static_cast<std::size_t>(y) * width + x);
+    };
+    const auto set_crossing = [&](std::uint32_t id, double x0, double y0,
+                                  double v0, double x1, double y1, double v1) {
+      const double t = std::clamp((threshold - v0) / (v1 - v0), 0.0, 1.0);
+      crossings[id] = {x0 + (x1 - x0) * t, y0 + (y1 - y0) * t};
+      has_crossing[id] = true;
+    };
+    std::vector<ContourSegment> segments;
+    segments.reserve(static_cast<std::size_t>(width - 1) * (height - 1));
+    for (std::uint32_t y = 0; y + 1 < height; ++y) {
+      if (context.cancelled()) return {};
+      for (std::uint32_t x = 0; x + 1 < width; ++x) {
+        const auto tl_index = static_cast<std::size_t>(y) * width + x;
+        const double tl = samples[tl_index], tr = samples[tl_index + 1];
+        const double bl = samples[tl_index + width], br = samples[tl_index + width + 1];
+        const bool inside_tl = tl >= threshold, inside_tr = tr >= threshold;
+        const bool inside_br = br >= threshold, inside_bl = bl >= threshold;
+        std::array<std::uint32_t, 4> edge_ids{};
+        std::array<bool, 4> crosses{};
+        crosses[0] = inside_tl != inside_tr;
+        crosses[1] = inside_tr != inside_br;
+        crosses[2] = inside_bl != inside_br;
+        crosses[3] = inside_tl != inside_bl;
+        if (crosses[0]) {
+          edge_ids[0] = horizontal_id(x, y);
+          set_crossing(edge_ids[0], x, y, tl, x + 1.0, y, tr);
+        }
+        if (crosses[1]) {
+          edge_ids[1] = vertical_id(x + 1, y);
+          set_crossing(edge_ids[1], x + 1.0, y, tr, x + 1.0, y + 1.0, br);
+        }
+        if (crosses[2]) {
+          edge_ids[2] = horizontal_id(x, y + 1);
+          set_crossing(edge_ids[2], x, y + 1.0, bl, x + 1.0, y + 1.0, br);
+        }
+        if (crosses[3]) {
+          edge_ids[3] = vertical_id(x, y);
+          set_crossing(edge_ids[3], x, y, tl, x, y + 1.0, bl);
+        }
+        std::array<std::uint32_t, 4> active{};
+        std::size_t active_count = 0;
+        for (std::size_t edge = 0; edge < crosses.size(); ++edge)
+          if (crosses[edge]) active[active_count++] = static_cast<std::uint32_t>(edge);
+        if (active_count == 2) {
+          segments.push_back({edge_ids[active[0]], edge_ids[active[1]]});
+        } else if (active_count == 4) {
+          const bool center_inside = (tl + tr + br + bl) * 0.25 >= threshold;
+          if (center_inside == inside_tl) {
+            segments.push_back({edge_ids[0], edge_ids[1]});
+            segments.push_back({edge_ids[2], edge_ids[3]});
+          } else {
+            segments.push_back({edge_ids[0], edge_ids[3]});
+            segments.push_back({edge_ids[1], edge_ids[2]});
+          }
+        }
+      }
+    }
+
+    // Join shared edge crossings into continuous paths. Coordinate merging
+    // also handles contours that pass exactly through a sampled grid corner.
+    std::unordered_map<std::uint64_t, std::uint32_t> vertex_by_position;
+    std::vector<ContourPoint> vertices;
+    std::vector<ContourSegment> joined_segments;
+    joined_segments.reserve(segments.size());
+    auto vertex_for = [&](std::uint32_t crossing_id) {
+      const auto point = crossings[crossing_id];
+      const auto gx = static_cast<std::uint32_t>(std::llround(point.x * 1000000.0));
+      const auto gy = static_cast<std::uint32_t>(std::llround(point.y * 1000000.0));
+      const std::uint64_t key = (static_cast<std::uint64_t>(gy) << 32U) | gx;
+      const auto [it, inserted] = vertex_by_position.emplace(
+          key, static_cast<std::uint32_t>(vertices.size()));
+      if (inserted) vertices.push_back(point);
+      return it->second;
+    };
+    for (const auto& segment : segments) {
+      if (!has_crossing[segment.first] || !has_crossing[segment.second]) continue;
+      const auto first = vertex_for(segment.first), second = vertex_for(segment.second);
+      if (first != second) joined_segments.push_back({first, second});
+    }
+    std::vector<std::vector<std::uint32_t>> adjacency(vertices.size());
+    for (std::uint32_t i = 0; i < joined_segments.size(); ++i) {
+      adjacency[joined_segments[i].first].push_back(i);
+      adjacency[joined_segments[i].second].push_back(i);
+    }
+    auto geometry = std::make_shared<Geometry2D>();
+    geometry->shape = shape;
+    PathStyle style;
+    style.stroke = color_input(context, "stroke", "#000000");
+    style.stroke_width = numeric_input(context, "stroke_width", 1.0);
+    style.has_fill = false;
+    const auto trace = [&](std::uint32_t start_vertex,
+                           std::uint32_t first_segment) {
+      std::vector<std::array<double, 2>> path;
+      std::uint32_t vertex = start_vertex, segment_id = first_segment;
+      path.push_back({vertices[vertex].x * shape.width / (width - 1.0),
+                      vertices[vertex].y * shape.height / (height - 1.0)});
+      bool closed = false;
+      while (segment_id < joined_segments.size()) {
+        auto& segment = joined_segments[segment_id];
+        if (segment.first == std::numeric_limits<std::uint32_t>::max()) break;
+        const auto next = segment.first == vertex ? segment.second : segment.first;
+        segment.first = std::numeric_limits<std::uint32_t>::max();
+        vertex = next;
+        path.push_back({vertices[vertex].x * shape.width / (width - 1.0),
+                        vertices[vertex].y * shape.height / (height - 1.0)});
+        if (vertex == start_vertex) { closed = true; break; }
+        if (adjacency[vertex].size() != 2) break;
+        auto next_segment = std::numeric_limits<std::uint32_t>::max();
+        for (const auto candidate : adjacency[vertex])
+          if (joined_segments[candidate].first != std::numeric_limits<std::uint32_t>::max()) {
+            next_segment = candidate;
+            break;
+          }
+        if (next_segment == std::numeric_limits<std::uint32_t>::max()) break;
+        segment_id = next_segment;
+      }
+      if (closed) path.pop_back();
+      if (path.size() >= 2) geometry->add_polyline(path, closed, style);
+    };
+    for (std::uint32_t vertex = 0; vertex < adjacency.size(); ++vertex) {
+      if (adjacency[vertex].size() == 2) continue;
+      for (const auto segment : adjacency[vertex])
+        if (joined_segments[segment].first != std::numeric_limits<std::uint32_t>::max())
+          trace(vertex, segment);
+    }
+    for (std::uint32_t segment = 0; segment < joined_segments.size(); ++segment)
+      if (joined_segments[segment].first != std::numeric_limits<std::uint32_t>::max())
+        trace(joined_segments[segment].first, segment);
+    return {{{"geometry", std::const_pointer_cast<const Geometry2D>(geometry)}}, {}};
+  }
   if (type == "gradient/Blur" || type == "gradient/Sharpen" ||
       type == "gradient/EdgeDetect" || type == "gradient/Laplacian" ||
       type == "gradient/LocalNormalize") {

@@ -62,6 +62,12 @@ NodeCatalog::NodeCatalog() {
        p("stroke", PK::Color, "\"#000000\""),
        p("stroke_width", PK::Float, "1", 0.0)}, {},
       {port("geometry", VT::Geometry2D)}));
+  nodes_.push_back(n("generate/Circle", "Solid Circle",
+      {p("cx", PK::Float, "450"), p("cy", PK::Float, "350"),
+       p("radius", PK::Float, "100", 0.1),
+       p("fill", PK::Color, "\"#000000\""),
+       p("stroke", PK::Color, "\"#000000\""), p("stroke_width", PK::Float, "0", 0.0)}, {},
+      {port("geometry", VT::Geometry2D)}));
   nodes_.push_back(n("generate/SquareGrid", "Square Grid",
       {p("width", PK::Float, "900", 1.0), p("height", PK::Float, "700", 1.0),
        p("cols", PK::Integer, "12", 1.0, 200.0),
@@ -138,7 +144,7 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("generate/VoronoiFracture", "Voronoi Fracture",
       {p("width", PK::Float, "900", 1.0), p("height", PK::Float, "700", 1.0),
        p("margin", PK::Float, "20", 0.0), p("cells", PK::Integer, "100", 1.0),
-       p("min_dist", PK::Float, "20", 0.1), p("max_dist", PK::Float, "80", 0.1),
+       p("min_dist", PK::Float, "20", 0.01, {}, 0.1), p("max_dist", PK::Float, "80", 0.1),
        p("seed", PK::Integer, "42"), p("stroke", PK::Color, "\"#000000\""),
        p("stroke_width", PK::Float, "1", 0.0)},
       {port("gradient", VT::ScalarField2D, true)},
@@ -213,6 +219,11 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("gradient/LocalNormalize", "Local Brightness Normalize",
       {p("radius", PK::Float, "4", 0.001, 100.0), p("contrast", PK::Float, "1", 0.0, 4.0)},
       {port("input", VT::ScalarField2D)}, {port("output", VT::ScalarField2D)}));
+  nodes_.push_back(n("gradient/Contours", "Find Contours",
+      {p("threshold", PK::Float, "0.5", 0.0, 1.0),
+       p("resolution", PK::Integer, "256", 16.0, 1024.0),
+       p("stroke", PK::Color, "\"#000000\""), p("stroke_width", PK::Float, "1", 0.0)},
+      {port("input", VT::ScalarField2D)}, {port("geometry", VT::Geometry2D)}));
   nodes_.push_back(n("gradient/Preview", "Gradient Preview",
       {p("width", PK::Integer, "300", 1.0), p("height", PK::Integer, "200", 1.0)},
       {port("field", VT::ScalarField2D)}, {}, true, true));
@@ -234,6 +245,10 @@ NodeCatalog::NodeCatalog() {
        p("shape", PK::Choice, "\"rectangle\"", {}, {}, 1.0, {"rectangle", "circle"}),
        p("mode", PK::Choice, "\"clip\"", {}, {}, 1.0, {"clip", "remove"})},
       {port("geometry", VT::Geometry2D)}, {port("geometry", VT::Geometry2D)}, false, true));
+  nodes_.push_back(n("deform/ClipToSolid", "Clip to Solid",
+      {p("mode", PK::Choice, "\"inside\"", {}, {}, 1.0, {"inside", "outside"})},
+      {port("geometry", VT::Geometry2D), port("solid", VT::Geometry2D)},
+      {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("deform/Offset", "Offset",
       {p("mode", PK::Choice, "\"Fixed\"", {}, {}, 1.0, {"Fixed", "Gradient"}),
        p("clamp", PK::Boolean, "false"), p("round", PK::Boolean, "false"),

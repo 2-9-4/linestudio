@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "graphId": "2f64a1db-2911-4982-a2f2-efdb13f3b43c",
+  "nodes": [
+    {
+      "id": "output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1011.0154702980473,
+        "y": 154.36547633419397
+      },
+      "parameters": {
+        "file_name": "output",
+        "width": 900,
+        "height": 700,
+        "background_color": "#f6f2e8",
+        "background": true
+      }
+    },
+    {
+      "id": "0f4b7500-dec6-4be5-9df7-e3a715e347d5",
+      "type": "generate/VoronoiFracture",
+      "typeVersion": 1,
+      "position": {
+        "x": -20.814264325276724,
+        "y": 30.539021964908855
+      },
+      "parameters": {
+        "override_size": true,
+        "width": 1000,
+        "height": 1000,
+        "margin": 0,
+        "cells": 100000,
+        "min_dist": 0.1,
+        "max_dist": 50,
+        "seed": 42,
+        "stroke": "#000000",
+        "stroke_width": 1
+      }
+    },
+    {
+      "id": "ba7dcd40-b6ca-43c4-8260-beb22c716b77",
+      "type": "gradient/Radial",
+      "typeVersion": 1,
+      "position": {
+        "x": -606.1348891458499,
+        "y": -174.12848264105511
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "radius": 300
+      }
+    },
+    {
+      "id": "69eb8765-7587-4341-bbd2-fe6d354ab5b6",
+      "type": "deform/ClipBoundary",
+      "typeVersion": 1,
+      "position": {
+        "x": 348.5122359062085,
+        "y": -84.00479762490599
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "width": 1000,
+        "height": 1000,
+        "shape": "circle",
+        "mode": "remove"
+      }
+    },
+    {
+      "id": "f38a2eee-a332-4dac-91c7-15cd19c78f7c",
+      "type": "gradient/Math",
+      "typeVersion": 1,
+      "position": {
+        "x": -699.1093645378276,
+        "y": 12.067781255696111
+      },
+      "parameters": {
+        "operation": "add",
+        "value": 1
+      }
+    },
+    {
+      "id": "eb7805ef-b3ca-4884-8b11-9c87355f8c83",
+      "type": "gradient/Radial",
+      "typeVersion": 1,
+      "position": {
+        "x": -609.5009362317211,
+        "y": -432.5023429250496
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "radius": 25
+      }
+    },
+    {
+      "id": "c7bda8bb-a48b-4a7b-9519-f893586464bd",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": -178.91109559957764,
+        "y": -462.0818026471943
+      },
+      "parameters": {
+        "gamma": 100
+      }
+    },
+    {
+      "id": "a03c21b6-69de-4e06-93cc-95085c25dab5",
+      "type": "gradient/Preview",
+      "typeVersion": 1,
+      "position": {
+        "x": 288.09134402574887,
+        "y": -385.6492600964794
+      },
+      "parameters": {
+        "override_size": false,
+        "width": 300,
+        "height": 200
+      }
+    },
+    {
+      "id": "515175f0-d972-435a-a0b4-bfebdd659def",
+      "type": "gradient/Invert",
+      "typeVersion": 1,
+      "position": {
+        "x": -145.8097315890102,
+        "y": -272.9199850102652
+      },
+      "parameters": {}
+    },
+    {
+      "id": "bbc8cb3d-a000-4a50-b8c0-72bbcfd3a975",
+      "type": "generate/Circle",
+      "typeVersion": 1,
+      "position": {
+        "x": 329.3280299373386,
+        "y": 248.3413876980016
+      },
+      "parameters": {
+        "cx": 500,
+        "cy": 500,
+        "radius": 100,
+        "fill": "#000000",
+        "stroke": "#000000",
+        "stroke_width": 1
+      }
+    },
+    {
+      "id": "9301bee8-a030-478f-a80c-32379266baa8",
+      "type": "deform/ClipToSolid",
+      "typeVersion": 1,
+      "position": {
+        "x": 684.1488000264932,
+        "y": 40.63401730667974
+      },
+      "parameters": {
+        "mode": "outside"
+      }
+    },
+    {
+      "id": "23d0d7b1-4543-4140-b2c4-f35539c253b2",
+      "type": "gradient/Gamma",
+      "typeVersion": 1,
+      "position": {
+        "x": -310.62978102236485,
+        "y": 74.14100316195315
+      },
+      "parameters": {
+        "gamma": 3
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "700e4e3c-5952-4f0a-8444-10e7ddaf226a",
+      "from": {
+        "node": "0f4b7500-dec6-4be5-9df7-e3a715e347d5",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "69eb8765-7587-4341-bbd2-fe6d354ab5b6",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "5ff19ba7-6349-4ac0-8882-8ec6832bd146",
+      "from": {
+        "node": "eb7805ef-b3ca-4884-8b11-9c87355f8c83",
+        "port": "field"
+      },
+      "to": {
+        "node": "c7bda8bb-a48b-4a7b-9519-f893586464bd",
+        "port": "input"
+      }
+    },
+    {
+      "id": "4013065c-b191-4278-bc77-14ea30619ca1",
+      "from": {
+        "node": "ba7dcd40-b6ca-43c4-8260-beb22c716b77",
+        "port": "field"
+      },
+      "to": {
+        "node": "f38a2eee-a332-4dac-91c7-15cd19c78f7c",
+        "port": "a"
+      }
+    },
+    {
+      "id": "718bcaef-a59f-48af-b4e0-524a5a5888d0",
+      "from": {
+        "node": "c7bda8bb-a48b-4a7b-9519-f893586464bd",
+        "port": "output"
+      },
+      "to": {
+        "node": "515175f0-d972-435a-a0b4-bfebdd659def",
+        "port": "input"
+      }
+    },
+    {
+      "id": "cef27883-8f3b-458f-bd5e-ac36bf46cc03",
+      "from": {
+        "node": "515175f0-d972-435a-a0b4-bfebdd659def",
+        "port": "field"
+      },
+      "to": {
+        "node": "f38a2eee-a332-4dac-91c7-15cd19c78f7c",
+        "port": "b"
+      }
+    },
+    {
+      "id": "096e65d1-d642-446a-b685-3b4d81c5dd30",
+      "from": {
+        "node": "f38a2eee-a332-4dac-91c7-15cd19c78f7c",
+        "port": "field"
+      },
+      "to": {
+        "node": "a03c21b6-69de-4e06-93cc-95085c25dab5",
+        "port": "field"
+      }
+    },
+    {
+      "id": "52e1506a-095a-4323-93e3-932c4bd83884",
+      "from": {
+        "node": "69eb8765-7587-4341-bbd2-fe6d354ab5b6",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "9301bee8-a030-478f-a80c-32379266baa8",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "dd9e617b-d3ce-4e14-a915-4b27afefd8e6",
+      "from": {
+        "node": "bbc8cb3d-a000-4a50-b8c0-72bbcfd3a975",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "9301bee8-a030-478f-a80c-32379266baa8",
+        "port": "solid"
+      }
+    },
+    {
+      "id": "a3c0c538-8e37-4a43-933d-a39fe67be062",
+      "from": {
+        "node": "9301bee8-a030-478f-a80c-32379266baa8",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "output",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "aeb01017-257a-4dbb-92e8-e3fd7ed3be63",
+      "from": {
+        "node": "f38a2eee-a332-4dac-91c7-15cd19c78f7c",
+        "port": "field"
+      },
+      "to": {
+        "node": "23d0d7b1-4543-4140-b2c4-f35539c253b2",
+        "port": "input"
+      }
+    },
+    {
+      "id": "ee9097f4-c8d1-45c6-9b92-039297f6173d",
+      "from": {
+        "node": "23d0d7b1-4543-4140-b2c4-f35539c253b2",
+        "port": "output"
+      },
+      "to": {
+        "node": "0f4b7500-dec6-4be5-9df7-e3a715e347d5",
+        "port": "gradient"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 601.3331398522292,
+      "y": 676.1800068008373,
+      "zoom": 0.4998733235137248
+    },
+    "selectedOutput": "output",
+    "pinnedPreviews": []
+  }
+}

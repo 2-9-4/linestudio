@@ -263,6 +263,45 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
                          Diagnostic::Severity::Warning)}};
 #endif
   }
+  if (type == "deform/ClipToSolid") {
+    const auto solid = geometry_input(context, "solid");
+    if (!solid) return {{{"geometry", GeometryPtr{}}}, {}};
+    auto result = std::make_shared<Geometry2D>();
+#ifdef SHADE_HAS_CLIPPER2
+    Clipper2Lib::PathsD solid_paths;
+    for (std::size_t path = 0; path < solid->path_count(); ++path) {
+      if (!solid->path_closed(path)) continue;
+      auto points = solid->path_points(path, 64);
+      if (points.size() >= 3) solid_paths.push_back(to_clipper_path(points));
+    }
+    const bool outside = text_input(context, "mode", "inside") == "outside";
+    for (std::size_t source_path = 0;
+         source_path < source->path_count() && !context.cancelled(); ++source_path) {
+      if (!source->path_closed(source_path)) continue;
+      auto points = source->path_points(source_path, 64);
+      if (points.size() < 3) continue;
+      const Clipper2Lib::PathsD subject_paths{to_clipper_path(points)};
+      const auto clipped = outside
+          ? Clipper2Lib::Difference(subject_paths, solid_paths,
+                                    Clipper2Lib::FillRule::NonZero, 4)
+          : Clipper2Lib::Intersect(subject_paths, solid_paths,
+                                   Clipper2Lib::FillRule::NonZero, 4);
+      const auto& style = source->path_style(source_path);
+      for (const auto& path : clipped) {
+        if (context.cancelled()) break;
+        if (path.size() >= 3)
+          result->add_polyline(from_clipper_path(path), true, style);
+      }
+    }
+#else
+    result->append(*source);
+    return {{{"geometry", std::const_pointer_cast<const Geometry2D>(result)}},
+             {node_error(context.node, "clip.backend",
+                         "Clip to Solid requires the Clipper2 geometry backend",
+                         Diagnostic::Severity::Warning)}};
+#endif
+    return {{{"geometry", std::const_pointer_cast<const Geometry2D>(result)}}, {}};
+  }
   if (type == "deform/ClipBoundary") {
     const double cx = numeric_input(context, "cx", 450.0), cy = numeric_input(context, "cy", 350.0);
     const double width = numeric_input(context, "width", 900.0), height = numeric_input(context, "height", 700.0);

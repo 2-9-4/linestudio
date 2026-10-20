@@ -11,7 +11,7 @@ function registerVoronoiFractureNode() {
       { name: "height",       type: 0, widgetType: "number", default: 700,      options: { min: 10, max: 4000, step: 10 } },
       { name: "margin",       type: 0, widgetType: "number", default: 30,       options: { min: 0, max: 500, step: 1 } },
       { name: "cells",        type: 0, widgetType: "number", default: 200,      options: { min: 1, max: 2000, step: 1 } },
-      { name: "min_dist",     type: 0, widgetType: "number", default: 14,       options: { min: 1, max: 200, step: 1 } },
+      { name: "min_dist",     type: 0, widgetType: "number", default: 14,       options: { min: 0.01, max: 200, step: 0.1 } },
       { name: "max_dist",     type: 0, widgetType: "number", default: 52,       options: { min: 1, max: 400, step: 1 } },
       { name: "seed",         type: 0, widgetType: "number", default: 42,       options: { min: 0, max: 99999, step: 1 } },
       { name: "stroke",       type: 0, widgetType: "string", default: "#000000" },

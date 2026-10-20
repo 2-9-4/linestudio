@@ -102,6 +102,106 @@
     "category": "generate",
     "inputs": [
       {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "radius",
+        "label": "radius",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "fill",
+        "label": "fill",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      },
+      {
+        "default": 100,
+        "key": "radius",
+        "kind": "float",
+        "label": "radius",
+        "minimum": 0.1,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "fill",
+        "kind": "color",
+        "label": "fill",
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Solid Circle",
+    "type": "generate/Circle",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
         "key": "override_size",
         "label": "override size",
         "optional": true,
@@ -1556,8 +1656,8 @@
         "key": "min_dist",
         "kind": "float",
         "label": "min dist",
-        "minimum": 0.1,
-        "step": 1.0
+        "minimum": 0.01,
+        "step": 0.1
       },
       {
         "default": 80,
@@ -2826,6 +2926,89 @@
     "category": "gradient",
     "inputs": [
       {
+        "key": "input",
+        "label": "input",
+        "optional": false,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "threshold",
+        "label": "threshold",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "resolution",
+        "label": "resolution",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0.5,
+        "key": "threshold",
+        "kind": "float",
+        "label": "threshold",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 256,
+        "key": "resolution",
+        "kind": "integer",
+        "label": "resolution",
+        "maximum": 1024.0,
+        "minimum": 16.0,
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 1,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Find Contours",
+    "type": "gradient/Contours",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
         "key": "field",
         "label": "field",
         "optional": false,
@@ -3193,6 +3376,55 @@
     "sink": false,
     "title": "Clip Boundary",
     "type": "deform/ClipBoundary",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "solid",
+        "label": "solid",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "optional": true,
+        "type": "String"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "choices": [
+          "inside",
+          "outside"
+        ],
+        "default": "inside",
+        "key": "mode",
+        "kind": "choice",
+        "label": "mode",
+        "step": 1.0
+      }
+    ],
+    "shardable": true,
+    "sink": false,
+    "title": "Clip to Solid",
+    "type": "deform/ClipToSolid",
     "version": 1
   },
   {

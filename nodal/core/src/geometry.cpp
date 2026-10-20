@@ -218,10 +218,75 @@ std::vector<std::array<double, 2>> Geometry2D::path_points(
       }
       current = target;
     } else if (command == PathCommand::ArcTo) {
-      // Preserve arcs in storage; use a linear endpoint approximation for
-      // polygon-only algorithms until a node explicitly flattens them.
-      current = {coordinates[coord + 5], coordinates[coord + 6]};
-      result.push_back(current);
+      const double rx_input = std::abs(coordinates[coord]);
+      const double ry_input = std::abs(coordinates[coord + 1]);
+      const double rotation = coordinates[coord + 2] * kPi / 180.0;
+      const bool large_arc = coordinates[coord + 3] != 0.0;
+      const bool sweep = coordinates[coord + 4] != 0.0;
+      const std::array<double, 2> target{coordinates[coord + 5],
+                                         coordinates[coord + 6]};
+      if (rx_input <= 1e-12 || ry_input <= 1e-12 ||
+          (std::abs(current[0] - target[0]) <= 1e-12 &&
+           std::abs(current[1] - target[1]) <= 1e-12)) {
+        current = target;
+        result.push_back(current);
+        coord += coordinate_count(command);
+        continue;
+      }
+
+      const double cos_rotation = std::cos(rotation);
+      const double sin_rotation = std::sin(rotation);
+      const double half_dx = (current[0] - target[0]) * 0.5;
+      const double half_dy = (current[1] - target[1]) * 0.5;
+      const double x_prime = cos_rotation * half_dx + sin_rotation * half_dy;
+      const double y_prime = -sin_rotation * half_dx + cos_rotation * half_dy;
+      double rx = rx_input;
+      double ry = ry_input;
+      const double radii_scale = x_prime * x_prime / (rx * rx) +
+                                 y_prime * y_prime / (ry * ry);
+      if (radii_scale > 1.0) {
+        const double scale = std::sqrt(radii_scale);
+        rx *= scale;
+        ry *= scale;
+      }
+      const double rx2 = rx * rx;
+      const double ry2 = ry * ry;
+      const double xp2 = x_prime * x_prime;
+      const double yp2 = y_prime * y_prime;
+      const double denominator = rx2 * yp2 + ry2 * xp2;
+      const double numerator = std::max(0.0, rx2 * ry2 - denominator);
+      const double sign = large_arc == sweep ? -1.0 : 1.0;
+      const double coefficient = denominator > 1e-24
+          ? sign * std::sqrt(numerator / denominator) : 0.0;
+      const double center_x_prime = coefficient * rx * y_prime / ry;
+      const double center_y_prime = -coefficient * ry * x_prime / rx;
+      const double center_x = cos_rotation * center_x_prime -
+                              sin_rotation * center_y_prime +
+                              (current[0] + target[0]) * 0.5;
+      const double center_y = sin_rotation * center_x_prime +
+                              cos_rotation * center_y_prime +
+                              (current[1] + target[1]) * 0.5;
+      const double ux = (x_prime - center_x_prime) / rx;
+      const double uy = (y_prime - center_y_prime) / ry;
+      const double vx = (-x_prime - center_x_prime) / rx;
+      const double vy = (-y_prime - center_y_prime) / ry;
+      const double start_angle = std::atan2(uy, ux);
+      double delta_angle = std::atan2(ux * vy - uy * vx,
+                                      ux * vx + uy * vy);
+      if (!sweep && delta_angle > 0.0) delta_angle -= 2.0 * kPi;
+      if (sweep && delta_angle < 0.0) delta_angle += 2.0 * kPi;
+      const auto steps = std::max<std::size_t>(
+          1, static_cast<std::size_t>(std::ceil(
+                 curve_steps * std::abs(delta_angle) / (2.0 * kPi))));
+      for (std::size_t step = 1; step <= steps; ++step) {
+        const double angle = start_angle +
+            delta_angle * static_cast<double>(step) / static_cast<double>(steps);
+        const double x = rx * std::cos(angle);
+        const double y = ry * std::sin(angle);
+        result.push_back({center_x + cos_rotation * x - sin_rotation * y,
+                          center_y + sin_rotation * x + cos_rotation * y});
+      }
+      current = target;
     }
     coord += coordinate_count(command);
   }
