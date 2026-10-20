@@ -69,3 +69,10 @@ overlay the black network. The output canvas is 1000 × 1000 to fit the circle.
 Change seed count, seed band, density, travel budget, target, or trail color
 independently. The walking field is separate from the field controlling cell
 sizes, so changing motion does not change the artwork's geometry.
+
+The Clip to Solid node uses `operation: remove` with `mode: outside`: cells
+that overlap the pupil are discarded whole, leaving the surviving network
+edges intact. Its default `operation: clip` preserves existing saved flows.
+For `mode: inside`, Remove keeps only paths fully inside the solid. For
+`mode: outside`, it keeps only paths with no area overlapping the solid.
+Surviving closed paths retain their original commands and styles.

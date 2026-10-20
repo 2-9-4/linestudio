@@ -268,7 +268,8 @@ NodeCatalog::NodeCatalog() {
        p("mode", PK::Choice, "\"clip\"", {}, {}, 1.0, {"clip", "remove"})},
       {port("geometry", VT::Geometry2D)}, {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("deform/ClipToSolid", "Clip to Solid",
-      {p("mode", PK::Choice, "\"inside\"", {}, {}, 1.0, {"inside", "outside"})},
+      {p("mode", PK::Choice, "\"inside\"", {}, {}, 1.0, {"inside", "outside"}),
+       p("operation", PK::Choice, "\"clip\"", {}, {}, 1.0, {"clip", "remove"})},
       {port("geometry", VT::Geometry2D), port("solid", VT::Geometry2D)},
       {port("geometry", VT::Geometry2D)}, false, true));
   nodes_.push_back(n("deform/Offset", "Offset",

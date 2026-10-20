@@ -275,12 +275,39 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
       if (points.size() >= 3) solid_paths.push_back(to_clipper_path(points));
     }
     const bool outside = text_input(context, "mode", "inside") == "outside";
+    const bool remove = text_input(context, "operation", "clip") == "remove";
+    result->shape = source->shape;
     for (std::size_t source_path = 0;
          source_path < source->path_count() && !context.cancelled(); ++source_path) {
       if (!source->path_closed(source_path)) continue;
       auto points = source->path_points(source_path, 64);
       if (points.size() < 3) continue;
       const Clipper2Lib::PathsD subject_paths{to_clipper_path(points)};
+      if (remove) {
+        // Reject paths with any area on the unwanted side, including a solid
+        // enclosed by a subject polygon with no vertices inside the solid.
+        const auto rejected = outside
+            ? Clipper2Lib::Intersect(subject_paths, solid_paths,
+                                      Clipper2Lib::FillRule::NonZero, 4)
+            : Clipper2Lib::Difference(subject_paths, solid_paths,
+                                       Clipper2Lib::FillRule::NonZero, 4);
+        if (rejected.empty()) {
+          // Keep original commands, coordinates, and style exactly (curves too).
+          const auto command_begin = source->path_command_offsets[source_path];
+          const auto command_end = source->path_command_offsets[source_path + 1];
+          const auto coordinate_begin = source->path_coordinate_offsets[source_path];
+          const auto coordinate_end = source->path_coordinate_offsets[source_path + 1];
+          result->commands.insert(result->commands.end(),
+              source->commands.begin() + command_begin, source->commands.begin() + command_end);
+          result->coordinates.insert(result->coordinates.end(),
+              source->coordinates.begin() + coordinate_begin, source->coordinates.begin() + coordinate_end);
+          result->path_command_offsets.push_back(static_cast<std::uint32_t>(result->commands.size()));
+          result->path_coordinate_offsets.push_back(static_cast<std::uint32_t>(result->coordinates.size()));
+          result->path_style_ids.push_back(static_cast<std::uint32_t>(result->styles.size()));
+          result->styles.push_back(source->path_style(source_path));
+        }
+        continue;
+      }
       const auto clipped = outside
           ? Clipper2Lib::Difference(subject_paths, solid_paths,
                                     Clipper2Lib::FillRule::NonZero, 4)

@@ -662,6 +662,46 @@ void png_shape_inheritance_test() {
   check(123, 456, 6, 12);
 }
 
+void clip_to_solid_remove_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  auto solid = std::make_shared<shade::Geometry2D>();
+  solid->add_polyline({{0, 0}, {10, 0}, {10, 10}, {0, 10}}, true, {});
+  auto source = std::make_shared<shade::Geometry2D>();
+  shade::PathStyle style;
+  style.stroke = shade::ColorRGBA::parse("#123456");
+  style.stroke_width = 2.5;
+  source->add_polyline({{2, 2}, {4, 2}, {4, 4}, {2, 4}}, true, style); // inside
+  source->add_polyline({{8, 2}, {12, 2}, {12, 4}, {8, 4}}, true, style); // crossing
+  source->add_polyline({{20, 2}, {22, 2}, {22, 4}, {20, 4}}, true, style); // outside
+  source->add_polyline({{-2, -2}, {12, -2}, {12, 12}, {-2, 12}}, true, style); // encloses mask
+  shade::InputMap inputs{{"geometry", shade::GeometryPtr(source)}, {"solid", shade::GeometryPtr(solid)}};
+  const auto run = [&](const std::string& mode, bool remove) {
+    const auto result = shade::execute_node({node("clip", "deform/ClipToSolid",
+        {{"mode", mode}, {"operation", remove ? "remove" : "clip"}}), inputs, render, cancellation});
+    require(result.diagnostics.empty(), "Clip to Solid failed");
+    return std::get<shade::GeometryPtr>(result.outputs.at("geometry"));
+  };
+  const auto inside = run("inside", true);
+  require(inside->path_count() == 1 && inside->path_points(0) == source->path_points(0),
+          "remove inside must keep only fully contained paths");
+  const auto outside = run("outside", true);
+  require(outside->path_count() == 1 && outside->path_points(0) == source->path_points(2),
+          "remove outside must reject crossing and enclosing paths");
+  require(outside->path_style(0) == style, "remove changed surviving path style");
+  require(run("inside", false)->path_count() == 3, "existing inside clipping changed");
+  require(run("outside", false)->path_count() > 1, "existing outside clipping changed");
+  const shade::InputMap no_inputs;
+  const auto circle_result = shade::execute_node({node("circle", "generate/Circle",
+      {{"cx", 30}, {"cy", 30}, {"radius", 2}}), no_inputs, render, cancellation});
+  const auto circle = std::get<shade::GeometryPtr>(circle_result.outputs.at("geometry"));
+  inputs["geometry"] = circle;
+  const auto kept_circle = run("outside", true);
+  require(kept_circle->commands == circle->commands && kept_circle->coordinates == circle->coordinates,
+          "remove flattened surviving curve commands");
+}
+
 void particle_walk_test() {
   std::atomic<std::uint64_t> cancellation{0};
   shade::RenderContext render;
@@ -796,6 +836,7 @@ int main() try {
   field_and_mesh_parity_test();
   png_color_channels_test();
   png_shape_inheritance_test();
+  clip_to_solid_remove_test();
   particle_walk_test();
   seeded_stability_test();
   std::cout << "all shade core tests passed\n";

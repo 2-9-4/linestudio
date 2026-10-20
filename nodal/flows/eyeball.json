@@ -160,7 +160,8 @@
         "y": 40.63401730667974
       },
       "parameters": {
-        "mode": "outside"
+        "mode": "outside",
+        "operation": "remove"
       }
     },
     {

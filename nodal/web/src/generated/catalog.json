@@ -3695,6 +3695,12 @@
         "label": "mode",
         "optional": true,
         "type": "String"
+      },
+      {
+        "key": "operation",
+        "label": "operation",
+        "optional": true,
+        "type": "String"
       }
     ],
     "outputs": [
@@ -3715,6 +3721,17 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
+        "step": 1.0
+      },
+      {
+        "choices": [
+          "clip",
+          "remove"
+        ],
+        "default": "clip",
+        "key": "operation",
+        "kind": "choice",
+        "label": "operation",
         "step": 1.0
       }
     ],
