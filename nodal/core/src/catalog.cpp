@@ -161,6 +161,7 @@ NodeCatalog::NodeCatalog() {
        port("density", VT::ScalarField2D, true)}, {port("particles", VT::Geometry2D)}));
   nodes_.push_back(n("particle/GradientWalk", "Gradient Walk",
       {p("mode", PK::Choice, "\"route\"", {}, {}, 1.0, {"route", "descent"}),
+       p("stochastic", PK::Boolean, "false"), p("seed", PK::Integer, "42"),
        p("target", PK::Float, "0.05", {}, {}, 0.01),
        p("uphill_penalty", PK::Float, "20", 0.0),
        p("max_steps", PK::Integer, "10000", 1.0, 100000.0),

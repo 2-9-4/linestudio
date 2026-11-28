@@ -46,6 +46,14 @@ vertices. This suits the shared cell boundaries in Voronoi artwork.
 - `descent` chooses the steepest downhill adjacent edge, stopping at local
   minima or plateaus. It never takes uphill detours.
 
+Enable `stochastic` in network `descent` mode to sample among downhill edges
+instead of always taking the steepest. An edge's weight is its field decrease
+divided by its length, so an edge with twice the downhill slope gets twice the
+chance. Uphill and flat edges are excluded. `seed` selects a repeatable walk;
+each particle has an independent random stream so changing progress or the
+number of particles preserves existing trail prefixes. The toggle defaults
+to off and applies to network descent; routing and free descent are unchanged.
+
 Without `network`, both modes use numerical gradient descent with backtracking
 and `step_size` as the maximum step distance. Flat gradients stop motion. Free
 walks have no canvas boundary constraint; fields determine their behavior.

@@ -155,6 +155,8 @@ NodeResult execute_particle_node(const NodeExecutionContext& context) {
   const int max_steps = std::clamp(integer_input(context, "max_steps", 10000), 1, 100000);
   const double step_size = std::max(0.001, numeric_input(context, "step_size", 2));
   const bool route = text_input(context, "mode", "route") == "route";
+  const bool stochastic = bool_input(context, "stochastic", false);
+  const auto walk_seed = static_cast<std::uint32_t>(integer_input(context, "seed", 42));
   std::optional<ParticleNetwork> network;
   std::vector<double> tones, costs;
   std::vector<std::size_t> next;
@@ -210,6 +212,9 @@ NodeResult execute_particle_node(const NodeExecutionContext& context) {
       p = network->points[current];
       if (route && !std::isfinite(costs[current])) ++unreachable;
     }
+    // Independent random streams keep earlier walks and animation prefixes
+    // stable when another particle takes more steps or the length limit changes.
+    auto random = seeded_hash(walk_seed ^ seeded_hash(static_cast<std::uint32_t>(seed)));
     std::vector<Point> path{p};
     double remaining = budget;
     for (int step = 0; step < max_steps && remaining > kEpsilon; ++step) {
@@ -227,6 +232,24 @@ NodeResult execute_particle_node(const NodeExecutionContext& context) {
             const double slope = (tones[neighbor] - value) / length;
             if (std::isfinite(slope) && slope < best_slope - kEpsilon) {
               chosen = neighbor; best_slope = slope;
+            }
+          }
+          if (stochastic && chosen != network->points.size()) {
+            // Each downhill edge gets probability proportional to its descent
+            // per unit length. Normalize by the steepest slope for stability.
+            const auto weight = [&](std::size_t neighbor, double length) {
+              const double slope = (tones[neighbor] - value) / length;
+              return std::isfinite(slope) && slope < -kEpsilon ? slope / best_slope : 0.0;
+            };
+            double total = 0.0;
+            for (const auto& [neighbor, length] : network->edges[current])
+              total += weight(neighbor, length);
+            double draw = legacy_mulberry32(random) * total;
+            for (const auto& [neighbor, length] : network->edges[current]) {
+              const double chance = weight(neighbor, length);
+              if (chance <= 0.0) continue;
+              if (draw < chance) { chosen = neighbor; break; }
+              draw -= chance;
             }
           }
         }

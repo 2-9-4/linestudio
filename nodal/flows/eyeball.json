@@ -7,15 +7,15 @@
       "type": "svg/SVGOutput",
       "typeVersion": 1,
       "position": {
-        "x": 1610.5287883398091,
-        "y": 118.30452487303535
+        "x": 1503.988435552394,
+        "y": 363.3473362840901
       },
       "parameters": {
         "file_name": "output",
         "width": 1000,
         "height": 1000,
-        "background_color": "#f6f2e8",
-        "background": false,
+        "background_color": "#000000",
+        "background": true,
         "override_size": true
       }
     },
@@ -161,7 +161,7 @@
       },
       "parameters": {
         "mode": "outside",
-        "operation": "remove"
+        "operation": "clip"
       }
     },
     {
@@ -169,8 +169,8 @@
       "type": "gradient/Gamma",
       "typeVersion": 1,
       "position": {
-        "x": -310.62978102236485,
-        "y": 74.14100316195315
+        "x": -415.7972368303503,
+        "y": 175.58571717142587
       },
       "parameters": {
         "gamma": 3
@@ -276,7 +276,7 @@
         "width": 1000,
         "height": 1000,
         "margin": 400,
-        "cells": 100000,
+        "cells": 1000,
         "min_dist": 0.01,
         "max_dist": 0.1,
         "seed": 42,
@@ -319,7 +319,8 @@
         "y": 1539.8471195897475
       },
       "parameters": {
-        "mode": "inside"
+        "mode": "inside",
+        "operation": "clip"
       }
     },
     {
@@ -327,11 +328,12 @@
       "type": "deform/ClipToSolid",
       "typeVersion": 1,
       "position": {
-        "x": 1303.4869055946315,
-        "y": 1232.648794908224
+        "x": 1296.6644379277711,
+        "y": 1217.6393660411313
       },
       "parameters": {
-        "mode": "outside"
+        "mode": "outside",
+        "operation": "remove"
       }
     },
     {
@@ -642,9 +644,9 @@
   ],
   "ui": {
     "viewport": {
-      "x": 558.6402803605245,
-      "y": 339.1868473008634,
-      "zoom": 0.28158344904170146
+      "x": 71.90428177432307,
+      "y": 274.0963984683004,
+      "zoom": 0.4590018417804669
     },
     "selectedOutput": "output",
     "pinnedPreviews": []

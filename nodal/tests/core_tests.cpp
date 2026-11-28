@@ -702,6 +702,62 @@ void clip_to_solid_remove_test() {
           "remove flattened surviving curve commands");
 }
 
+void stochastic_particle_walk_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  auto network = std::make_shared<shade::Geometry2D>();
+  network->add_polyline({{0, 100}, {0, 99}}, false, {}); // slope -0.005
+  network->add_polyline({{0, 100}, {std::sqrt(8.0), 99}}, false, {}); // slope -0.005/3
+  network->add_polyline({{0, 100}, {0, 101}}, false, {}); // uphill
+  network->add_polyline({{0, 100}, {-1, 100}}, false, {}); // flat
+  auto seeds = std::make_shared<shade::Geometry2D>();
+  for (int i = 0; i < 4096; ++i) seeds->add_polyline({{0, 100}}, false, {});
+  auto field = std::make_shared<shade::ScalarField2D>();
+  shade::FieldInstruction linear;
+  linear.opcode = shade::FieldOpcode::LinearY;
+  linear.args[1] = 200;
+  field->instructions.push_back(linear); field->root = 0;
+  const shade::InputMap inputs{{"particles", shade::GeometryPtr(seeds)},
+      {"network", shade::GeometryPtr(network)}, {"gradient", shade::FieldPtr(field)}};
+  const auto run = [&](shade::Json parameters) {
+    parameters["mode"] = "descent";
+    parameters["max_steps"] = 1;
+    parameters["max_length"] = 10;
+    const auto result = shade::execute_node({node("walk", "particle/GradientWalk", parameters),
+        inputs, render, cancellation});
+    require(result.diagnostics.empty(), "stochastic walker emitted diagnostics");
+    return std::get<shade::GeometryPtr>(result.outputs.at("geometry"));
+  };
+  const auto deterministic = run({});
+  for (std::size_t i = 0; i < deterministic->path_count(); ++i)
+    require(deterministic->path_points(i).back() == std::array<double, 2>{0, 99},
+            "default descent no longer chooses steepest edge");
+  const auto random = run({{"stochastic", true}, {"seed", 17}});
+  require(random->path_count() == seeds->path_count(), "stochastic walk lost particles");
+  std::size_t best = 0, other = 0;
+  for (std::size_t i = 0; i < random->path_count(); ++i) {
+    const auto endpoint = random->path_points(i).back();
+    if (endpoint == std::array<double, 2>{0, 99}) ++best;
+    else if (endpoint == std::array<double, 2>{std::sqrt(8.0), 99}) ++other;
+    else require(false, "stochastic descent chose a flat or uphill edge");
+  }
+  const double fraction = static_cast<double>(best) / random->path_count();
+  require(other > 0 && fraction > .72 && fraction < .78,
+          "stochastic choices do not follow expected 3:1 downhill slope weights");
+  require(run({{"stochastic", true}, {"seed", 17}})->coordinates == random->coordinates,
+          "stochastic walks must repeat with the same seed");
+  require(run({{"stochastic", true}, {"seed", 18}})->coordinates != random->coordinates,
+          "stochastic walk seed did not change choices");
+  const auto partial = run({{"stochastic", true}, {"seed", 17}, {"progress", .05}});
+  for (std::size_t i = 0; i < random->path_count(); ++i) {
+    const auto full_endpoint = random->path_points(i).back();
+    const auto partial_endpoint = partial->path_points(i).back();
+    require((full_endpoint[0] == 0) == (partial_endpoint[0] == 0),
+            "changing progress changed stochastic branch choice");
+  }
+}
+
 void particle_walk_test() {
   std::atomic<std::uint64_t> cancellation{0};
   shade::RenderContext render;
@@ -837,6 +893,7 @@ int main() try {
   png_color_channels_test();
   png_shape_inheritance_test();
   clip_to_solid_remove_test();
+  stochastic_particle_walk_test();
   particle_walk_test();
   seeded_stability_test();
   std::cout << "all shade core tests passed\n";

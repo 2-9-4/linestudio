@@ -1867,6 +1867,18 @@
         "type": "String"
       },
       {
+        "key": "stochastic",
+        "label": "stochastic",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
         "key": "target",
         "label": "target",
         "optional": true,
@@ -1927,6 +1939,20 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
+        "step": 1.0
+      },
+      {
+        "default": false,
+        "key": "stochastic",
+        "kind": "boolean",
+        "label": "stochastic",
+        "step": 1.0
+      },
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
         "step": 1.0
       },
       {
