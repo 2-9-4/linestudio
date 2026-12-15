@@ -126,6 +126,45 @@ void surface_stroke_mesh_test() {
   require(std::abs(chord - 2.0) < 0.002, "physical width compensation incorrect");
 }
 
+void staggered_surface_preview_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto mesh = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/FrustumSurface", {{"radius_start", 60.0}, {"radius_end", 50.0},
+           {"domain_width", 120.0}, {"domain_height", 40.0}, {"columns", 6}, {"rows", 4},
+           {"grid_pattern", "staggered_triangles"}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  require(mesh->positions.size() == 6*5*3 && mesh->indices.size() == 6*4*6,
+          "staggered mesh topology count incorrect");
+  const auto expected = mesh->surface->position(10, 10);
+  for (int i = 0; i < 3; ++i)
+    require(std::abs(mesh->positions[18+i] - expected[i]) < 1e-5,
+            "odd row not shifted by half a cell");
+  require(mesh->indices[0] == 0 && mesh->indices[1] == 1 && mesh->indices[2] == 6,
+          "even row triangle connectivity incorrect");
+  const auto grid = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("grid", "3d/SurfaceGrid"), {{"surface", mesh}}, render, cancellation}).outputs.at("geometry"));
+  require(grid->path_count() == 5 + 2*6*4, "staggered grid edge count incorrect");
+  const auto diagonal = grid->path_points(5);
+  require(diagonal[0][0] == 0 && diagonal[1][0] == -10,
+          "staggered seam edge lost its unwrapped coordinate");
+  const auto wrapped = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("wrap", "deform/SurfaceWrap"), {{"surface", mesh}, {"geometry", grid}},
+      render, cancellation}).outputs.at("geometry"));
+  const auto with_surface = shade::execute_node({
+      node("output", "svg/SVGOutput", {{"width", 120.0}, {"height", 40.0}}),
+      {{"surface", mesh}, {"geometry", wrapped}}, render, cancellation});
+  const auto preview = std::get<shade::ArtifactPtr>(with_surface.outputs.at("preview"));
+  require(preview->preview_surface && preview->preview_surface->radius_end == 50.0,
+          "SVG preview lost surface dimensions");
+  const auto plain = std::get<shade::ArtifactPtr>(shade::execute_node({
+      node("output", "svg/SVGOutput", {{"width", 120.0}, {"height", 40.0}}),
+      {{"geometry", wrapped}}, render, cancellation}).outputs.at("preview"));
+  require(!plain->preview_surface && plain->bytes == preview->bytes,
+          "surface preview changed exported SVG bytes");
+}
+
 void surface_moire_test() {
   std::atomic<std::uint64_t> cancellation{0};
   shade::RenderContext render;
@@ -1062,6 +1101,7 @@ int main() try {
   catalog_test();
   surface_moire_test();
   surface_stroke_mesh_test();
+  staggered_surface_preview_test();
   all_nodes_dispatch_test();
   graph_validation_test();
   incremental_runtime_test();

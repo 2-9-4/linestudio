@@ -44,12 +44,18 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
       return {{}, {node_error(context.node, "surface.dimensions", "Surface dimensions must be finite and positive")}};
     s.columns = std::clamp(integer_input(context, "columns", 120), 3, 500);
     s.rows = std::clamp(integer_input(context, "rows", 80), 1, 500);
+    s.grid_pattern = text_input(context, "grid_pattern", "grid");
+    if (s.grid_pattern != "grid" && s.grid_pattern != "triangles" &&
+        s.grid_pattern != "staggered_triangles")
+      return {{}, {node_error(context.node, "surface.pattern", "Unknown surface grid pattern")}};
+    const bool staggered = s.grid_pattern == "staggered_triangles";
     auto mesh = std::make_shared<Mesh3D>();
     mesh->surface = s;
     mesh->materials.push_back(color_input(context, "color", "#808080"));
     for (int j = 0; j <= s.rows && !context.cancelled(); ++j) {
       for (int i = 0; i < s.columns; ++i) {
-        const auto p = s.position(s.width * i / s.columns, s.height * j / s.rows);
+        const double shift = staggered && j % 2 ? 0.5 : 0.0;
+        const auto p = s.position(s.width * (i + shift) / s.columns, s.height * j / s.rows);
         for (double v : p) mesh->positions.push_back(static_cast<float>(v));
       }
     }
@@ -58,7 +64,10 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
         const auto a = static_cast<std::uint32_t>(j * s.columns + i);
         const auto b = static_cast<std::uint32_t>(j * s.columns + (i + 1) % s.columns);
         const auto c = a + s.columns, e = b + s.columns;
-        mesh->indices.insert(mesh->indices.end(), {a, b, e, a, e, c});
+        if (staggered && j % 2 == 0)
+          mesh->indices.insert(mesh->indices.end(), {a, b, c, b, e, c});
+        else
+          mesh->indices.insert(mesh->indices.end(), {a, b, e, a, e, c});
         mesh->material_ids.insert(mesh->material_ids.end(), {0, 0});
       }
     }
@@ -74,7 +83,8 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
     const int cols = std::clamp(integer_input(context, "columns", 0), 0, 500);
     const int rows = std::clamp(integer_input(context, "rows", 0), 0, 500);
     const int nx = cols == 0 ? s.columns : cols, ny = rows == 0 ? s.rows : rows;
-    const auto mode = text_input(context, "pattern", "grid");
+    auto mode = text_input(context, "pattern", "surface");
+    if (mode == "surface") mode = s.grid_pattern;
     auto geometry = std::make_shared<Geometry2D>();
     geometry->shape = CanvasShape{s.width, s.height};
     const auto style = basic_style(context);
@@ -82,9 +92,23 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
     if (mode != "vertical")
       for (int j = 0; j <= ny && !context.cancelled(); ++j)
         geometry->add_polyline({{0.0, j * dy}, {s.width, j * dy}}, false, style);
-    if (mode != "horizontal")
+    if (mode != "horizontal" && mode != "staggered_triangles")
       for (int i = 0; i < nx && !context.cancelled(); ++i)
         geometry->add_polyline({{i * dx, 0.0}, {i * dx, s.height}}, false, style);
+    if (mode == "staggered_triangles") {
+      // Adjacent rings are shifted by half a cell; every lower vertex
+      // connects to both nearest upper vertices. Leave seam-crossing
+      // edges unwrapped for deformation, then Surface Wrap X splits them.
+      for (int j = 0; j < ny && !context.cancelled(); ++j) {
+        const double shift = j % 2 ? 0.5 : 0.0;
+        for (int i = 0; i < nx; ++i) {
+          const double x = (i + shift) * dx;
+          const double y = j * dy;
+          geometry->add_polyline({{x, y}, {x - 0.5 * dx, y + dy}}, false, style);
+          geometry->add_polyline({{x, y}, {x + 0.5 * dx, y + dy}}, false, style);
+        }
+      }
+    }
     if (mode == "triangles")
       for (int j = 0; j < ny && !context.cancelled(); ++j)
         for (int i = 0; i < nx; ++i)

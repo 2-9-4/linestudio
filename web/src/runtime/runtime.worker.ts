@@ -62,10 +62,15 @@ async function loadModule(): Promise<EmscriptenModule> {
     try {
       if (!module._shade_command(runtimeHandle, request))
         throw new Error('Could not read runtime catalog');
-      const event = readEvent(module) as { catalog?: { type: string; version: number }[] };
-      const signature = (nodes: { type: string; version: number }[]) =>
-        nodes.map((node) => `${node.type}@${node.version}`).sort().join('\n');
-      if (!event.catalog || signature(event.catalog) !== signature(editorCatalog))
+      const event = readEvent(module) as { catalog?: unknown[] };
+      const canonical = (value: unknown): unknown => {
+        if (Array.isArray(value)) return value.map(canonical);
+        if (value !== null && typeof value === 'object')
+          return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))
+            .map(([key, item]) => [key, canonical(item)]));
+        return value;
+      };
+      if (!event.catalog || JSON.stringify(canonical(event.catalog)) !== JSON.stringify(canonical(editorCatalog)))
         throw new Error(`Stale WASM catalog: runtime has ${event.catalog?.length ?? 0} nodes, editor has ${editorCatalog.length}. From the repository root, run bash scripts/rebuild_web.sh, restart Vite and reload.`);
     } catch (error) {
       module._shade_destroy(runtimeHandle);

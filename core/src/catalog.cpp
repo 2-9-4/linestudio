@@ -401,6 +401,7 @@ NodeCatalog::NodeCatalog() {
        p("phase_degrees", PK::Float, "0"),
        p("columns", PK::Integer, "120", 3, 500),
        p("rows", PK::Integer, "80", 1, 500),
+       p("grid_pattern", PK::Choice, "\"grid\"", {}, {}, 1, {"grid", "triangles", "staggered_triangles"}),
        p("color", PK::Color, "\"#808080\"")},
       {},
       {port("mesh", VT::Mesh3D), port("domain_width", VT::Float64), port("domain_height", VT::Float64)}));
@@ -412,13 +413,14 @@ NodeCatalog::NodeCatalog() {
        p("phase_degrees", PK::Float, "0"),
        p("columns", PK::Integer, "120", 3, 500),
        p("rows", PK::Integer, "80", 1, 500),
+       p("grid_pattern", PK::Choice, "\"grid\"", {}, {}, 1, {"grid", "triangles", "staggered_triangles"}),
        p("color", PK::Color, "\"#808080\"")},
       {},
       {port("mesh", VT::Mesh3D), port("domain_width", VT::Float64), port("domain_height", VT::Float64)}));
   nodes_.push_back(n("3d/SurfaceGrid", "Surface Grid / Wireframe",
       {p("columns", PK::Integer, "0", 0, 500),
        p("rows", PK::Integer, "0", 0, 500),
-       p("pattern", PK::Choice, "\"grid\"", {}, {}, 1, {"grid", "horizontal", "vertical", "triangles"}),
+       p("pattern", PK::Choice, "\"surface\"", {}, {}, 1, {"surface", "grid", "horizontal", "vertical", "triangles", "staggered_triangles"}),
        p("stroke", PK::Color, "\"#000000\""),
        p("stroke_width", PK::Float, "0.44", 0, {}, 0.01)},
       {port("surface", VT::Mesh3D)},
@@ -509,7 +511,7 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("svg/SVGOutput", "SVG Output",
       {p("file_name", PK::String, "\"output\""), p("width", PK::Float, "900", 1.0),
        p("height", PK::Float, "700", 1.0), p("background_color", PK::Color, "\"#ffffff\""),
-       p("background", PK::Boolean, "true")}, {port("geometry", VT::Geometry2D)},
+       p("background", PK::Boolean, "true")}, {port("geometry", VT::Geometry2D), port("surface", VT::Mesh3D, true)},
       {port("preview", VT::Artifact), port("artifact", VT::Artifact, true)}, true));
   nodes_.push_back(n("output/GradientPNG", "Gradient PNG Output",
       {p("file_name", PK::String, "\"gradient\""), p("width", PK::Integer, "900", 1.0),

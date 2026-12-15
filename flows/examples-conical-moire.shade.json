@@ -17,7 +17,8 @@
         "domain_width": 0,
         "domain_height": 200,
         "columns": 200,
-        "rows": 100
+        "rows": 100,
+        "grid_pattern": "grid"
       }
     },
     {
@@ -30,7 +31,7 @@
       },
       "parameters": {
         "stroke_width": 0.44,
-        "pattern": "grid"
+        "pattern": "surface"
       }
     },
     {
@@ -615,6 +616,39 @@
       "to": {
         "node": "viewer",
         "port": "mesh"
+      }
+    },
+    {
+      "id": "surface-preview-a-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "surface-preview-b-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "surface-preview-combined-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "combined-output",
+        "port": "surface"
       }
     }
   ],

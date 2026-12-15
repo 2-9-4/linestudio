@@ -11,6 +11,17 @@ NodeResult execute_sink(const NodeExecutionContext& context) {
     artifact->mime_type = "image/svg+xml";
     artifact->file_name = text_input(context, "file_name", "output") + ".svg";
     artifact->bytes.assign(svg.begin(), svg.end());
+    // Surface context is preview metadata only. SVG bytes remain unmodified.
+    const auto surface = input<MeshPtr>(context, "surface");
+    if (surface && *surface && (*surface)->surface) {
+      const auto& s = *(*surface)->surface;
+      if (std::abs(width - s.width) <= 1e-6 * s.width &&
+          std::abs(height - s.height) <= 1e-6 * s.height)
+        artifact->preview_surface = s;
+      else
+        return {{}, {node_error(context.node, "output.surface.dimensions",
+            "SVG output dimensions must match the connected surface domain; connect domain_width and domain_height")}};
+    }
     const auto preview = std::const_pointer_cast<const Artifact>(artifact);
     // The geometry-only preview cannot show SVG-level settings such as the
     // background. Preview the actual serialized SVG so it matches exports.

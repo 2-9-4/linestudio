@@ -18,6 +18,11 @@ describe('generated node catalog', () => {
   it('derives parameter defaults from the C++ catalog', () => {
     expect(defaultParameters('deform/Rotate')).toMatchObject({ angle: 0, cx: 450, cy: 350 });
     expect(catalogByType.get('svg/SVGOutput')?.sink).toBe(true);
+    expect(catalogByType.get('svg/SVGOutput')?.inputs).toContainEqual({
+      key: 'surface', label: 'surface', type: 'Mesh3D', optional: true,
+    });
+    expect(defaultParameters('3d/FrustumSurface')).toMatchObject({ grid_pattern: 'grid' });
+    expect(defaultParameters('3d/SurfaceGrid')).toMatchObject({ pattern: 'surface' });
   });
 
   it('provides defaults for unconnected float inputs, including 3D Perlin time', () => {

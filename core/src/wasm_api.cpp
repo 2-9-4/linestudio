@@ -65,9 +65,16 @@ shade::Json value_json(const shade::Value& value) {
             {"pathStyleIds", (*geometry)->path_style_ids}, {"styles", std::move(styles)}};
   }
   if (const auto* artifact = std::get_if<shade::ArtifactPtr>(&value); artifact && *artifact) {
-    return {{"kind", "artifact"}, {"mimeType", (*artifact)->mime_type},
+    shade::Json result{{"kind", "artifact"}, {"mimeType", (*artifact)->mime_type},
             {"fileName", (*artifact)->file_name},
             {"text", std::string((*artifact)->bytes.begin(), (*artifact)->bytes.end())}};
+    if ((*artifact)->preview_surface) {
+      const auto& s = *(*artifact)->preview_surface;
+      result["surface"] = {{"width", s.width}, {"height", s.height},
+          {"axialLength", s.axial_length}, {"radiusStart", s.radius_start},
+          {"radiusEnd", s.radius_end}};
+    }
+    return result;
   }
   if (const auto* image = std::get_if<shade::ImagePtr>(&value); image && *image) {
     return {{"kind", "image"}, {"width", (*image)->width}, {"height", (*image)->height},

@@ -77,6 +77,7 @@ struct SurfaceDomain {
   double phase_degrees{0.0};
   std::array<double, 3> translation{};
   int columns{120}, rows{80};
+  std::string grid_pattern{"grid"};
 
   [[nodiscard]] double radius(double y) const noexcept;
   [[nodiscard]] std::array<double, 3> position(double x, double y) const noexcept;
@@ -173,6 +174,7 @@ struct Artifact {
   std::string mime_type;
   std::string file_name;
   std::vector<std::uint8_t> bytes;
+  std::optional<SurfaceDomain> preview_surface{};
 };
 
 using GeometryPtr = std::shared_ptr<const Geometry2D>;

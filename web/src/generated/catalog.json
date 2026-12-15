@@ -5423,6 +5423,12 @@
         "type": "Int32"
       },
       {
+        "key": "grid_pattern",
+        "label": "grid pattern",
+        "optional": true,
+        "type": "String"
+      },
+      {
         "key": "color",
         "label": "color",
         "optional": true,
@@ -5516,6 +5522,18 @@
         "step": 1
       },
       {
+        "choices": [
+          "grid",
+          "triangles",
+          "staggered_triangles"
+        ],
+        "default": "grid",
+        "key": "grid_pattern",
+        "kind": "choice",
+        "label": "grid pattern",
+        "step": 1
+      },
+      {
         "default": "#808080",
         "key": "color",
         "kind": "color",
@@ -5573,6 +5591,12 @@
         "label": "rows",
         "optional": true,
         "type": "Int32"
+      },
+      {
+        "key": "grid_pattern",
+        "label": "grid pattern",
+        "optional": true,
+        "type": "String"
       },
       {
         "key": "color",
@@ -5660,6 +5684,18 @@
         "step": 1
       },
       {
+        "choices": [
+          "grid",
+          "triangles",
+          "staggered_triangles"
+        ],
+        "default": "grid",
+        "key": "grid_pattern",
+        "kind": "choice",
+        "label": "grid pattern",
+        "step": 1
+      },
+      {
         "default": "#808080",
         "key": "color",
         "kind": "color",
@@ -5742,12 +5778,14 @@
       },
       {
         "choices": [
+          "surface",
           "grid",
           "horizontal",
           "vertical",
-          "triangles"
+          "triangles",
+          "staggered_triangles"
         ],
-        "default": "grid",
+        "default": "surface",
         "key": "pattern",
         "kind": "choice",
         "label": "pattern",
@@ -7335,6 +7373,12 @@
         "type": "Geometry2D"
       },
       {
+        "key": "surface",
+        "label": "surface",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
         "key": "override_size",
         "label": "override size",
         "optional": true,
@@ -7391,44 +7435,44 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "output",
         "key": "file_name",
         "kind": "string",
         "label": "file name",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": "#ffffff",
         "key": "background_color",
         "kind": "color",
         "label": "background color",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": true,
         "key": "background",
         "kind": "boolean",
         "label": "background",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,

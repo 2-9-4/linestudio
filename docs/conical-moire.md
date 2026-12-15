@@ -84,3 +84,28 @@ For a complete local rebuild from the repository root, use
 `bash scripts/rebuild_web.sh`. Restart Vite afterward. The current
 catalog contains 92 nodes; the runtime now reports a clear mismatch
 if its node types/versions differ from the editor's catalog.
+
+## Grid topology and seam inspection
+
+Frustum Surface and Cylinder Surface now have a grid_pattern setting:
+- grid: orthogonal rings and meridians (mesh faces are still triangles).
+- triangles: adds the mesh diagonal to every rectangular cell.
+- staggered_triangles: shifts alternate rings by half a cell and uses the
+  two neighboring upper vertices, giving a true staggered triangular lattice.
+
+Surface Grid pattern=surface follows the upstream primitive, including its
+resolution (columns/rows=0). Explicit pattern choices remain available for
+independent grids. Staggered diagonals crossing the seam are deliberately
+left unwrapped until Surface Wrap X after deformation. Grid density can
+make the 3D ribbon preview expensive; reduce rows/columns if needed.
+
+Connect the primitive's mesh to SVG Output's optional surface input, and its
+resolved domain_width/domain_height to the SVG width/height. All three SVG
+sinks in conical-moire are wired this way. Choose Taper & repeats in the 2D
+preview to show the real circumference changing with radius, three adjacent
+copies, both marked seam lines, and end diameters/circumferences. Adjacent
+copies are ghosted. This is a circumference-scaled trapezoidal visualization,
+not an exact annular-sector development, and the exported SVG is unchanged.
+
+3D navigation includes drag orbit, right-drag pan, wheel/pinch zoom, fit,
+front/side/top/3/4 presets and explicit zoom buttons. Dragging stops auto-spin.
