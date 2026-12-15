@@ -13,9 +13,9 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
     const double radius = std::max(0.0, numeric_input(context, "radius", 100.0));
     auto circle_style = style;
     circle_style.fill = color_input(context, "fill", "#000000");
-    circle_style.has_fill = true;
+    circle_style.has_fill = bool_input(context, "fill_enabled", true);
     circle_style.stroke_width = numeric_input(context, "stroke_width", 0.0);
-    circle_style.has_stroke = circle_style.stroke_width > 0.0;
+    circle_style.has_stroke = bool_input(context, "stroke_enabled", true) && circle_style.stroke_width > 0.0;
     geometry->styles.push_back(circle_style);
     geometry->commands = {PathCommand::MoveTo, PathCommand::ArcTo,
                           PathCommand::ArcTo, PathCommand::Close};
@@ -26,6 +26,20 @@ NodeResult execute_generator(const NodeExecutionContext& context) {
     geometry->path_command_offsets.push_back(4);
     geometry->path_coordinate_offsets.push_back(16);
     geometry->path_style_ids.push_back(0);
+  } else if (type == "generate/SolidRectangle") {
+    const double cx = numeric_input(context, "cx", 450.0);
+    const double cy = numeric_input(context, "cy", 350.0);
+    const double half_width = std::max(0.0, numeric_input(context, "width", 200.0)) * 0.5;
+    const double half_height = std::max(0.0, numeric_input(context, "height", 200.0)) * 0.5;
+    auto rectangle_style = style;
+    rectangle_style.fill = color_input(context, "fill", "#000000");
+    rectangle_style.has_fill = bool_input(context, "fill_enabled", true);
+    rectangle_style.stroke_width = numeric_input(context, "stroke_width", 0.0);
+    rectangle_style.has_stroke = bool_input(context, "stroke_enabled", true) && rectangle_style.stroke_width > 0.0;
+    geometry->add_polyline({{cx - half_width, cy - half_height},
+                            {cx + half_width, cy - half_height},
+                            {cx + half_width, cy + half_height},
+                            {cx - half_width, cy + half_height}}, true, rectangle_style);
   } else if (type == "generate/SquareGrid") {
     const double width = numeric_input(context, "width", 900.0);
     const double height = numeric_input(context, "height", 700.0);

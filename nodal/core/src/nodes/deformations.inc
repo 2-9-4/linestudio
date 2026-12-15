@@ -389,11 +389,60 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
     for (std::size_t path = 0; path < source->path_count(); ++path) {
       if (context.cancelled()) break;
       auto points = source->path_points(path);
-      if (points.size() < 3) continue;
+      const bool closed = source->path_closed(path);
+      if (points.size() < (closed ? 3u : 2u)) continue;
       const bool fully_inside = std::all_of(points.begin(), points.end(), point_inside);
       if (remove) {
         if (fully_inside)
           result->add_polyline(points, source->path_closed(path), source->path_style(path));
+        continue;
+      }
+      if (!closed) {
+        std::vector<Point> fragment;
+        const auto flush = [&]() {
+          if (fragment.size() >= 2)
+            result->add_polyline(fragment, false, source->path_style(path));
+          fragment.clear();
+        };
+        for (std::size_t i = 1; i < points.size() && !context.cancelled(); ++i) {
+          const auto& a = points[i - 1];
+          const auto& b = points[i];
+          const double dx = b[0] - a[0], dy = b[1] - a[1];
+          double lo = 0.0, hi = 1.0;
+          if (ellipse) {
+            const double x = (a[0] - cx) / rx, y = (a[1] - cy) / ry;
+            const double vx = dx / rx, vy = dy / ry;
+            const double qa = vx * vx + vy * vy;
+            const double qb = 2.0 * (x * vx + y * vy);
+            const double qc = x * x + y * y - 1.0;
+            const double disc = qb * qb - 4.0 * qa * qc;
+            if (qa <= kEpsilon) { if (qc > 0.0) hi = -1.0; }
+            else if (disc < 0.0) hi = -1.0;
+            else {
+              const double root = std::sqrt(disc);
+              lo = std::max(lo, (-qb - root) / (2.0 * qa));
+              hi = std::min(hi, (-qb + root) / (2.0 * qa));
+            }
+          } else {
+            const auto bound = [&](double p, double q) {
+              if (std::abs(p) <= kEpsilon) { if (q < 0.0) hi = -1.0; }
+              else if (p < 0.0) lo = std::max(lo, q / p);
+              else hi = std::min(hi, q / p);
+            };
+            bound(-dx, a[0] - left); bound(dx, right - a[0]);
+            bound(-dy, a[1] - top); bound(dy, bottom - a[1]);
+          }
+          if (hi - lo <= kEpsilon) { flush(); continue; }
+          const Point start{a[0] + lo * dx, a[1] + lo * dy};
+          const Point end{a[0] + hi * dx, a[1] + hi * dy};
+          if (fragment.empty()) fragment.push_back(start);
+          else if (std::hypot(fragment.back()[0] - start[0], fragment.back()[1] - start[1]) > 1e-7) {
+            flush(); fragment.push_back(start);
+          }
+          fragment.push_back(end);
+          if (hi < 1.0 - kEpsilon) flush();
+        }
+        flush();
         continue;
       }
       if (!fully_inside)

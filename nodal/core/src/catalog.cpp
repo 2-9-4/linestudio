@@ -65,8 +65,16 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("generate/Circle", "Solid Circle",
       {p("cx", PK::Float, "450"), p("cy", PK::Float, "350"),
        p("radius", PK::Float, "100", 0.1),
-       p("fill", PK::Color, "\"#000000\""),
-       p("stroke", PK::Color, "\"#000000\""), p("stroke_width", PK::Float, "0", 0.0)}, {},
+       p("fill_enabled", PK::Boolean, "true"), p("fill", PK::Color, "\"#000000\""),
+       p("stroke_enabled", PK::Boolean, "true"), p("stroke", PK::Color, "\"#000000\""),
+       p("stroke_width", PK::Float, "0", 0.0)}, {},
+      {port("geometry", VT::Geometry2D)}));
+  nodes_.push_back(n("generate/SolidRectangle", "Solid Rectangle",
+      {p("cx", PK::Float, "450"), p("cy", PK::Float, "350"),
+       p("width", PK::Float, "200", 0.0), p("height", PK::Float, "200", 0.0),
+       p("fill_enabled", PK::Boolean, "true"), p("fill", PK::Color, "\"#000000\""),
+       p("stroke_enabled", PK::Boolean, "true"), p("stroke", PK::Color, "\"#000000\""),
+       p("stroke_width", PK::Float, "0", 0.0)}, {},
       {port("geometry", VT::Geometry2D)}));
   nodes_.push_back(n("generate/SquareGrid", "Square Grid",
       {p("width", PK::Float, "900", 1.0), p("height", PK::Float, "700", 1.0),

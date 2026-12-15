@@ -911,6 +911,13 @@ NodeResult execute_node(const NodeExecutionContext& context) {
            type == "gradient/Preview" || type == "3d/Viewer3D") result = execute_sink(context);
   else return {{}, {node_error(context.node, "node.unimplemented", "Node is not implemented: " + type)}};
 
+  // These primitives specify object dimensions, not a canvas. A synthetic
+  // default canvas would override the real canvas when combining geometry.
+  const bool has_geometry_input = std::any_of(context.inputs.begin(), context.inputs.end(),
+      [](const auto& entry) { return std::holds_alternative<GeometryPtr>(entry.second); });
+  if (!context.inferred_shape && !has_canvas_dimensions(type) &&
+      (has_geometry_input || type == "generate/Circle" || type == "generate/SolidRectangle"))
+    return result;
   CanvasShape output_shape = context.inferred_shape.value_or(CanvasShape{});
   if (has_canvas_dimensions(type)) {
     output_shape.width = numeric_input(context, "width", 900.0);

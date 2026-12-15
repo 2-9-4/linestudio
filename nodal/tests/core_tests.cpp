@@ -78,7 +78,7 @@ shade::GraphDocument example_graph() {
 
 void catalog_test() {
   shade::NodeCatalog catalog;
-  require(catalog.nodes().size() == 83, "catalog must expose all 83 node types");
+  require(catalog.nodes().size() == 84, "catalog must expose all 84 node types");
   require(catalog.find("generate/VoronoiFracture") != nullptr, "Voronoi node missing");
   require(catalog.find("generate/LineGrid") != nullptr, "Line Grid node missing");
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
@@ -702,6 +702,74 @@ void clip_to_solid_remove_test() {
           "remove flattened surviving curve commands");
 }
 
+void clip_open_paths_and_rectangle_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const shade::InputMap empty;
+  const auto rectangle_result = shade::execute_node({node("rectangle", "generate/SolidRectangle",
+      {{"cx", 5}, {"cy", 5}, {"width", 10}, {"height", 6}}), empty, render, cancellation});
+  const auto rectangle = std::get<shade::GeometryPtr>(rectangle_result.outputs.at("geometry"));
+  require(rectangle->path_count() == 1 && rectangle->path_closed(0) &&
+          rectangle->path_style(0).has_fill && !rectangle->path_style(0).has_stroke,
+          "solid rectangle must be a filled closed path");
+  require(rectangle->path_points(0) == std::vector<std::array<double, 2>>({{0, 2}, {10, 2}, {10, 8}, {0, 8}}),
+          "solid rectangle dimensions incorrect");
+  auto source = std::make_shared<shade::Geometry2D>();
+  source->add_polyline({{-2, 5}, {5, 5}, {12, 5}, {12, 8}, {5, 8}, {-2, 8}}, false, {});
+  const shade::InputMap inputs{{"geometry", shade::GeometryPtr(source)}};
+  for (const auto* shape : {"rectangle", "circle"}) {
+    const auto result = shade::execute_node({node("clip", "deform/ClipBoundary",
+        {{"cx", 5}, {"cy", 5}, {"width", 10}, {"height", 10}, {"shape", shape}}),
+        inputs, render, cancellation});
+    const auto clipped = std::get<shade::GeometryPtr>(result.outputs.at("geometry"));
+    require(clipped->path_count() == 2, "clipping must split disconnected line fragments");
+    for (std::size_t i = 0; i < clipped->path_count(); ++i)
+      require(!clipped->path_closed(i), "clipping must preserve open paths");
+  }
+}
+
+void solid_shape_style_and_canvas_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const shade::InputMap empty;
+  for (const auto* type : {"generate/Circle", "generate/SolidRectangle"}) {
+    for (const bool fill : {false, true}) for (const bool stroke : {false, true}) {
+      const auto result = shade::execute_node({node("shape", type,
+          {{"fill_enabled", fill}, {"stroke_enabled", stroke}, {"stroke_width", 2}}),
+          empty, render, cancellation});
+      const auto geometry = std::get<shade::GeometryPtr>(result.outputs.at("geometry"));
+      require(!geometry->shape, "standalone solid shape must not impose canvas dimensions");
+      require(geometry->path_style(0).has_fill == fill && geometry->path_style(0).has_stroke == stroke,
+              "solid shape fill and stroke switches must be independent");
+      const shade::InputMap inputs{{"geometry", geometry}};
+      const auto transformed = shade::execute_node({node("rotate", "deform/Rotate"), inputs, render, cancellation});
+      require(!std::get<shade::GeometryPtr>(transformed.outputs.at("geometry"))->shape,
+              "transformed shapeless geometry must not acquire a default canvas");
+    }
+  }
+  for (const bool shape_first : {false, true}) {
+    shade::GraphDocument graph;
+    graph.graph_id = "solid-shape-combine";
+    graph.nodes = {node("shape", "generate/SolidRectangle"),
+        node("grid", "generate/LineGrid", {{"width", 300}, {"height", 200}}),
+        node("combine", "util/CombineSVGs"), node("output", "svg/SVGOutput")};
+    graph.edges = {edge("shape-edge", "shape", "geometry", "combine", shape_first ? "geometry_1" : "geometry_2"),
+        edge("grid-edge", "grid", "geometry", "combine", shape_first ? "geometry_2" : "geometry_1"),
+        edge("output-edge", "combine", "geometry", "output", "geometry")};
+    shade::Runtime runtime({1, 64 * 1024 * 1024});
+    require(runtime.load_graph(graph).empty(), "combined shape graph failed to load");
+    runtime.set_active_sinks({"output"});
+    const auto result = runtime.evaluate(render);
+    require(result.diagnostics.empty(), "combined shape graph failed to render");
+    const auto artifact = std::get<shade::ArtifactPtr>(result.sinks.at("output").at("preview"));
+    const std::string svg(artifact->bytes.begin(), artifact->bytes.end());
+    require(svg.find("viewBox=\"0 0 300 200\"") != std::string::npos,
+            "solid shape changed combined canvas dimensions");
+  }
+}
+
 void stochastic_particle_walk_test() {
   std::atomic<std::uint64_t> cancellation{0};
   shade::RenderContext render;
@@ -893,6 +961,8 @@ int main() try {
   png_color_channels_test();
   png_shape_inheritance_test();
   clip_to_solid_remove_test();
+  clip_open_paths_and_rectangle_test();
+  solid_shape_style_and_canvas_test();
   stochastic_particle_walk_test();
   particle_walk_test();
   seeded_stability_test();

@@ -120,10 +120,22 @@
         "type": "Float64"
       },
       {
+        "key": "fill_enabled",
+        "label": "fill enabled",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
         "key": "fill",
         "label": "fill",
         "optional": true,
         "type": "Color"
+      },
+      {
+        "key": "stroke_enabled",
+        "label": "stroke enabled",
+        "optional": true,
+        "type": "Bool"
       },
       {
         "key": "stroke",
@@ -170,10 +182,24 @@
         "step": 1.0
       },
       {
+        "default": true,
+        "key": "fill_enabled",
+        "kind": "boolean",
+        "label": "fill enabled",
+        "step": 1.0
+      },
+      {
         "default": "#000000",
         "key": "fill",
         "kind": "color",
         "label": "fill",
+        "step": 1.0
+      },
+      {
+        "default": true,
+        "key": "stroke_enabled",
+        "kind": "boolean",
+        "label": "stroke enabled",
         "step": 1.0
       },
       {
@@ -196,6 +222,146 @@
     "sink": false,
     "title": "Solid Circle",
     "type": "generate/Circle",
+    "version": 1
+  },
+  {
+    "category": "generate",
+    "inputs": [
+      {
+        "key": "cx",
+        "label": "cx",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "cy",
+        "label": "cy",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "height",
+        "label": "height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "fill_enabled",
+        "label": "fill enabled",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "fill",
+        "label": "fill",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_enabled",
+        "label": "stroke enabled",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 450,
+        "key": "cx",
+        "kind": "float",
+        "label": "cx",
+        "step": 1.0
+      },
+      {
+        "default": 350,
+        "key": "cy",
+        "kind": "float",
+        "label": "cy",
+        "step": 1.0
+      },
+      {
+        "default": 200,
+        "key": "width",
+        "kind": "float",
+        "label": "width",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": 200,
+        "key": "height",
+        "kind": "float",
+        "label": "height",
+        "minimum": 0.0,
+        "step": 1.0
+      },
+      {
+        "default": true,
+        "key": "fill_enabled",
+        "kind": "boolean",
+        "label": "fill enabled",
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "fill",
+        "kind": "color",
+        "label": "fill",
+        "step": 1.0
+      },
+      {
+        "default": true,
+        "key": "stroke_enabled",
+        "kind": "boolean",
+        "label": "stroke enabled",
+        "step": 1.0
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1.0
+      },
+      {
+        "default": 0,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0.0,
+        "step": 1.0
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Solid Rectangle",
+    "type": "generate/SolidRectangle",
     "version": 1
   },
   {
