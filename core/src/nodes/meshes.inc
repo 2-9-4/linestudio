@@ -27,6 +27,71 @@ std::shared_ptr<const Mesh3D> from_manifold_mesh(
 
 NodeResult execute_mesh(const NodeExecutionContext& context) {
   const auto& type = context.node.type;
+  if (type == "3d/FrustumSurface" || type == "3d/CylinderSurface") {
+    SurfaceDomain s;
+    s.radius_start = numeric_input(context, "radius_start", 60.0);
+    s.radius_end = type == "3d/CylinderSurface" ? s.radius_start :
+        numeric_input(context, "radius_end", 53.0158461);
+    s.axial_length = numeric_input(context, "axial_length", 200.0);
+    s.width = numeric_input(context, "domain_width", 0.0);
+    s.height = numeric_input(context, "domain_height", 0.0);
+    s.phase_degrees = numeric_input(context, "phase_degrees", 0.0);
+    if (s.width == 0.0) s.width = 2.0 * std::numbers::pi * s.radius_start;
+    if (s.height == 0.0) s.height = std::hypot(s.axial_length, s.radius_end - s.radius_start);
+    if (!(s.radius_start > 0.0 && s.radius_end > 0.0 && s.width > 0.0 &&
+          s.height > 0.0 && s.axial_length > 0.0) ||
+        !std::isfinite(s.width + s.height + s.radius_start + s.radius_end + s.axial_length + s.phase_degrees))
+      return {{}, {node_error(context.node, "surface.dimensions", "Surface dimensions must be finite and positive")}};
+    s.columns = std::clamp(integer_input(context, "columns", 120), 3, 500);
+    s.rows = std::clamp(integer_input(context, "rows", 80), 1, 500);
+    auto mesh = std::make_shared<Mesh3D>();
+    mesh->surface = s;
+    mesh->materials.push_back(color_input(context, "color", "#808080"));
+    for (int j = 0; j <= s.rows && !context.cancelled(); ++j) {
+      for (int i = 0; i < s.columns; ++i) {
+        const auto p = s.position(s.width * i / s.columns, s.height * j / s.rows);
+        for (double v : p) mesh->positions.push_back(static_cast<float>(v));
+      }
+    }
+    for (int j = 0; j < s.rows && !context.cancelled(); ++j) {
+      for (int i = 0; i < s.columns; ++i) {
+        const auto a = static_cast<std::uint32_t>(j * s.columns + i);
+        const auto b = static_cast<std::uint32_t>(j * s.columns + (i + 1) % s.columns);
+        const auto c = a + s.columns, e = b + s.columns;
+        mesh->indices.insert(mesh->indices.end(), {a, b, e, a, e, c});
+        mesh->material_ids.insert(mesh->material_ids.end(), {0, 0});
+      }
+    }
+    if (context.cancelled()) return {};
+    return {{{"mesh", std::const_pointer_cast<const Mesh3D>(mesh)},
+             {"domain_width", s.width}, {"domain_height", s.height}}, {}};
+  }
+  if (type == "3d/SurfaceGrid") {
+    const auto mesh = input<MeshPtr>(context, "surface");
+    if (!mesh || !*mesh || !(*mesh)->surface)
+      return {{}, {node_error(context.node, "surface.input", "Connect a parametric surface mesh")}};
+    const auto& s = *(*mesh)->surface;
+    const int cols = std::clamp(integer_input(context, "columns", 0), 0, 500);
+    const int rows = std::clamp(integer_input(context, "rows", 0), 0, 500);
+    const int nx = cols == 0 ? s.columns : cols, ny = rows == 0 ? s.rows : rows;
+    const auto mode = text_input(context, "pattern", "grid");
+    auto geometry = std::make_shared<Geometry2D>();
+    geometry->shape = CanvasShape{s.width, s.height};
+    const auto style = basic_style(context);
+    const double dx = s.width / nx, dy = s.height / ny;
+    if (mode != "vertical")
+      for (int j = 0; j <= ny && !context.cancelled(); ++j)
+        geometry->add_polyline({{0.0, j * dy}, {s.width, j * dy}}, false, style);
+    if (mode != "horizontal")
+      for (int i = 0; i < nx && !context.cancelled(); ++i)
+        geometry->add_polyline({{i * dx, 0.0}, {i * dx, s.height}}, false, style);
+    if (mode == "triangles")
+      for (int j = 0; j < ny && !context.cancelled(); ++j)
+        for (int i = 0; i < nx; ++i)
+          geometry->add_polyline({{i * dx, j * dy}, {(i + 1) * dx, (j + 1) * dy}}, false, style);
+    if (context.cancelled()) return {};
+    return {{{"geometry", std::const_pointer_cast<const Geometry2D>(geometry)}}, {}};
+  }
   if (type == "3d/Extrude3D") {
     const auto geometry = geometry_input(context);
     auto mesh = std::make_shared<Mesh3D>();
@@ -98,6 +163,11 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
     const float x = static_cast<float>(numeric_input(context, "x", 0.0));
     const float y = static_cast<float>(numeric_input(context, "y", 0.0));
     const float z = static_cast<float>(numeric_input(context, "z", 0.0));
+    if (mesh->surface) {
+      mesh->surface->translation[0] += x;
+      mesh->surface->translation[1] += y;
+      mesh->surface->translation[2] += z;
+    }
     for (std::size_t i = 0; i + 2 < mesh->positions.size(); i += 3) {
       mesh->positions[i] += x; mesh->positions[i + 1] += y; mesh->positions[i + 2] += z;
     }

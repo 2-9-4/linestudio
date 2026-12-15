@@ -2361,6 +2361,168 @@
     "category": "gradient",
     "inputs": [
       {
+        "key": "surface",
+        "label": "surface",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "seed",
+        "label": "seed",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "noise_scale",
+        "label": "noise scale",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "octaves",
+        "label": "octaves",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "persistence",
+        "label": "persistence",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "lacunarity",
+        "label": "lacunarity",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "phase_x",
+        "label": "phase x",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "offset_3d_x",
+        "label": "offset 3d x",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "offset_3d_z",
+        "label": "offset 3d z",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 42,
+        "key": "seed",
+        "kind": "integer",
+        "label": "seed",
+        "step": 1
+      },
+      {
+        "default": 30,
+        "key": "noise_scale",
+        "kind": "float",
+        "label": "noise scale",
+        "minimum": 0.001,
+        "step": 1
+      },
+      {
+        "default": 3,
+        "key": "octaves",
+        "kind": "integer",
+        "label": "octaves",
+        "maximum": 12,
+        "minimum": 1,
+        "step": 1
+      },
+      {
+        "default": 0.5,
+        "key": "persistence",
+        "kind": "float",
+        "label": "persistence",
+        "maximum": 1,
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "default": 2,
+        "key": "lacunarity",
+        "kind": "float",
+        "label": "lacunarity",
+        "maximum": 4,
+        "minimum": 1,
+        "step": 0.1
+      },
+      {
+        "default": 0,
+        "key": "phase_x",
+        "kind": "float",
+        "label": "phase x",
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "offset_3d_x",
+        "kind": "float",
+        "label": "offset 3d x",
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "offset_3d_z",
+        "kind": "float",
+        "label": "offset 3d z",
+        "step": 1
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Surface Perlin 3D",
+    "type": "gradient/SurfacePerlin",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
+        "key": "surface",
+        "label": "surface",
+        "optional": false,
+        "type": "Mesh3D"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "field",
+        "label": "field",
+        "optional": false,
+        "type": "ScalarField2D"
+      }
+    ],
+    "parameters": [],
+    "shardable": false,
+    "sink": false,
+    "title": "Surface Radius",
+    "type": "gradient/SurfaceRadius",
+    "version": 1
+  },
+  {
+    "category": "gradient",
+    "inputs": [
+      {
         "key": "seed",
         "label": "seed",
         "optional": true,
@@ -4197,6 +4359,158 @@
         "type": "Geometry2D"
       },
       {
+        "key": "surface",
+        "label": "surface",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "clip_y",
+        "label": "clip y",
+        "optional": true,
+        "type": "Bool"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": true,
+        "key": "clip_y",
+        "kind": "boolean",
+        "label": "clip y",
+        "step": 1
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Surface Wrap X",
+    "type": "deform/SurfaceWrap",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "surface",
+        "label": "surface",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "strength",
+        "label": "strength",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "segment_length",
+        "label": "segment length",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "min_factor",
+        "label": "min factor",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "max_factor",
+        "label": "max factor",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "choices": [
+          "constant_physical",
+          "radius_scaled_physical",
+          "radius_scaled_uv"
+        ],
+        "default": "constant_physical",
+        "key": "mode",
+        "kind": "choice",
+        "label": "mode",
+        "step": 1
+      },
+      {
+        "default": 1,
+        "key": "strength",
+        "kind": "float",
+        "label": "strength",
+        "maximum": 1,
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "default": 2,
+        "key": "segment_length",
+        "kind": "float",
+        "label": "segment length",
+        "minimum": 0.01,
+        "step": 1
+      },
+      {
+        "default": 0.25,
+        "key": "min_factor",
+        "kind": "float",
+        "label": "min factor",
+        "minimum": 0.001,
+        "step": 1
+      },
+      {
+        "default": 4,
+        "key": "max_factor",
+        "kind": "float",
+        "label": "max factor",
+        "minimum": 0.001,
+        "step": 1
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Surface Stroke Width",
+    "type": "deform/SurfaceStrokeWidth",
+    "version": 1
+  },
+  {
+    "category": "deform",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
         "key": "amplitude_field",
         "label": "amplitude field",
         "optional": true,
@@ -5055,6 +5369,410 @@
     "sink": false,
     "title": "All Fitness",
     "type": "fitness/All",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "radius_start",
+        "label": "radius start",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "radius_end",
+        "label": "radius end",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "axial_length",
+        "label": "axial length",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "domain_width",
+        "label": "domain width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "domain_height",
+        "label": "domain height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "phase_degrees",
+        "label": "phase degrees",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "columns",
+        "label": "columns",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "rows",
+        "label": "rows",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "color",
+        "label": "color",
+        "optional": true,
+        "type": "Color"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "domain_width",
+        "label": "domain width",
+        "optional": false,
+        "type": "Float64"
+      },
+      {
+        "key": "domain_height",
+        "label": "domain height",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 60,
+        "key": "radius_start",
+        "kind": "float",
+        "label": "radius start",
+        "minimum": 0.001,
+        "step": 1
+      },
+      {
+        "default": 53.0158461,
+        "key": "radius_end",
+        "kind": "float",
+        "label": "radius end",
+        "minimum": 0.001,
+        "step": 1
+      },
+      {
+        "default": 200,
+        "key": "axial_length",
+        "kind": "float",
+        "label": "axial length",
+        "minimum": 0.001,
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "domain_width",
+        "kind": "float",
+        "label": "domain width",
+        "minimum": 0,
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "domain_height",
+        "kind": "float",
+        "label": "domain height",
+        "minimum": 0,
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "phase_degrees",
+        "kind": "float",
+        "label": "phase degrees",
+        "step": 1
+      },
+      {
+        "default": 120,
+        "key": "columns",
+        "kind": "integer",
+        "label": "columns",
+        "maximum": 500,
+        "minimum": 3,
+        "step": 1
+      },
+      {
+        "default": 80,
+        "key": "rows",
+        "kind": "integer",
+        "label": "rows",
+        "maximum": 500,
+        "minimum": 1,
+        "step": 1
+      },
+      {
+        "default": "#808080",
+        "key": "color",
+        "kind": "color",
+        "label": "color",
+        "step": 1
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Frustum Surface",
+    "type": "3d/FrustumSurface",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "radius_start",
+        "label": "radius start",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "axial_length",
+        "label": "axial length",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "domain_width",
+        "label": "domain width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "domain_height",
+        "label": "domain height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "phase_degrees",
+        "label": "phase degrees",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "columns",
+        "label": "columns",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "rows",
+        "label": "rows",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "color",
+        "label": "color",
+        "optional": true,
+        "type": "Color"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "domain_width",
+        "label": "domain width",
+        "optional": false,
+        "type": "Float64"
+      },
+      {
+        "key": "domain_height",
+        "label": "domain height",
+        "optional": false,
+        "type": "Float64"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 60,
+        "key": "radius_start",
+        "kind": "float",
+        "label": "radius start",
+        "minimum": 0.001,
+        "step": 1
+      },
+      {
+        "default": 200,
+        "key": "axial_length",
+        "kind": "float",
+        "label": "axial length",
+        "minimum": 0.001,
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "domain_width",
+        "kind": "float",
+        "label": "domain width",
+        "minimum": 0,
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "domain_height",
+        "kind": "float",
+        "label": "domain height",
+        "minimum": 0,
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "phase_degrees",
+        "kind": "float",
+        "label": "phase degrees",
+        "step": 1
+      },
+      {
+        "default": 120,
+        "key": "columns",
+        "kind": "integer",
+        "label": "columns",
+        "maximum": 500,
+        "minimum": 3,
+        "step": 1
+      },
+      {
+        "default": 80,
+        "key": "rows",
+        "kind": "integer",
+        "label": "rows",
+        "maximum": 500,
+        "minimum": 1,
+        "step": 1
+      },
+      {
+        "default": "#808080",
+        "key": "color",
+        "kind": "color",
+        "label": "color",
+        "step": 1
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Cylinder Surface",
+    "type": "3d/CylinderSurface",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "surface",
+        "label": "surface",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "columns",
+        "label": "columns",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "rows",
+        "label": "rows",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "pattern",
+        "label": "pattern",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "stroke",
+        "label": "stroke",
+        "optional": true,
+        "type": "Color"
+      },
+      {
+        "key": "stroke_width",
+        "label": "stroke width",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "columns",
+        "kind": "integer",
+        "label": "columns",
+        "maximum": 500,
+        "minimum": 0,
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "rows",
+        "kind": "integer",
+        "label": "rows",
+        "maximum": 500,
+        "minimum": 0,
+        "step": 1
+      },
+      {
+        "choices": [
+          "grid",
+          "horizontal",
+          "vertical",
+          "triangles"
+        ],
+        "default": "grid",
+        "key": "pattern",
+        "kind": "choice",
+        "label": "pattern",
+        "step": 1
+      },
+      {
+        "default": "#000000",
+        "key": "stroke",
+        "kind": "color",
+        "label": "stroke",
+        "step": 1
+      },
+      {
+        "default": 0.44,
+        "key": "stroke_width",
+        "kind": "float",
+        "label": "stroke width",
+        "minimum": 0,
+        "step": 0.01
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Surface Grid / Wireframe",
+    "type": "3d/SurfaceGrid",
     "version": 1
   },
   {

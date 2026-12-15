@@ -194,6 +194,21 @@ NodeCatalog::NodeCatalog() {
       {p("cx", PK::Float, "450"), p("cy", PK::Float, "350"),
        p("radius", PK::Float, "300", 0.001)}, {},
       {port("field", VT::ScalarField2D)}));
+  nodes_.push_back(n("gradient/SurfacePerlin", "Surface Perlin 3D",
+      {p("seed", PK::Integer, "42"),
+       p("noise_scale", PK::Float, "30", 0.001),
+       p("octaves", PK::Integer, "3", 1, 12),
+       p("persistence", PK::Float, "0.5", 0, 1, 0.05),
+       p("lacunarity", PK::Float, "2", 1, 4, 0.1),
+       p("phase_x", PK::Float, "0"),
+       p("offset_3d_x", PK::Float, "0"),
+       p("offset_3d_z", PK::Float, "0")},
+      {port("surface", VT::Mesh3D)},
+      {port("field", VT::ScalarField2D)}));
+  nodes_.push_back(n("gradient/SurfaceRadius", "Surface Radius",
+      {},
+      {port("surface", VT::Mesh3D)},
+      {port("field", VT::ScalarField2D)}));
   nodes_.push_back(n("gradient/PerlinNoise", "Perlin Noise",
       {p("seed", PK::Integer, "42"), p("noise_scale", PK::Float, "120", 0.001),
        p("octaves", PK::Integer, "3"), p("persistence", PK::Float, "0.5"),
@@ -299,6 +314,18 @@ NodeCatalog::NodeCatalog() {
          {"proportional", "stable", "merge", "fixed"})},
       {port("geometry", VT::Geometry2D), port("gradient", VT::ScalarField2D, true)},
       {port("geometry", VT::Geometry2D)}, false, true));
+  nodes_.push_back(n("deform/SurfaceWrap", "Surface Wrap X",
+      {p("clip_y", PK::Boolean, "true")},
+      {port("geometry", VT::Geometry2D), port("surface", VT::Mesh3D)},
+      {port("geometry", VT::Geometry2D)}));
+  nodes_.push_back(n("deform/SurfaceStrokeWidth", "Surface Stroke Width",
+      {p("mode", PK::Choice, "\"constant_physical\"", {}, {}, 1, {"constant_physical", "radius_scaled_physical", "radius_scaled_uv"}),
+       p("strength", PK::Float, "1", 0, 1, 0.05),
+       p("segment_length", PK::Float, "2", 0.01),
+       p("min_factor", PK::Float, "0.25", 0.001),
+       p("max_factor", PK::Float, "4", 0.001)},
+      {port("geometry", VT::Geometry2D), port("surface", VT::Mesh3D)},
+      {port("geometry", VT::Geometry2D)}));
   nodes_.push_back(n("deform/LineCrackle", "Line Crackle",
       {p("frequency", PK::Float, "12", 0.01, 1000.0),
        p("amplitude", PK::Float, "8", 0.0),
@@ -365,6 +392,37 @@ NodeCatalog::NodeCatalog() {
       {port("fitness", VT::FitnessPredicate)}));
 
   // 3D pipeline.
+  nodes_.push_back(n("3d/FrustumSurface", "Frustum Surface",
+      {p("radius_start", PK::Float, "60", 0.001),
+       p("radius_end", PK::Float, "53.0158461", 0.001),
+       p("axial_length", PK::Float, "200", 0.001),
+       p("domain_width", PK::Float, "0", 0),
+       p("domain_height", PK::Float, "0", 0),
+       p("phase_degrees", PK::Float, "0"),
+       p("columns", PK::Integer, "120", 3, 500),
+       p("rows", PK::Integer, "80", 1, 500),
+       p("color", PK::Color, "\"#808080\"")},
+      {},
+      {port("mesh", VT::Mesh3D), port("domain_width", VT::Float64), port("domain_height", VT::Float64)}));
+  nodes_.push_back(n("3d/CylinderSurface", "Cylinder Surface",
+      {p("radius_start", PK::Float, "60", 0.001),
+       p("axial_length", PK::Float, "200", 0.001),
+       p("domain_width", PK::Float, "0", 0),
+       p("domain_height", PK::Float, "0", 0),
+       p("phase_degrees", PK::Float, "0"),
+       p("columns", PK::Integer, "120", 3, 500),
+       p("rows", PK::Integer, "80", 1, 500),
+       p("color", PK::Color, "\"#808080\"")},
+      {},
+      {port("mesh", VT::Mesh3D), port("domain_width", VT::Float64), port("domain_height", VT::Float64)}));
+  nodes_.push_back(n("3d/SurfaceGrid", "Surface Grid / Wireframe",
+      {p("columns", PK::Integer, "0", 0, 500),
+       p("rows", PK::Integer, "0", 0, 500),
+       p("pattern", PK::Choice, "\"grid\"", {}, {}, 1, {"grid", "horizontal", "vertical", "triangles"}),
+       p("stroke", PK::Color, "\"#000000\""),
+       p("stroke_width", PK::Float, "0.44", 0, {}, 0.01)},
+      {port("surface", VT::Mesh3D)},
+      {port("geometry", VT::Geometry2D)}));
   nodes_.push_back(n("3d/Extrude3D", "Extrude 3D",
       {p("max_height", PK::Float, "60", 0.0), p("base_height", PK::Float, "2", 0.0),
        p("color", PK::Color, "\"#808080\"")},

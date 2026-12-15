@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "graphId": "conical-moire",
+  "nodes": [
+    {
+      "id": "surface",
+      "type": "3d/FrustumSurface",
+      "typeVersion": 1,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "parameters": {
+        "radius_start": 60,
+        "radius_end": 53.0158461,
+        "axial_length": 200,
+        "domain_width": 0,
+        "domain_height": 200,
+        "columns": 200,
+        "rows": 100
+      }
+    },
+    {
+      "id": "grid",
+      "type": "3d/SurfaceGrid",
+      "typeVersion": 1,
+      "position": {
+        "x": 330,
+        "y": -300
+      },
+      "parameters": {
+        "stroke_width": 0.44,
+        "pattern": "grid"
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "3d/Viewer3D",
+      "typeVersion": 1,
+      "position": {
+        "x": 350,
+        "y": 550
+      },
+      "parameters": {}
+    },
+    {
+      "id": "noise-a",
+      "type": "gradient/SurfacePerlin",
+      "typeVersion": 1,
+      "position": {
+        "x": 350,
+        "y": -50
+      },
+      "parameters": {
+        "seed": 42,
+        "noise_scale": 80,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2,
+        "phase_x": 0
+      }
+    },
+    {
+      "id": "crackle-a",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 700,
+        "y": -50
+      },
+      "parameters": {
+        "frequency": 90,
+        "amplitude": 15,
+        "seed": 42
+      }
+    },
+    {
+      "id": "wrap-a",
+      "type": "deform/SurfaceWrap",
+      "typeVersion": 1,
+      "position": {
+        "x": 1000,
+        "y": -50
+      },
+      "parameters": {
+        "clip_y": true
+      }
+    },
+    {
+      "id": "width-a",
+      "type": "deform/SurfaceStrokeWidth",
+      "typeVersion": 1,
+      "position": {
+        "x": 1300,
+        "y": -50
+      },
+      "parameters": {
+        "mode": "constant_physical",
+        "strength": 0,
+        "segment_length": 2
+      }
+    },
+    {
+      "id": "a-output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1700,
+        "y": -50
+      },
+      "parameters": {
+        "file_name": "a",
+        "background": false
+      }
+    },
+    {
+      "id": "noise-b",
+      "type": "gradient/SurfacePerlin",
+      "typeVersion": 1,
+      "position": {
+        "x": 350,
+        "y": 380
+      },
+      "parameters": {
+        "seed": 200,
+        "noise_scale": 80,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2,
+        "phase_x": 5
+      }
+    },
+    {
+      "id": "crackle-b",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 700,
+        "y": 380
+      },
+      "parameters": {
+        "frequency": 90,
+        "amplitude": 15,
+        "seed": 42
+      }
+    },
+    {
+      "id": "wrap-b",
+      "type": "deform/SurfaceWrap",
+      "typeVersion": 1,
+      "position": {
+        "x": 1000,
+        "y": 380
+      },
+      "parameters": {
+        "clip_y": true
+      }
+    },
+    {
+      "id": "width-b",
+      "type": "deform/SurfaceStrokeWidth",
+      "typeVersion": 1,
+      "position": {
+        "x": 1300,
+        "y": 380
+      },
+      "parameters": {
+        "mode": "constant_physical",
+        "strength": 0,
+        "segment_length": 2
+      }
+    },
+    {
+      "id": "b-output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1700,
+        "y": 380
+      },
+      "parameters": {
+        "file_name": "b",
+        "background": false
+      }
+    },
+    {
+      "id": "combine",
+      "type": "util/CombineSVGs",
+      "typeVersion": 1,
+      "position": {
+        "x": 1650,
+        "y": 850
+      },
+      "parameters": {}
+    },
+    {
+      "id": "combined-output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1950,
+        "y": 850
+      },
+      "parameters": {
+        "file_name": "combined",
+        "background": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "viewer",
+        "port": "mesh"
+      }
+    },
+    {
+      "id": "e2",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "grid",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e3",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "noise-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e4",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "wrap-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e5",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "width-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e6",
+      "from": {
+        "node": "grid",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "crackle-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e7",
+      "from": {
+        "node": "noise-a",
+        "port": "field"
+      },
+      "to": {
+        "node": "crackle-a",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "e8",
+      "from": {
+        "node": "crackle-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "wrap-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e9",
+      "from": {
+        "node": "wrap-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "width-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e10",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e11",
+      "from": {
+        "node": "surface",
+        "port": "domain_width"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "width"
+      }
+    },
+    {
+      "id": "e12",
+      "from": {
+        "node": "surface",
+        "port": "domain_height"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "height"
+      }
+    },
+    {
+      "id": "e13",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "noise-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e14",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "wrap-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e15",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "width-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e16",
+      "from": {
+        "node": "grid",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "crackle-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e17",
+      "from": {
+        "node": "noise-b",
+        "port": "field"
+      },
+      "to": {
+        "node": "crackle-b",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "e18",
+      "from": {
+        "node": "crackle-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "wrap-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e19",
+      "from": {
+        "node": "wrap-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "width-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e20",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e21",
+      "from": {
+        "node": "surface",
+        "port": "domain_width"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "width"
+      }
+    },
+    {
+      "id": "e22",
+      "from": {
+        "node": "surface",
+        "port": "domain_height"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "height"
+      }
+    },
+    {
+      "id": "e23",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "combine",
+        "port": "geometry_1"
+      }
+    },
+    {
+      "id": "e24",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "combine",
+        "port": "geometry_2"
+      }
+    },
+    {
+      "id": "e25",
+      "from": {
+        "node": "combine",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "combined-output",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e26",
+      "from": {
+        "node": "surface",
+        "port": "domain_width"
+      },
+      "to": {
+        "node": "combined-output",
+        "port": "width"
+      }
+    },
+    {
+      "id": "e27",
+      "from": {
+        "node": "surface",
+        "port": "domain_height"
+      },
+      "to": {
+        "node": "combined-output",
+        "port": "height"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 0.65
+    },
+    "selectedOutput": "combined-output",
+    "pinnedPreviews": []
+  }
+}

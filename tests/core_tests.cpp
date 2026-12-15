@@ -76,9 +76,73 @@ shade::GraphDocument example_graph() {
   return graph;
 }
 
+void surface_moire_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto mesh = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/FrustumSurface", {{"domain_width", 400.0}, {"domain_height", 200.0},
+           {"radius_start", 60.0}, {"radius_end", 50.0}, {"columns", 12}, {"rows", 5}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  require(mesh->surface.has_value(), "frustum lost parameter domain");
+  require(mesh->positions.size() == 12 * 6 * 3 && mesh->indices.size() == 12 * 5 * 6,
+          "surface topology has duplicate seam vertices or wrong triangle count");
+  const auto& s = *mesh->surface;
+  require(s.position(0, 25) == s.position(400, 25), "surface positions disagree at seam");
+  require(std::abs(s.radius(200) - 50.0) < 1e-9, "taper radius wrong");
+  const shade::InputMap surface_input{{"surface", mesh}};
+  const auto noise = std::get<shade::FieldPtr>(shade::execute_node({
+      node("noise", "gradient/SurfacePerlin", {{"noise_scale", 23.0}, {"seed", 17}}),
+      surface_input, render, cancellation}).outputs.at("field"));
+  for (double y : {0.0, 37.0, 200.0}) {
+    require(std::abs(noise->sample(0, y) - noise->sample(400, y)) < 1e-12,
+            "surface noise seam discontinuity");
+    require(std::abs(noise->sample(-0.25, y) - noise->sample(399.75, y)) < 1e-12,
+            "negative surface coordinate did not wrap");
+    const double h = 0.001;
+    require(std::abs((noise->sample(h, y) - noise->sample(0, y)) -
+                     (noise->sample(400+h, y) - noise->sample(400, y))) < 1e-12,
+            "surface noise seam slope discontinuity");
+  }
+  require(std::abs(noise->sample(43, 37) - noise->sample(91, 37)) > 1e-6,
+          "surface noise is constant");
+  const auto shifted = std::get<shade::FieldPtr>(shade::execute_node({
+      node("offset", "gradient/Offset", {{"offset_x", 19.0}}),
+      {{"input", noise}}, render, cancellation}).outputs.at("output"));
+  require(std::abs(shifted->sample(0, 37) - shifted->sample(400, 37)) < 1e-12,
+          "recursive field evaluation lost surface periodicity");
+  require(std::abs(shifted->sample(0, 37) - noise->sample(-19, 37)) < 1e-12,
+          "surface offset did not resample");
+  const auto grid = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("grid", "3d/SurfaceGrid"), surface_input, render, cancellation}).outputs.at("geometry"));
+  require(grid->path_count() == 6 + 12, "grid repeats seam meridian");
+  const auto triangles = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("triangles", "3d/SurfaceGrid", {{"pattern", "triangles"}}),
+      surface_input, render, cancellation}).outputs.at("geometry"));
+  require(triangles->path_count() == 6 + 12 + 12 * 5, "triangular wireframe wrong");
+  auto stroke = std::make_shared<shade::Geometry2D>();
+  stroke->add_polyline({{-10, 25}, {10, 25}}, false, {});
+  const auto wrapped = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("wrap", "deform/SurfaceWrap"),
+      {{"surface", mesh}, {"geometry", shade::GeometryPtr(stroke)}}, render, cancellation}).outputs.at("geometry"));
+  require(wrapped->path_count() == 2, "wrap should split crossing stroke");
+  require(wrapped->path_points(0).front()[0] == 390 &&
+          wrapped->path_points(0).back()[0] == 400 &&
+          wrapped->path_points(1).front()[0] == 0 &&
+          wrapped->path_points(1).back()[0] == 10, "wrap endpoints incorrect");
+  auto lines = std::make_shared<shade::Geometry2D>();
+  lines->add_polyline({{10, 0}, {10, 1}}, false, {});
+  lines->add_polyline({{10, 199}, {10, 200}}, false, {});
+  const auto widths = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("width", "deform/SurfaceStrokeWidth"),
+      {{"surface", mesh}, {"geometry", shade::GeometryPtr(lines)}}, render, cancellation}).outputs.at("geometry"));
+  require(widths->path_count() == 2 && widths->path_style(1).stroke_width >
+          widths->path_style(0).stroke_width, "constant physical width needs wider UV meridians at small radius");
+}
+
 void catalog_test() {
   shade::NodeCatalog catalog;
-  require(catalog.nodes().size() == 84, "catalog must expose all 84 node types");
+  require(catalog.nodes().size() == 91, "catalog must expose all 91 node types");
   require(catalog.find("generate/VoronoiFracture") != nullptr, "Voronoi node missing");
   require(catalog.find("generate/LineGrid") != nullptr, "Line Grid node missing");
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
@@ -946,6 +1010,7 @@ void seeded_stability_test() {
 
 int main() try {
   catalog_test();
+  surface_moire_test();
   all_nodes_dispatch_test();
   graph_validation_test();
   incremental_runtime_test();
