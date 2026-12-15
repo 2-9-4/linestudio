@@ -38,8 +38,8 @@
       "type": "3d/Viewer3D",
       "typeVersion": 1,
       "position": {
-        "x": 350,
-        "y": 550
+        "x": 2410,
+        "y": 1150
       },
       "parameters": {}
     },
@@ -205,20 +205,55 @@
         "file_name": "combined",
         "background": false
       }
+    },
+    {
+      "id": "ribbon-a",
+      "type": "3d/SurfaceStrokeMesh",
+      "typeVersion": 1,
+      "position": {
+        "x": 1500,
+        "y": 1050
+      },
+      "parameters": {
+        "radial_offset": 0,
+        "rotation_degrees": 0,
+        "axial_offset": 0,
+        "width_mode": "chart",
+        "width_scale": 1,
+        "max_segment_length": 2,
+        "override_color": false
+      }
+    },
+    {
+      "id": "ribbon-b",
+      "type": "3d/SurfaceStrokeMesh",
+      "typeVersion": 1,
+      "position": {
+        "x": 1500,
+        "y": 1500
+      },
+      "parameters": {
+        "radial_offset": 0.8,
+        "rotation_degrees": 0,
+        "axial_offset": 0,
+        "width_mode": "chart",
+        "width_scale": 1,
+        "max_segment_length": 2,
+        "override_color": false
+      }
+    },
+    {
+      "id": "combine-preview",
+      "type": "3d/Combine3D",
+      "typeVersion": 1,
+      "position": {
+        "x": 2020,
+        "y": 1150
+      },
+      "parameters": {}
     }
   ],
   "edges": [
-    {
-      "id": "e1",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "viewer",
-        "port": "mesh"
-      }
-    },
     {
       "id": "e2",
       "from": {
@@ -504,6 +539,83 @@
         "node": "combined-output",
         "port": "height"
       }
+    },
+    {
+      "id": "preview-surface-ribbon-a-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "ribbon-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-width-a-ribbon-a-geometry",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "ribbon-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "preview-surface-ribbon-b-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "ribbon-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-width-b-ribbon-b-geometry",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "ribbon-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "preview-ribbon-a-combine-preview-mesh_1",
+      "from": {
+        "node": "ribbon-a",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "combine-preview",
+        "port": "mesh_1"
+      }
+    },
+    {
+      "id": "preview-ribbon-b-combine-preview-mesh_2",
+      "from": {
+        "node": "ribbon-b",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "combine-preview",
+        "port": "mesh_2"
+      }
+    },
+    {
+      "id": "preview-combine-preview-viewer-mesh",
+      "from": {
+        "node": "combine-preview",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "viewer",
+        "port": "mesh"
+      }
     }
   ],
   "ui": {
@@ -512,7 +624,7 @@
       "y": 0,
       "zoom": 0.65
     },
-    "selectedOutput": "combined-output",
+    "selectedOutput": "viewer",
     "pinnedPreviews": []
   }
 }

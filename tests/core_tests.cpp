@@ -76,6 +76,56 @@ shade::GraphDocument example_graph() {
   return graph;
 }
 
+void surface_stroke_mesh_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto surface = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/CylinderSurface", {{"radius_start", 20.0}, {"domain_width", 100.0},
+           {"domain_height", 40.0}, {"axial_length", 40.0}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  shade::PathStyle style;
+  style.stroke_width = 2.0;
+  geometry->add_polyline({{0.0, 10.0}, {100.0, 10.0}}, false, style);
+  const shade::InputMap inputs{{"surface", surface}, {"geometry", shade::GeometryPtr(geometry)}};
+  const auto make = [&](shade::Json parameters) {
+    return std::get<shade::MeshPtr>(shade::execute_node({
+        node("ribbon", "3d/SurfaceStrokeMesh", std::move(parameters)),
+        inputs, render, cancellation}).outputs.at("mesh"));
+  };
+  const auto mesh = make({{"radial_offset", 2.0}, {"rotation_degrees", 90.0},
+                         {"axial_offset", 3.0}, {"max_segment_length", 100.0}});
+  require(mesh->positions.size() >= 73*2*3, "full ring was collapsed to a chord");
+  require(mesh->indices.size() == (mesh->positions.size()/6 - 1)*6 &&
+          mesh->material_ids.size() == mesh->indices.size()/3,
+          "ribbon triangle/material count incorrect");
+  for (std::size_t i = 0; i < mesh->positions.size(); i += 3)
+    require(std::abs(std::hypot(mesh->positions[i], mesh->positions[i+1]) - 22.0) < 1e-4,
+            "ribbon radial offset wrong");
+  require(std::abs(mesh->positions[0]) < 1e-5 &&
+          std::abs(mesh->positions[1] - 22.0) < 1e-5 &&
+          std::abs(mesh->positions[2] - 12.0) < 1e-5 &&
+          std::abs(mesh->positions[5] - 14.0) < 1e-5,
+          "rotation, axial translation or ribbon width wrong");
+  for (int i = 0; i < 6; ++i)
+    require(std::abs(mesh->positions[i] - mesh->positions[mesh->positions.size()-6+i]) < 1e-5,
+            "full ring seam mismatch");
+  for (auto index : mesh->indices)
+    require(index < mesh->positions.size()/3, "ribbon index out of range");
+  const auto hidden = make({{"width_scale", 0.0}});
+  require(hidden->indices.empty(), "zero width scale should hide layer");
+  auto axial = std::make_shared<shade::Geometry2D>();
+  axial->add_polyline({{0, 0}, {0, 40}}, false, style);
+  const auto physical = std::get<shade::MeshPtr>(shade::execute_node({
+      node("physical", "3d/SurfaceStrokeMesh", {{"radial_offset", 0.0}, {"width_mode", "physical"}}),
+      {{"surface", surface}, {"geometry", shade::GeometryPtr(axial)}},
+      render, cancellation}).outputs.at("mesh"));
+  const double chord = std::hypot(physical->positions[0] - physical->positions[3],
+                                  physical->positions[1] - physical->positions[4]);
+  require(std::abs(chord - 2.0) < 0.002, "physical width compensation incorrect");
+}
+
 void surface_moire_test() {
   std::atomic<std::uint64_t> cancellation{0};
   shade::RenderContext render;
@@ -142,7 +192,7 @@ void surface_moire_test() {
 
 void catalog_test() {
   shade::NodeCatalog catalog;
-  require(catalog.nodes().size() == 91, "catalog must expose all 91 node types");
+  require(catalog.nodes().size() == 92, "catalog must expose all 92 node types");
   require(catalog.find("generate/VoronoiFracture") != nullptr, "Voronoi node missing");
   require(catalog.find("generate/LineGrid") != nullptr, "Line Grid node missing");
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
@@ -1011,6 +1061,7 @@ void seeded_stability_test() {
 int main() try {
   catalog_test();
   surface_moire_test();
+  surface_stroke_mesh_test();
   all_nodes_dispatch_test();
   graph_validation_test();
   incremental_runtime_test();

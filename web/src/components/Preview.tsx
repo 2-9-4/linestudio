@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ArtifactValue, GeometryValue, ImageValue, MeshValue, RuntimeValue } from '../types';
 
 function SvgPreview({ value }: { value: ArtifactValue }) {
@@ -103,39 +103,68 @@ function GeometryPreview({ value }: { value: GeometryValue }) {
 
 function MeshPreview({ value }: { value: MeshValue }) {
   const host = useRef<HTMLDivElement>(null);
+  const spinning = useRef(false);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const reset = useRef<(() => void) | undefined>(undefined);
+  const savedView = useRef<{ position: number[]; target: number[] } | undefined>(undefined);
+  const [error, setError] = useState('');
   useEffect(() => {
     if (!host.current) return;
     const element = host.current;
     let disposed = false;
     let cleanup: (() => void) | undefined;
-    void import('three').then((THREE) => {
+    setError('');
+    void Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')]).then(([THREE, { OrbitControls }]) => {
       if (disposed) return;
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#171a22');
-      const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100000);
+      scene.background = new THREE.Color('#d7dbe0');
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 100000);
+      camera.up.set(0, 0, 1);
       const renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       element.appendChild(renderer.domElement);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.autoRotateSpeed = 1;
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(value.positions, 3));
+      geometry.setIndex(value.indices);
       if (value.normals.length === value.positions.length)
         geometry.setAttribute('normal', new THREE.Float32BufferAttribute(value.normals, 3));
       else geometry.computeVertexNormals();
-      geometry.setIndex(value.indices);
       const materials = (value.materials.length ? value.materials : ['#a7e8bd']).map(
-        (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.7 }),
+        (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, side: THREE.DoubleSide }),
       );
-      for (let triangle = 0; triangle < value.indices.length / 3; triangle += 1) {
-        const material = Math.min(value.materialIds[triangle] ?? 0, materials.length - 1);
-        geometry.addGroup(triangle * 3, 3, material);
+      // Batch contiguous material runs, not one draw per triangle.
+      const triangles = Math.floor(value.indices.length / 3);
+      const materialAt = (triangle: number) => Math.max(0, Math.min(value.materialIds[triangle] ?? 0, materials.length - 1));
+      let first = 0;
+      while (first < triangles) {
+        const material = materialAt(first);
+        let last = first + 1;
+        while (last < triangles && materialAt(last) === material) last++;
+        geometry.addGroup(first * 3, (last - first) * 3, material);
+        first = last;
       }
       geometry.computeBoundingSphere();
       const mesh = new THREE.Mesh(geometry, materials);
       scene.add(mesh);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 2.5));
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x626672, 2.2));
       const sphere = geometry.boundingSphere;
-      camera.position.set(0, -(sphere?.radius ?? 100) * 2.5, (sphere?.radius ?? 100) * 1.8);
-      if (sphere) camera.lookAt(sphere.center);
+      const center = sphere?.center ?? new THREE.Vector3();
+      const radius = Math.max(1, sphere?.radius ?? 100);
+      const fit = () => {
+        const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect));
+        const distance = radius / Math.sin(halfFov) * 1.12;
+        camera.position.copy(center).add(new THREE.Vector3(0.12, -1, 0.18).normalize().multiplyScalar(distance));
+        controls.target.copy(center);
+        camera.near = Math.max(0.001, radius / 2000);
+        camera.far = Math.max(100, distance * 30);
+        controls.minDistance = radius * 0.05;
+        controls.maxDistance = radius * 50;
+        camera.updateProjectionMatrix();
+        controls.update();
+      };
       const resize = () => {
         const width = Math.max(1, element.clientWidth);
         const height = Math.max(1, element.clientHeight);
@@ -146,29 +175,52 @@ function MeshPreview({ value }: { value: MeshValue }) {
       };
       const observer = new ResizeObserver(resize);
       observer.observe(element);
+      resize();
+      fit();
+      if (savedView.current) {
+        camera.position.fromArray(savedView.current.position);
+        controls.target.fromArray(savedView.current.target);
+        controls.update();
+      }
+      reset.current = fit;
       let frame = 0;
       const animate = () => {
         frame = requestAnimationFrame(animate);
-        mesh.rotation.z += 0.002;
+        controls.autoRotate = spinning.current;
+        controls.update();
         renderer.render(scene, camera);
       };
-      resize();
       animate();
       cleanup = () => {
+        savedView.current = { position: camera.position.toArray(), target: controls.target.toArray() };
+        reset.current = undefined;
         cancelAnimationFrame(frame);
         observer.disconnect();
+        controls.dispose();
         geometry.dispose();
         for (const material of materials) material.dispose();
         renderer.dispose();
         renderer.domElement.remove();
       };
+    }).catch((reason: unknown) => {
+      if (!disposed) setError(reason instanceof Error ? reason.message : String(reason));
     });
     return () => {
       disposed = true;
       cleanup?.();
     };
   }, [value]);
-  return <div ref={host} className="mesh-preview" />;
+  return <div className="mesh-preview" style={{ position: 'relative' }}>
+    <div ref={host} style={{ width: '100%', height: '100%' }} />
+    <div style={{ position: 'absolute', top: 8, left: 8, display: 'flex', gap: 6 }}>
+      <button type="button" onClick={() => reset.current?.()}>Fit view</button>
+      <button type="button" aria-pressed={autoRotate} onClick={() => {
+        spinning.current = !spinning.current;
+        setAutoRotate(spinning.current);
+      }}>{autoRotate ? 'Stop rotation' : 'Auto rotate'}</button>
+    </div>
+    {error && <div role="alert" style={{ position: 'absolute', bottom: 8, left: 8 }}>3D preview: {error}</div>}
+  </div>;
 }
 
 export function Preview({ value, running, status, width }: {

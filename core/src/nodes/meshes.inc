@@ -92,6 +92,120 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
     if (context.cancelled()) return {};
     return {{{"geometry", std::const_pointer_cast<const Geometry2D>(geometry)}}, {}};
   }
+  if (type == "3d/SurfaceStrokeMesh") {
+    const auto surface = input<MeshPtr>(context, "surface");
+    const auto source = geometry_input(context);
+    if (!surface || !*surface || !(*surface)->surface || !source)
+      return {{}, {node_error(context.node, "surface.input", "Connect a parametric surface and stroke geometry")}};
+    auto s = *(*surface)->surface;
+    const double radial = numeric_input(context, "radial_offset", 0.5);
+    const double axial = numeric_input(context, "axial_offset", 0.0);
+    const double rotation = numeric_input(context, "rotation_degrees", 0.0);
+    const double width_scale = numeric_input(context, "width_scale", 1.0);
+    const double max_step = numeric_input(context, "max_segment_length", 2.0);
+    const bool override_color = bool_input(context, "override_color", false);
+    const auto color = color_input(context, "color", "#202020");
+    const bool physical = text_input(context, "width_mode", "chart") == "physical";
+    if (!(s.radius_start + radial > 0.0 && s.radius_end + radial > 0.0 &&
+          max_step >= 0.05 && width_scale >= 0.0) ||
+        !std::isfinite(radial + axial + rotation + width_scale + max_step))
+      return {{}, {node_error(context.node, "surface.mesh.parameters", "Invalid surface stroke mesh parameters")}};
+    s.radius_start += radial;
+    s.radius_end += radial;
+    s.translation[2] += axial;
+    s.phase_degrees += rotation;
+    const double sy = std::hypot(s.axial_length, s.radius_end - s.radius_start) / s.height;
+    const double max_sx = 2.0 * std::numbers::pi * std::max(s.radius_start, s.radius_end) / s.width;
+    auto mesh = std::make_shared<Mesh3D>();
+    constexpr std::size_t vertex_limit = 1000000;
+    const auto error_limit = [&]() {
+      return NodeResult{{}, {node_error(context.node, "surface.mesh.limit",
+          "Stroke preview exceeds one million vertices; increase max segment length or reduce grid density")}};
+    };
+    const auto normalize = [](Point p) -> Point {
+      const double l = std::hypot(p[0], p[1]);
+      return l > kEpsilon ? Point{p[0] / l, p[1] / l} : Point{0.0, 0.0};
+    };
+    const auto tangent = [&](const Point& a, const Point& b) -> Point {
+      return normalize({b[0] - a[0], b[1] - a[1]});
+    };
+    for (std::size_t path = 0; path < source->path_count() && !context.cancelled(); ++path) {
+      const auto& style = source->path_style(path);
+      if (style.has_fill)
+        return {{}, {node_error(context.node, "surface.mesh.fill", "Surface Stroke Mesh accepts stroke paths, not fills")}};
+      if (!style.has_stroke || style.stroke_width <= 0.0 || width_scale == 0.0 || style.stroke.a == 0) continue;
+      if (!std::isfinite(style.stroke_width * width_scale))
+        return {{}, {node_error(context.node, "surface.mesh.width", "Nonfinite stroke width")}};
+      auto points = source->path_points(path, 16);
+      for (const auto& p : points)
+        if (!std::isfinite(p[0]) || !std::isfinite(p[1]))
+          return {{}, {node_error(context.node, "surface.mesh.coordinate", "Nonfinite stroke coordinate")}};
+      points.erase(std::unique(points.begin(), points.end(), [](const Point& a, const Point& b) {
+        return std::hypot(a[0] - b[0], a[1] - b[1]) <= kEpsilon;
+      }), points.end());
+      if (points.size() < 2) continue;
+      const bool closed = source->path_closed(path);
+      if (closed && std::hypot(points.front()[0] - points.back()[0],
+                               points.front()[1] - points.back()[1]) > kEpsilon)
+        points.push_back(points.front());
+      std::vector<Point> samples{points.front()};
+      for (std::size_t i = 1; i < points.size() && !context.cancelled(); ++i) {
+        const auto& a = points[i-1];
+        const auto& b = points[i];
+        const double dx = b[0] - a[0], dy = b[1] - a[1];
+        // Subdivide in physical space and angle, including full circumference rings.
+        const double count = std::ceil(std::max(
+            std::hypot(dx * max_sx, dy * sy) / max_step,
+            std::abs(dx) / s.width * 72.0));
+        if (!std::isfinite(count) || count > vertex_limit ||
+            mesh->positions.size() / 3 + 2 * (samples.size() + count) > vertex_limit)
+          return error_limit();
+        const int steps = std::max(1, static_cast<int>(count));
+        for (int k = 1; k <= steps; ++k) {
+          if (context.cancelled()) return {};
+          const double t = static_cast<double>(k) / steps;
+          samples.push_back(k == steps ? b : Point{a[0] + dx * t, a[1] + dy * t});
+        }
+      }
+      if (context.cancelled()) return {};
+      if (mesh->positions.size() / 3 + 2 * samples.size() > vertex_limit) return error_limit();
+      const auto ink = override_color ? color : style.stroke;
+      auto it = std::find(mesh->materials.begin(), mesh->materials.end(), ink);
+      const auto material = static_cast<std::uint32_t>(std::distance(mesh->materials.begin(), it));
+      if (it == mesh->materials.end()) mesh->materials.push_back(ink);
+      const auto first = static_cast<std::uint32_t>(mesh->positions.size() / 3);
+      for (std::size_t i = 0; i < samples.size() && !context.cancelled(); ++i) {
+        const auto& p = samples[i];
+        const auto incoming = i > 0 ? tangent(samples[i-1], p) :
+            (closed ? tangent(samples[samples.size()-2], p) : tangent(p, samples[1]));
+        const auto outgoing = i+1 < samples.size() ? tangent(p, samples[i+1]) :
+            (closed ? tangent(p, samples[1]) : incoming);
+        const Point n0{-incoming[1], incoming[0]}, n1{-outgoing[1], outgoing[0]};
+        auto normal = normalize({n0[0] + n1[0], n0[1] + n1[1]});
+        if (std::hypot(normal[0], normal[1]) <= kEpsilon) normal = n1;
+        const double miter = 1.0 / std::max(0.25, std::abs(normal[0] * n1[0] + normal[1] * n1[1]));
+        double half = style.stroke_width * width_scale * 0.5;
+        if (physical) {
+          const double sx = 2.0 * std::numbers::pi * s.radius(p[1]) / s.width;
+          const auto direction = normalize({normal[1], -normal[0]});
+          half *= std::hypot(sx * direction[0], sy * direction[1]) / (sx * sy);
+        }
+        for (double sign : {-1.0, 1.0}) {
+          const auto vertex = s.position(p[0] + sign * half * miter * normal[0],
+                                         p[1] + sign * half * miter * normal[1]);
+          for (double v : vertex) mesh->positions.push_back(static_cast<float>(v));
+        }
+        if (i > 0) {
+          const auto a = first + static_cast<std::uint32_t>(2 * (i-1));
+          const auto b = a + 1, c = a + 2, d = a + 3;
+          mesh->indices.insert(mesh->indices.end(), {a, c, d, a, d, b});
+          mesh->material_ids.insert(mesh->material_ids.end(), {material, material});
+        }
+      }
+    }
+    if (context.cancelled()) return {};
+    return {{{"mesh", std::const_pointer_cast<const Mesh3D>(mesh)}}, {}};
+  }
   if (type == "3d/Extrude3D") {
     const auto geometry = geometry_input(context);
     auto mesh = std::make_shared<Mesh3D>();

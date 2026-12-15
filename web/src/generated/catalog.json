@@ -5785,6 +5785,148 @@
         "type": "Geometry2D"
       },
       {
+        "key": "surface",
+        "label": "surface",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "radial_offset",
+        "label": "radial offset",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "axial_offset",
+        "label": "axial offset",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "rotation_degrees",
+        "label": "rotation degrees",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "width_scale",
+        "label": "width scale",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "width_mode",
+        "label": "width mode",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "max_segment_length",
+        "label": "max segment length",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "override_color",
+        "label": "override color",
+        "optional": true,
+        "type": "Bool"
+      },
+      {
+        "key": "color",
+        "label": "color",
+        "optional": true,
+        "type": "Color"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "mesh",
+        "label": "mesh",
+        "optional": false,
+        "type": "Mesh3D"
+      }
+    ],
+    "parameters": [
+      {
+        "default": 0.5,
+        "key": "radial_offset",
+        "kind": "float",
+        "label": "radial offset",
+        "step": 0.05
+      },
+      {
+        "default": 0,
+        "key": "axial_offset",
+        "kind": "float",
+        "label": "axial offset",
+        "step": 0.1
+      },
+      {
+        "default": 0,
+        "key": "rotation_degrees",
+        "kind": "float",
+        "label": "rotation degrees",
+        "step": 0.1
+      },
+      {
+        "default": 1,
+        "key": "width_scale",
+        "kind": "float",
+        "label": "width scale",
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "choices": [
+          "chart",
+          "physical"
+        ],
+        "default": "chart",
+        "key": "width_mode",
+        "kind": "choice",
+        "label": "width mode",
+        "step": 1
+      },
+      {
+        "default": 2,
+        "key": "max_segment_length",
+        "kind": "float",
+        "label": "max segment length",
+        "minimum": 0.05,
+        "step": 0.1
+      },
+      {
+        "default": false,
+        "key": "override_color",
+        "kind": "boolean",
+        "label": "override color",
+        "step": 1
+      },
+      {
+        "default": "#202020",
+        "key": "color",
+        "kind": "color",
+        "label": "color",
+        "step": 1
+      }
+    ],
+    "shardable": false,
+    "sink": false,
+    "title": "Surface Stroke Mesh",
+    "type": "3d/SurfaceStrokeMesh",
+    "version": 1
+  },
+  {
+    "category": "3d",
+    "inputs": [
+      {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
         "key": "gradient",
         "label": "gradient",
         "optional": true,

@@ -423,6 +423,17 @@ NodeCatalog::NodeCatalog() {
        p("stroke_width", PK::Float, "0.44", 0, {}, 0.01)},
       {port("surface", VT::Mesh3D)},
       {port("geometry", VT::Geometry2D)}));
+  nodes_.push_back(n("3d/SurfaceStrokeMesh", "Surface Stroke Mesh",
+      {p("radial_offset", PK::Float, "0.5", {}, {}, 0.05),
+       p("axial_offset", PK::Float, "0", {}, {}, 0.1),
+       p("rotation_degrees", PK::Float, "0", {}, {}, 0.1),
+       p("width_scale", PK::Float, "1", 0, {}, 0.05),
+       p("width_mode", PK::Choice, "\"chart\"", {}, {}, 1, {"chart", "physical"}),
+       p("max_segment_length", PK::Float, "2", 0.05, {}, 0.1),
+       p("override_color", PK::Boolean, "false"),
+       p("color", PK::Color, "\"#202020\"")},
+      {port("geometry", VT::Geometry2D), port("surface", VT::Mesh3D)},
+      {port("mesh", VT::Mesh3D)}));
   nodes_.push_back(n("3d/Extrude3D", "Extrude 3D",
       {p("max_height", PK::Float, "60", 0.0), p("base_height", PK::Float, "2", 0.0),
        p("color", PK::Color, "\"#808080\"")},

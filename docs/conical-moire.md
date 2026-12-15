@@ -15,7 +15,7 @@ selects slant length. Set domain_height to axial length for axial Y.
 The mesh is an open shell with welded seam indices, not a solid. The grid
 is a rectangular rotary chart, not an annular-sector sheet-metal development.
 Mesh translation preserves its mapping; boolean and combine do not.
-3D Viewer displays the substrate, not the deformed stroke network.
+Surface Stroke Mesh wraps the deformed stroke network onto the surface.
 
 ## Nodes
 
@@ -41,7 +41,7 @@ Mesh translation preserves its mapping; boolean and combine do not.
   Segmented stroke widths are approximate and not variable extrusion commands.
   A printer must interpret widths or convert strokes to outlines.
 
-The example has A/B and combined SVG sinks and a substrate viewer.
+The example has A/B and combined SVG sinks and a viewer of both deformed grids.
 The dimensions and deformation settings are starting values, not a
 calibrated printer profile. Width compensation is initially disabled.
 
@@ -64,3 +64,18 @@ npm run build
 
 Regenerate the checked-in catalog and rebuild both WASM variants before
 using new nodes in the browser.
+
+## Wrapped 3D preview
+
+Surface Stroke Mesh takes the original surface mesh and final 2D stroke geometry.
+It generates double-sided triangle ribbons, with bounded miter joins and butt
+ends, subdivided by physical length and angle. Chart width mode maps the SVG
+stroke width through the surface metric; physical width mode instead treats the
+width as a target physical width. Avoid compensating twice. The example uses
+chart mode, a 0.8 mm radial separation, and no opaque substrate so the overlapping
+front/back grids are visible. Rotation (degrees), radial offset (mm), axial offset
+(mm), color override and width scale are independent per layer. Set width scale
+to zero to hide a layer. Use Combine3D and Viewer3D. The viewer supports orbit,
+zoom, pan, fit and optional auto-rotate. The ribbons are preview surfaces, not
+watertight printable solids or an optical simulation of real bead thickness.
+The 1-million-vertex cap per stroke mesh prevents unbounded tessellation.
