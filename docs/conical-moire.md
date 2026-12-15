@@ -79,3 +79,8 @@ to zero to hide a layer. Use Combine3D and Viewer3D. The viewer supports orbit,
 zoom, pan, fit and optional auto-rotate. The ribbons are preview surfaces, not
 watertight printable solids or an optical simulation of real bead thickness.
 The 1-million-vertex cap per stroke mesh prevents unbounded tessellation.
+
+For a complete local rebuild from the repository root, use
+`bash scripts/rebuild_web.sh`. Restart Vite afterward. The current
+catalog contains 92 nodes; the runtime now reports a clear mismatch
+if its node types/versions differ from the editor's catalog.

@@ -1,5 +1,7 @@
 /// <reference lib="webworker" />
 
+import editorCatalog from '../generated/catalog.json';
+
 interface EmscriptenModule {
   _malloc(size: number): number;
   _free(pointer: number): void;
@@ -54,10 +56,28 @@ async function loadModule(): Promise<EmscriptenModule> {
     runtimeHandle = module._shade_create(config);
     module._free(config);
     if (!runtimeHandle) throw new Error('C++ runtime initialization failed');
+    // The editor catalog and the separately compiled WASM must describe the
+    // same node types and versions. Fail before loading a graph if stale.
+    const request = writeUtf8(module, JSON.stringify({ operation: 'catalog' }));
+    try {
+      if (!module._shade_command(runtimeHandle, request))
+        throw new Error('Could not read runtime catalog');
+      const event = readEvent(module) as { catalog?: { type: string; version: number }[] };
+      const signature = (nodes: { type: string; version: number }[]) =>
+        nodes.map((node) => `${node.type}@${node.version}`).sort().join('\n');
+      if (!event.catalog || signature(event.catalog) !== signature(editorCatalog))
+        throw new Error(`Stale WASM catalog: runtime has ${event.catalog?.length ?? 0} nodes, editor has ${editorCatalog.length}. From the repository root, run bash scripts/rebuild_web.sh, restart Vite and reload.`);
+    } catch (error) {
+      module._shade_destroy(runtimeHandle);
+      runtimeHandle = 0;
+      throw error;
+    } finally {
+      module._free(request);
+    }
     return module;
   } catch (error) {
     throw new Error(
-      `Unable to load the ${variant} WebAssembly runtime. Build it with the Emscripten preset before starting the editor. ${
+      `Unable to load the ${variant} WebAssembly runtime. Run bash scripts/rebuild_web.sh from the repository root after activating Emscripten. ${
         error instanceof Error ? error.message : String(error)
       }`,
     );

@@ -13,6 +13,10 @@ jobs:
       - run: cmake --preset native-release
       - run: cmake --build --preset native-release --parallel 4
       - run: ctest --test-dir build/native-release --output-on-failure
+      - name: Verify checked-in editor catalog matches native catalog
+        run: |
+          build/native-release/shade catalog > /tmp/native-catalog.json
+          node -e 'const fs = require("fs"); require("assert").deepStrictEqual(JSON.parse(fs.readFileSync("/tmp/native-catalog.json")), JSON.parse(fs.readFileSync("web/src/generated/catalog.json")))'
       - run: build/native-release/shade_benchmark
       - run: for graph in flows/*.shade.json; do build/native-release/shade validate "$graph"; done
       - run: build/native-release/shade render flows/examples-flow.shade.json --out /tmp/shade-ci --frames 0:1 --archive frames.zip --jobs 4
