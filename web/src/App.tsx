@@ -715,8 +715,8 @@ export default function App() {
         const result = await runtime.current!.export(currentRevision, context);
         if (currentRevision !== revision.current) return;
         for (const [sink, outputs] of Object.entries(result.sinks)) {
-          for (const value of Object.values(outputs)) values.push({
-            value, name: sink, path: `variation-${String(item).padStart(6, '0')}`,
+          for (const [port, value] of Object.entries(outputs)) values.push({
+            value, name: value.kind === 'mesh' && port !== 'mesh' ? sink + '-' + port : sink, path: `variation-${String(item).padStart(6, '0')}`,
           });
         }
       }

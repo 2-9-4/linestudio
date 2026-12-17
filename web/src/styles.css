@@ -122,3 +122,9 @@ button { color: inherit; }
 .mesh-layer-controls input[type="range"] { width: 64px; }
 .mesh-layer-controls input[type="number"] { width: 54px; background: #11151d; color: #e5e9ef; border: 1px solid #657182; border-radius: 3px; padding: 3px; }
 .mesh-layer-hint { color: #adb7c7; font-size: 10px; margin-top: 3px; }
+
+.mesh-preview { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; gap: 5px; }
+.mesh-viewport { position: relative; min-height: 0; min-width: 0; }
+.mesh-layer-controls { position: static; max-height: min(220px, 35vh); }
+.mesh-layer-controls > summary { cursor: pointer; font-weight: 600; padding-bottom: 5px; }
+.mesh-error { position: absolute; bottom: 35px; left: 8px; color: #fff; background: #a22; padding: 5px; }

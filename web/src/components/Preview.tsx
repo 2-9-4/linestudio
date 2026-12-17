@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Material } from 'three';
 import type { ArtifactValue, GeometryValue, ImageValue, RuntimeValue, SurfacePreviewDomain } from '../types';
 import { surfacePreviewLayout } from '../surfacePreview';
 import { advanceSpin, batchMesh, materialColor, type ViewerLayer } from '../meshViewer';
@@ -230,7 +231,7 @@ function MeshPreview({ layers }: { layers: ViewerLayer[] }) {
   const [edits, setEdits] = useState<Record<string, Partial<LayerSettings>>>({});
   const [paused, setPaused] = useState(false);
   const [flat, setFlat] = useState(true);
-  const settings = useMemo(() => Object.fromEntries(layers.map(layer => [layer.key, {
+  const settings: Record<string, LayerSettings> = useMemo(() => Object.fromEntries(layers.map(layer => [layer.key, {
     spin: layer.spin, opacity: layer.opacity, visible: true, ...edits[layer.key],
   } satisfies LayerSettings])), [layers, edits]);
   const live = useRef({ settings, paused, flat });
@@ -253,6 +254,8 @@ function MeshPreview({ layers }: { layers: ViewerLayer[] }) {
       camera.up.set(0, 0, 1);
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NoToneMapping;
       element.appendChild(renderer.domElement);
       const controls = new OrbitControls(camera, renderer.domElement);
       renderer.domElement.tabIndex = 0;
@@ -292,7 +295,7 @@ function MeshPreview({ layers }: { layers: ViewerLayer[] }) {
         const litMaterials = source.map(c => new THREE.MeshStandardMaterial({
           color: c.rgb, side: THREE.DoubleSide, roughness: 0.7, toneMapped: false,
         }));
-        const mesh = new THREE.Mesh(geometry, flatMaterials);
+        const mesh = new THREE.Mesh(geometry, flatMaterials as Material[]);
         const pivot = new THREE.Group();
         const origin = value.spinOrigin ?? [0, 0, 0];
         pivot.position.set(...origin);
@@ -432,7 +435,8 @@ function MeshPreview({ layers }: { layers: ViewerLayer[] }) {
       cleanup?.();
     };
   }, [layers]);
-  return <div className="mesh-preview" style={{ position: 'relative' }}>
+  return <div className="mesh-preview">
+    <div className="mesh-viewport">
     <div ref={host} className="mesh-canvas-host" />
     <div className="mesh-view-controls">
       <button type="button" onClick={() => reset.current?.()}>Fit view</button>
@@ -447,7 +451,11 @@ function MeshPreview({ layers }: { layers: ViewerLayer[] }) {
         setAutoRotate(spinning.current);
       }}>{autoRotate ? 'Stop rotation' : 'Auto rotate'}</button>
     </div>
-    <div className="mesh-layer-controls">
+    <div className="mesh-view-help">Drag: orbit · Right-drag: pan · Scroll: zoom</div>
+    {error && <div role="alert" className="mesh-error">3D preview: {error}</div>}
+    </div>
+    <details className="mesh-layer-controls" open>
+      <summary>Layers and spin</summary>
       <div className="mesh-layer-toolbar">
         <button type="button" onClick={() => setPaused(p => !p)}>{paused ? 'Resume spin' : 'Pause spin'}</button>
         <button type="button" onClick={() => resetAngles.current?.()}>Reset angles</button>
@@ -472,9 +480,7 @@ function MeshPreview({ layers }: { layers: ViewerLayer[] }) {
         </div>;
       })}
       <div className="mesh-layer-hint">Negative spin reverses direction · 0 holds still · preview only</div>
-    </div>
-    <div className="mesh-view-help">Drag: orbit · Right-drag: pan · Scroll: zoom</div>
-    {error && <div role="alert" style={{ position: 'absolute', bottom: 8, left: 8 }}>3D preview: {error}</div>}
+    </details>
   </div>;
 }
 
