@@ -85,11 +85,20 @@ export interface NodeTiming {
   cacheHit: boolean;
 }
 
+export interface SurfacePreviewDomain {
+  width: number;
+  height: number;
+  axialLength: number;
+  radiusStart: number;
+  radiusEnd: number;
+}
+
 export interface ArtifactValue {
   kind: 'artifact';
   mimeType: string;
   fileName: string;
   text: string;
+  surface?: SurfacePreviewDomain;
 }
 
 export interface ImageValue {
@@ -106,6 +115,7 @@ export interface MeshValue {
   indices: number[];
   materialIds: number[];
   materials: string[];
+  spinOrigin?: [number, number, number];
 }
 
 export interface GeometryStyleValue {

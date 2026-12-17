@@ -70,6 +70,19 @@ struct Geometry2D {
   [[nodiscard]] const PathStyle& path_style(std::size_t path_index) const;
 };
 
+// Rectangular chart of a positive-radius surface of revolution.
+struct SurfaceDomain {
+  double width{376.991118430775}, height{200.0};
+  double axial_length{200.0}, radius_start{60.0}, radius_end{53.0158461};
+  double phase_degrees{0.0};
+  std::array<double, 3> translation{};
+  int columns{120}, rows{80};
+  std::string grid_pattern{"grid"};
+
+  [[nodiscard]] double radius(double y) const noexcept;
+  [[nodiscard]] std::array<double, 3> position(double x, double y) const noexcept;
+};
+
 enum class FieldOpcode : std::uint8_t {
   Constant,
   LinearY,
@@ -92,6 +105,8 @@ enum class FieldOpcode : std::uint8_t {
   Remap,
   RasterSample,
   Neighborhood,
+  SurfacePerlin,
+  SurfaceRadius,
 };
 
 struct FieldInstruction {
@@ -100,6 +115,7 @@ struct FieldInstruction {
   std::int32_t lhs{-1};
   std::int32_t rhs{-1};
   std::int32_t raster{-1};
+  std::optional<SurfaceDomain> surface{};
 };
 
 struct RasterFieldData {
@@ -142,6 +158,9 @@ struct Mesh3D {
   std::vector<std::uint32_t> indices;
   std::vector<std::uint32_t> material_ids;
   std::vector<ColorRGBA> materials;
+  std::optional<SurfaceDomain> surface{};
+  // Axis origin for preview-only rotation about Z; does not imply a UV domain.
+  std::optional<std::array<double, 3>> spin_origin{};
 
   [[nodiscard]] std::size_t byte_size() const noexcept;
 };
@@ -157,6 +176,7 @@ struct Artifact {
   std::string mime_type;
   std::string file_name;
   std::vector<std::uint8_t> bytes;
+  std::optional<SurfaceDomain> preview_surface{};
 };
 
 using GeometryPtr = std::shared_ptr<const Geometry2D>;

@@ -1,5 +1,7 @@
 /// <reference lib="webworker" />
 
+import editorCatalog from '../generated/catalog.json';
+
 interface EmscriptenModule {
   _malloc(size: number): number;
   _free(pointer: number): void;
@@ -54,10 +56,33 @@ async function loadModule(): Promise<EmscriptenModule> {
     runtimeHandle = module._shade_create(config);
     module._free(config);
     if (!runtimeHandle) throw new Error('C++ runtime initialization failed');
+    // The editor catalog and the separately compiled WASM must describe the
+    // same node types and versions. Fail before loading a graph if stale.
+    const request = writeUtf8(module, JSON.stringify({ operation: 'catalog' }));
+    try {
+      if (!module._shade_command(runtimeHandle, request))
+        throw new Error('Could not read runtime catalog');
+      const event = readEvent(module) as { catalog?: unknown[] };
+      const canonical = (value: unknown): unknown => {
+        if (Array.isArray(value)) return value.map(canonical);
+        if (value !== null && typeof value === 'object')
+          return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))
+            .map(([key, item]) => [key, canonical(item)]));
+        return value;
+      };
+      if (!event.catalog || JSON.stringify(canonical(event.catalog)) !== JSON.stringify(canonical(editorCatalog)))
+        throw new Error(`Stale WASM catalog: runtime has ${event.catalog?.length ?? 0} nodes, editor has ${editorCatalog.length}. From the repository root, run bash scripts/rebuild_web.sh, restart Vite and reload.`);
+    } catch (error) {
+      module._shade_destroy(runtimeHandle);
+      runtimeHandle = 0;
+      throw error;
+    } finally {
+      module._free(request);
+    }
     return module;
   } catch (error) {
     throw new Error(
-      `Unable to load the ${variant} WebAssembly runtime. Build it with the Emscripten preset before starting the editor. ${
+      `Unable to load the ${variant} WebAssembly runtime. Run bash scripts/rebuild_web.sh from the repository root after activating Emscripten. ${
         error instanceof Error ? error.message : String(error)
       }`,
     );

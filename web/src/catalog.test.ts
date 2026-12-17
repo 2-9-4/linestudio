@@ -3,8 +3,8 @@ import { catalog, catalogByType, defaultParameters, typesCompatible } from './ca
 
 describe('generated node catalog', () => {
   it('contains the full catalog with stable unique keys', () => {
-    expect(catalog).toHaveLength(83);
-    expect(new Set(catalog.map((node) => node.type)).size).toBe(83);
+    expect(catalog).toHaveLength(92);
+    expect(new Set(catalog.map((node) => node.type)).size).toBe(92);
     expect(catalog.every((node) => node.category.length > 0)).toBe(true);
   });
 
@@ -18,6 +18,13 @@ describe('generated node catalog', () => {
   it('derives parameter defaults from the C++ catalog', () => {
     expect(defaultParameters('deform/Rotate')).toMatchObject({ angle: 0, cx: 450, cy: 350 });
     expect(catalogByType.get('svg/SVGOutput')?.sink).toBe(true);
+    expect(catalogByType.get('svg/SVGOutput')?.inputs).toContainEqual({
+      key: 'surface', label: 'surface', type: 'Mesh3D', optional: true,
+    });
+    expect(defaultParameters('3d/FrustumSurface')).toMatchObject({ grid_pattern: 'grid' });
+    expect(defaultParameters('3d/SurfaceGrid')).toMatchObject({ pattern: 'surface' });
+    expect(defaultParameters('3d/Viewer3D')).toMatchObject({ surface_inset: 0, mesh_1_spin: 0, mesh_2_opacity: 1 });
+    expect(defaultParameters('3d/SurfaceStrokeMesh')).toMatchObject({ surface_axial_offset: 0 });
   });
 
   it('provides defaults for unconnected float inputs, including 3D Perlin time', () => {

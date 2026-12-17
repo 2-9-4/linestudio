@@ -294,6 +294,30 @@ NodeResult execute_field_node(const NodeExecutionContext& context) {
     field->root = 0;
     return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
   }
+  if (type == "gradient/SurfacePerlin" || type == "gradient/SurfaceRadius") {
+    const auto mesh = input<MeshPtr>(context, "surface");
+    if (!mesh || !*mesh || !(*mesh)->surface)
+      return {{}, {node_error(context.node, "surface.input", "Connect a parametric surface mesh")}};
+    const auto& s = *(*mesh)->surface;
+    auto field = std::make_shared<ScalarField2D>();
+    field->shape = CanvasShape{s.width, s.height};
+    FieldInstruction instruction;
+    instruction.surface = s;
+    instruction.opcode = type == "gradient/SurfaceRadius" ? FieldOpcode::SurfaceRadius
+                                                          : FieldOpcode::SurfacePerlin;
+    instruction.args = {
+        static_cast<double>(integer_input(context, "seed", 42)),
+        std::max(0.001, numeric_input(context, "noise_scale", 30.0)),
+        static_cast<double>(std::clamp(integer_input(context, "octaves", 3), 1, 12)),
+        std::clamp(numeric_input(context, "persistence", 0.5), 0.0, 1.0),
+        std::clamp(numeric_input(context, "lacunarity", 2.0), 1.0, 4.0),
+        numeric_input(context, "offset_3d_x", 0.0),
+        numeric_input(context, "phase_x", 0.0),
+        numeric_input(context, "offset_3d_z", 0.0)};
+    field->instructions.push_back(instruction);
+    field->root = 0;
+    return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
+  }
   if (type == "gradient/PerlinNoise" || type == "gradient/PerlinNoise3D") {
     auto field = std::make_shared<ScalarField2D>();
     const bool is3d = type == "gradient/PerlinNoise3D";
