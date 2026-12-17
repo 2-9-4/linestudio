@@ -159,6 +159,8 @@ struct Mesh3D {
   std::vector<std::uint32_t> material_ids;
   std::vector<ColorRGBA> materials;
   std::optional<SurfaceDomain> surface{};
+  // Axis origin for preview-only rotation about Z; does not imply a UV domain.
+  std::optional<std::array<double, 3>> spin_origin{};
 
   [[nodiscard]] std::size_t byte_size() const noexcept;
 };

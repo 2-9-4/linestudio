@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ArtifactValue, GeometryValue, ImageValue, MeshValue, RuntimeValue, SurfacePreviewDomain } from '../types';
+import type { ArtifactValue, GeometryValue, ImageValue, RuntimeValue, SurfacePreviewDomain } from '../types';
 import { surfacePreviewLayout } from '../surfacePreview';
+import { advanceSpin, batchMesh, materialColor, type ViewerLayer } from '../meshViewer';
 
 function TaperedPreview({ url, domain }: { url: string; domain: SurfacePreviewDomain }) {
   const host = useRef<HTMLDivElement>(null);
@@ -217,7 +218,8 @@ function GeometryPreview({ value }: { value: GeometryValue }) {
   return <div ref={host} className="geometry-preview"><canvas ref={canvas} /></div>;
 }
 
-function MeshPreview({ value }: { value: MeshValue }) {
+type LayerSettings = { spin: number; opacity: number; visible: boolean; color?: string };
+function MeshPreview({ layers }: { layers: ViewerLayer[] }) {
   const host = useRef<HTMLDivElement>(null);
   const spinning = useRef(false);
   const [autoRotate, setAutoRotate] = useState(false);
@@ -225,6 +227,18 @@ function MeshPreview({ value }: { value: MeshValue }) {
   const view = useRef<((direction: 'front' | 'side' | 'top' | 'iso' | 'near' | 'far') => void) | undefined>(undefined);
   const savedView = useRef<{ position: number[]; target: number[] } | undefined>(undefined);
   const [error, setError] = useState('');
+  const [edits, setEdits] = useState<Record<string, Partial<LayerSettings>>>({});
+  const [paused, setPaused] = useState(false);
+  const [flat, setFlat] = useState(true);
+  const settings = useMemo(() => Object.fromEntries(layers.map(layer => [layer.key, {
+    spin: layer.spin, opacity: layer.opacity, visible: true, ...edits[layer.key],
+  } satisfies LayerSettings])), [layers, edits]);
+  const live = useRef({ settings, paused, flat });
+  useEffect(() => { live.current = { settings, paused, flat }; }, [settings, paused, flat]);
+  const update = (key: string, change: Partial<LayerSettings>) =>
+    setEdits(old => ({ ...old, [key]: { ...old[key], ...change } }));
+  const resetAngles = useRef<(() => void) | undefined>(undefined);
+  const angles = useRef<Record<string, number>>({});
   useEffect(() => {
     if (!host.current) return;
     const element = host.current;
@@ -258,33 +272,74 @@ function MeshPreview({ value }: { value: MeshValue }) {
       const focusCanvas = () => renderer.domElement.focus({ preventScroll: true });
       renderer.domElement.addEventListener('pointerdown', focusCanvas);
       controls.autoRotateSpeed = 1;
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(value.positions, 3));
-      geometry.setIndex(value.indices);
-      if (value.normals.length === value.positions.length)
-        geometry.setAttribute('normal', new THREE.Float32BufferAttribute(value.normals, 3));
-      else geometry.computeVertexNormals();
-      const materials = (value.materials.length ? value.materials : ['#a7e8bd']).map(
-        (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, side: THREE.DoubleSide }),
-      );
-      // Batch contiguous material runs, not one draw per triangle.
-      const triangles = Math.floor(value.indices.length / 3);
-      const materialAt = (triangle: number) => Math.max(0, Math.min(value.materialIds[triangle] ?? 0, materials.length - 1));
-      let first = 0;
-      while (first < triangles) {
-        const material = materialAt(first);
-        let last = first + 1;
-        while (last < triangles && materialAt(last) === material) last++;
-        geometry.addGroup(first * 3, (last - first) * 3, material);
-        first = last;
-      }
-      geometry.computeBoundingSphere();
-      const mesh = new THREE.Mesh(geometry, materials);
-      scene.add(mesh);
+      const bounds = new THREE.Box3();
+      const objects = layers.map(layer => {
+        const value = layer.mesh;
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(value.positions, 3));
+        const batch = batchMesh(value);
+        geometry.setIndex(new THREE.BufferAttribute(batch.indices, 1));
+        for (const group of batch.groups) geometry.addGroup(group.start, group.count, group.material);
+        if (value.normals.length === value.positions.length)
+          geometry.setAttribute('normal', new THREE.Float32BufferAttribute(value.normals, 3));
+        else geometry.computeVertexNormals();
+        geometry.computeBoundingBox();
+        if (geometry.boundingBox && !geometry.boundingBox.isEmpty()) bounds.union(geometry.boundingBox);
+        const source = (value.materials.length ? value.materials : ['#a7e8bd']).map(materialColor);
+        const flatMaterials = source.map(c => new THREE.MeshBasicMaterial({
+          color: c.rgb, side: THREE.DoubleSide, toneMapped: false,
+        }));
+        const litMaterials = source.map(c => new THREE.MeshStandardMaterial({
+          color: c.rgb, side: THREE.DoubleSide, roughness: 0.7, toneMapped: false,
+        }));
+        const mesh = new THREE.Mesh(geometry, flatMaterials);
+        const pivot = new THREE.Group();
+        const origin = value.spinOrigin ?? [0, 0, 0];
+        pivot.position.set(...origin);
+        mesh.position.set(-origin[0], -origin[1], -origin[2]);
+        pivot.add(mesh);
+        pivot.rotation.z = angles.current[layer.key] ?? 0;
+        scene.add(pivot);
+        return { layer, geometry, source, flatMaterials, litMaterials, mesh, pivot };
+      });
       scene.add(new THREE.HemisphereLight(0xffffff, 0x626672, 2.2));
-      const sphere = geometry.boundingSphere;
-      const center = sphere?.center ?? new THREE.Vector3();
-      const radius = Math.max(1, sphere?.radius ?? 100);
+      const sphere = bounds.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 100) :
+        bounds.getBoundingSphere(new THREE.Sphere());
+      const center = sphere.center;
+      const radius = Math.max(1, sphere.radius);
+      resetAngles.current = () => {
+        for (const object of objects) {
+          object.pivot.rotation.z = 0;
+          angles.current[object.layer.key] = 0;
+        }
+      };
+      let previous: typeof live.current | undefined;
+      const applySettings = () => {
+        const current = live.current;
+        if (current === previous) return;
+        previous = current;
+        for (const object of objects) {
+          const s = current.settings[object.layer.key];
+          if (!s) continue;
+          object.pivot.visible = s.visible && s.opacity > 0;
+          object.mesh.material = current.flat ? object.flatMaterials : object.litMaterials;
+          for (const materials of [object.flatMaterials, object.litMaterials]) {
+            materials.forEach((material, index) => {
+              const color = object.source[index];
+              const opacity = s.opacity * color.alpha;
+              material.color.set(s.color ?? color.rgb);
+              material.opacity = opacity;
+              const transparent = opacity < 1;
+              if (material.transparent !== transparent) {
+                material.transparent = transparent;
+                material.needsUpdate = true;
+              }
+              material.depthWrite = !transparent;
+            });
+          }
+        }
+      };
+      applySettings();
       const fit = () => {
         const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect));
         const distance = radius / Math.sin(halfFov) * 1.12;
@@ -334,13 +389,23 @@ function MeshPreview({ value }: { value: MeshValue }) {
         controls.update();
       };
       let frame = 0;
-      const animate = () => {
+      let last = performance.now();
+      const animate = (now: number) => {
         frame = requestAnimationFrame(animate);
+        const elapsed = (now - last) / 1000;
+        last = now;
+        applySettings();
+        for (const object of objects) {
+          const s = live.current.settings[object.layer.key];
+          if (!s || object.layer.key === 'surface') continue;
+          object.pivot.rotation.z = advanceSpin(object.pivot.rotation.z, s.spin, elapsed, live.current.paused);
+          angles.current[object.layer.key] = object.pivot.rotation.z;
+        }
         controls.autoRotate = spinning.current;
         controls.update();
         renderer.render(scene, camera);
       };
-      animate();
+      frame = requestAnimationFrame(animate);
       cleanup = () => {
         savedView.current = { position: camera.position.toArray(), target: controls.target.toArray() };
         reset.current = undefined;
@@ -351,8 +416,11 @@ function MeshPreview({ value }: { value: MeshValue }) {
         cancelAnimationFrame(frame);
         observer.disconnect();
         controls.dispose();
-        geometry.dispose();
-        for (const material of materials) material.dispose();
+        resetAngles.current = undefined;
+        for (const object of objects) {
+          object.geometry.dispose();
+          for (const material of [...object.flatMaterials, ...object.litMaterials]) material.dispose();
+        }
         renderer.dispose();
         renderer.domElement.remove();
       };
@@ -363,7 +431,7 @@ function MeshPreview({ value }: { value: MeshValue }) {
       disposed = true;
       cleanup?.();
     };
-  }, [value]);
+  }, [layers]);
   return <div className="mesh-preview" style={{ position: 'relative' }}>
     <div ref={host} className="mesh-canvas-host" />
     <div className="mesh-view-controls">
@@ -379,13 +447,41 @@ function MeshPreview({ value }: { value: MeshValue }) {
         setAutoRotate(spinning.current);
       }}>{autoRotate ? 'Stop rotation' : 'Auto rotate'}</button>
     </div>
+    <div className="mesh-layer-controls">
+      <div className="mesh-layer-toolbar">
+        <button type="button" onClick={() => setPaused(p => !p)}>{paused ? 'Resume spin' : 'Pause spin'}</button>
+        <button type="button" onClick={() => resetAngles.current?.()}>Reset angles</button>
+        <button type="button" onClick={() => setEdits({})}>Reset settings</button>
+        <label><input type="checkbox" checked={flat} onChange={e => setFlat(e.target.checked)} /> Flat colors</label>
+      </div>
+      {layers.map(layer => {
+        const s = settings[layer.key];
+        const sourceColor = materialColor(layer.mesh.materials[0] ?? '#a7e8bd').rgb;
+        return <div className="mesh-layer-row" key={layer.key}>
+          <label className="mesh-layer-name"><input type="checkbox" checked={s.visible} onChange={e => update(layer.key, { visible: e.target.checked })} />{layer.label}</label>
+          <label title="Preview color override"><input type="color" aria-label={layer.label + ' color'}
+            value={s.color ?? sourceColor} onChange={e => update(layer.key, { color: e.target.value })} /></label>
+          <button type="button" disabled={!s.color} title="Use source material colors" onClick={() => update(layer.key, { color: undefined })}>Source</button>
+          <label className="mesh-opacity">Opacity <input type="range" min="0" max="1" step="0.05" aria-label={layer.label + ' opacity'}
+            value={s.opacity} onChange={e => update(layer.key, { opacity: Number(e.target.value) })} /></label>
+          {layer.key !== 'surface' && <label className="mesh-spin">Spin <input type="number" min="-360" max="360" step="0.5"
+            aria-label={layer.label + ' spin degrees per second'} value={s.spin}
+            onChange={e => update(layer.key, { spin: Math.max(-360, Math.min(360, Number(e.target.value) || 0)) })} /> °/s
+            <button type="button" title="Reverse direction" onClick={() => update(layer.key, { spin: -s.spin || -3 })}>Reverse</button>
+          </label>}
+        </div>;
+      })}
+      <div className="mesh-layer-hint">Negative spin reverses direction · 0 holds still · preview only</div>
+    </div>
     <div className="mesh-view-help">Drag: orbit · Right-drag: pan · Scroll: zoom</div>
     {error && <div role="alert" style={{ position: 'absolute', bottom: 8, left: 8 }}>3D preview: {error}</div>}
   </div>;
 }
 
-export function Preview({ value, running, status, width }: {
+export function Preview({ value, layers = [], viewerKey, running, status, width }: {
   value?: RuntimeValue;
+  layers?: ViewerLayer[];
+  viewerKey?: string;
   running: boolean;
   status: string;
   width?: number;
@@ -400,7 +496,7 @@ export function Preview({ value, running, status, width }: {
         {value?.kind === 'artifact' && <SvgPreview value={value as ArtifactValue} />}
         {value?.kind === 'geometry' && <GeometryPreview value={value as GeometryValue} />}
         {value?.kind === 'image' && <ImagePreview value={value as ImageValue} />}
-        {value?.kind === 'mesh' && <MeshPreview value={value as MeshValue} />}
+        {layers.length > 0 && <MeshPreview key={viewerKey} layers={layers} />}
         {!value && <div className="preview-empty">No completed preview yet</div>}
       </div>
     </section>

@@ -124,23 +124,27 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
     auto s = *(*surface)->surface;
     const double radial = numeric_input(context, "radial_offset", 0.5);
     const double axial = numeric_input(context, "axial_offset", 0.0);
+    const double surface_axial = numeric_input(context, "surface_axial_offset", 0.0);
+    // Translate the chart along the extended cone, preserving its taper.
+    const double radial_shift = radial + (s.radius_end - s.radius_start) * surface_axial / s.axial_length;
     const double rotation = numeric_input(context, "rotation_degrees", 0.0);
     const double width_scale = numeric_input(context, "width_scale", 1.0);
     const double max_step = numeric_input(context, "max_segment_length", 2.0);
     const bool override_color = bool_input(context, "override_color", false);
     const auto color = color_input(context, "color", "#202020");
     const bool physical = text_input(context, "width_mode", "chart") == "physical";
-    if (!(s.radius_start + radial > 0.0 && s.radius_end + radial > 0.0 &&
+    if (!(s.radius_start + radial_shift > 0.0 && s.radius_end + radial_shift > 0.0 &&
           max_step >= 0.05 && width_scale >= 0.0) ||
-        !std::isfinite(radial + axial + rotation + width_scale + max_step))
+        !std::isfinite(radial_shift + axial + surface_axial + rotation + width_scale + max_step))
       return {{}, {node_error(context.node, "surface.mesh.parameters", "Invalid surface stroke mesh parameters")}};
-    s.radius_start += radial;
-    s.radius_end += radial;
-    s.translation[2] += axial;
+    s.radius_start += radial_shift;
+    s.radius_end += radial_shift;
+    s.translation[2] += axial + surface_axial;
     s.phase_degrees += rotation;
     const double sy = std::hypot(s.axial_length, s.radius_end - s.radius_start) / s.height;
     const double max_sx = 2.0 * std::numbers::pi * std::max(s.radius_start, s.radius_end) / s.width;
     auto mesh = std::make_shared<Mesh3D>();
+    mesh->spin_origin = s.translation;
     constexpr std::size_t vertex_limit = 1000000;
     const auto error_limit = [&]() {
       return NodeResult{{}, {node_error(context.node, "surface.mesh.limit",
@@ -301,6 +305,11 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
     const float x = static_cast<float>(numeric_input(context, "x", 0.0));
     const float y = static_cast<float>(numeric_input(context, "y", 0.0));
     const float z = static_cast<float>(numeric_input(context, "z", 0.0));
+    if (mesh->spin_origin) {
+      (*mesh->spin_origin)[0] += x;
+      (*mesh->spin_origin)[1] += y;
+      (*mesh->spin_origin)[2] += z;
+    }
     if (mesh->surface) {
       mesh->surface->translation[0] += x;
       mesh->surface->translation[1] += y;

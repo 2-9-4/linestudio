@@ -197,7 +197,7 @@ int main(int argc, char** argv) try {
             relative = prefix / (sink + ".png");
             bytes = shade::encode_png(**image);
           } else if (const auto* mesh = std::get_if<shade::MeshPtr>(&value); mesh && *mesh) {
-            relative = prefix / (sink + ".stl");
+            relative = prefix / (sink + (port_name == "mesh" ? "" : "-" + port_name) + ".stl");
             bytes = shade::encode_binary_stl(**mesh);
           }
           if (bytes.empty()) continue;

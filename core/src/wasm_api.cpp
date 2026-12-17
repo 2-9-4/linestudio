@@ -84,10 +84,13 @@ shade::Json value_json(const shade::Value& value) {
     auto materials = shade::Json::array();
     for (const auto& material : (*mesh)->materials)
       materials.push_back(material.to_hex());
-    return {{"kind", "mesh"}, {"positions", (*mesh)->positions},
+    shade::Json result{{"kind", "mesh"}, {"positions", (*mesh)->positions},
             {"normals", (*mesh)->normals}, {"indices", (*mesh)->indices},
             {"materialIds", (*mesh)->material_ids},
             {"materials", std::move(materials)}};
+    if ((*mesh)->spin_origin) result["spinOrigin"] = *(*mesh)->spin_origin;
+    else if ((*mesh)->surface) result["spinOrigin"] = (*mesh)->surface->translation;
+    return result;
   }
   if (const auto* number = std::get_if<double>(&value)) return {{"kind", "float"}, {"value", *number}};
   if (const auto* integer = std::get_if<std::int32_t>(&value)) return {{"kind", "integer"}, {"value", *integer}};

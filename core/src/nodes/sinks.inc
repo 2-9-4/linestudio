@@ -62,8 +62,39 @@ NodeResult execute_sink(const NodeExecutionContext& context) {
     return {{{"image", std::const_pointer_cast<const ImageRGBA8>(image)}}, {}};
   }
   if (context.node.type == "3d/Viewer3D") {
-    const auto mesh = input<MeshPtr>(context, "mesh");
-    return mesh ? NodeResult{{{"mesh", *mesh}}, {}} : NodeResult{};
+    OutputMap outputs;
+    for (const std::string key : {"mesh", "surface", "mesh_1", "mesh_2", "mesh_3", "mesh_4"}) {
+      const auto source = input<MeshPtr>(context, key);
+      if (!source || !*source) continue;
+      if (key == "surface" && (*source)->surface) {
+        const auto& s = *(*source)->surface;
+        const double inset = numeric_input(context, "surface_inset", 0.0);
+        if (!std::isfinite(inset) || inset < 0.0 ||
+            inset >= std::min(s.radius_start, s.radius_end))
+          return {{}, {node_error(context.node, "viewer.inset", "Surface inset must be nonnegative and smaller than both radii")}};
+        if (inset > 0.0) {
+          auto mesh = std::make_shared<Mesh3D>(**source);
+          mesh->surface->radius_start -= inset;
+          mesh->surface->radius_end -= inset;
+          mesh->normals.clear();
+          for (std::size_t i = 0; i + 2 < mesh->positions.size(); i += 3) {
+            const double x = mesh->positions[i] - s.translation[0];
+            const double y = mesh->positions[i+1] - s.translation[1];
+            const double radius = std::hypot(x, y);
+            if (radius > inset) {
+              mesh->positions[i] = static_cast<float>(s.translation[0] + x * (1.0 - inset/radius));
+              mesh->positions[i+1] = static_cast<float>(s.translation[1] + y * (1.0 - inset/radius));
+            }
+          }
+          outputs.emplace(key, std::const_pointer_cast<const Mesh3D>(mesh));
+        } else outputs.emplace(key, *source);
+      } else outputs.emplace(key, *source);
+      // Preview settings are separate scalars; exporters ignore them.
+      outputs.emplace(key + "_spin", key == "surface" ? 0.0 :
+          std::clamp(numeric_input(context, key + "_spin", 0.0), -360.0, 360.0));
+      outputs.emplace(key + "_opacity", std::clamp(numeric_input(context, key + "_opacity", 1.0), 0.0, 1.0));
+    }
+    return {std::move(outputs), {}};
   }
   return {};
 }

@@ -108,3 +108,17 @@ button { color: inherit; }
 .mesh-view-controls { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; }
 .mesh-view-controls button { pointer-events: auto; }
 .mesh-view-help { position: absolute; bottom: 8px; left: 8px; font-size: 11px; background: #242935d9; color: #e5e9ef; border-radius: 4px; padding: 5px 8px; pointer-events: none; }
+
+/* Independent 3D layer controls. Only these controls consume pointer events. */
+.mesh-layer-controls { position: absolute; left: 8px; right: 8px; bottom: 36px; max-height: 42%; overflow: auto; background: #242935eb; color: #e5e9ef; border-radius: 5px; padding: 7px; font-size: 11px; }
+.mesh-layer-toolbar, .mesh-layer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.mesh-layer-toolbar { margin-bottom: 6px; }
+.mesh-layer-row { border-top: 1px solid #515868; padding: 5px 0; }
+.mesh-layer-controls button { background: #303747; color: #e5e9ef; border: 1px solid #657182; border-radius: 3px; padding: 3px 5px; font-size: 10px; cursor: pointer; }
+.mesh-layer-controls button:disabled { opacity: .45; cursor: default; }
+.mesh-layer-controls label { display: inline-flex; align-items: center; gap: 4px; }
+.mesh-layer-name { min-width: 65px; }
+.mesh-layer-controls input[type="color"] { width: 25px; height: 21px; padding: 1px; }
+.mesh-layer-controls input[type="range"] { width: 64px; }
+.mesh-layer-controls input[type="number"] { width: 54px; background: #11151d; color: #e5e9ef; border: 1px solid #657182; border-radius: 3px; padding: 3px; }
+.mesh-layer-hint { color: #adb7c7; font-size: 10px; margin-top: 3px; }

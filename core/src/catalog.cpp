@@ -428,6 +428,7 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("3d/SurfaceStrokeMesh", "Surface Stroke Mesh",
       {p("radial_offset", PK::Float, "0.5", {}, {}, 0.05),
        p("axial_offset", PK::Float, "0", {}, {}, 0.1),
+       p("surface_axial_offset", PK::Float, "0", {}, {}, 0.1),
        p("rotation_degrees", PK::Float, "0", {}, {}, 0.1),
        p("width_scale", PK::Float, "1", 0, {}, 0.05),
        p("width_mode", PK::Choice, "\"chart\"", {}, {}, 1, {"chart", "physical"}),
@@ -452,7 +453,26 @@ NodeCatalog::NodeCatalog() {
       {p("operation", PK::Choice, "\"difference\"", {}, {}, 1.0,
          {"union", "difference", "intersection"})},
       {port("a", VT::Mesh3D), port("b", VT::Mesh3D)}, {port("mesh", VT::Mesh3D)}));
-  nodes_.push_back(n("3d/Viewer3D", "3D Viewer", {}, {port("mesh", VT::Mesh3D)}, {}, true));
+  nodes_.push_back(n("3d/Viewer3D", "3D Viewer",
+      {p("surface_inset", PK::Float, "0", 0, {}, 0.05),
+       p("mesh_spin", PK::Float, "0", -360, 360, 0.1),
+       p("mesh_opacity", PK::Float, "1", 0, 1, 0.05),
+       p("surface_opacity", PK::Float, "1", 0, 1, 0.05),
+       p("mesh_1_spin", PK::Float, "0", -360, 360, 0.1),
+       p("mesh_1_opacity", PK::Float, "1", 0, 1, 0.05),
+       p("mesh_2_spin", PK::Float, "0", -360, 360, 0.1),
+       p("mesh_2_opacity", PK::Float, "1", 0, 1, 0.05),
+       p("mesh_3_spin", PK::Float, "0", -360, 360, 0.1),
+       p("mesh_3_opacity", PK::Float, "1", 0, 1, 0.05),
+       p("mesh_4_spin", PK::Float, "0", -360, 360, 0.1),
+       p("mesh_4_opacity", PK::Float, "1", 0, 1, 0.05)},
+      {port("mesh", VT::Mesh3D, true),
+       port("surface", VT::Mesh3D, true),
+       port("mesh_1", VT::Mesh3D, true),
+       port("mesh_2", VT::Mesh3D, true),
+       port("mesh_3", VT::Mesh3D, true),
+       port("mesh_4", VT::Mesh3D, true)},
+      {}, true));
 
   // Utilities and sinks.
   nodes_.push_back(n("util/Float", "Float", {p("value", PK::Float, "1")}, {},

@@ -5841,6 +5841,12 @@
         "type": "Float64"
       },
       {
+        "key": "surface_axial_offset",
+        "label": "surface axial offset",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
         "key": "rotation_degrees",
         "label": "rotation degrees",
         "optional": true,
@@ -5898,6 +5904,13 @@
         "key": "axial_offset",
         "kind": "float",
         "label": "axial offset",
+        "step": 0.1
+      },
+      {
+        "default": 0,
+        "key": "surface_axial_offset",
+        "kind": "float",
+        "label": "surface axial offset",
         "step": 0.1
       },
       {
@@ -6192,12 +6205,222 @@
       {
         "key": "mesh",
         "label": "mesh",
-        "optional": false,
+        "optional": true,
         "type": "Mesh3D"
+      },
+      {
+        "key": "surface",
+        "label": "surface",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "mesh_1",
+        "label": "mesh 1",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "mesh_2",
+        "label": "mesh 2",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "mesh_3",
+        "label": "mesh 3",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "mesh_4",
+        "label": "mesh 4",
+        "optional": true,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "surface_inset",
+        "label": "surface inset",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_spin",
+        "label": "mesh spin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_opacity",
+        "label": "mesh opacity",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "surface_opacity",
+        "label": "surface opacity",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_1_spin",
+        "label": "mesh 1 spin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_1_opacity",
+        "label": "mesh 1 opacity",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_2_spin",
+        "label": "mesh 2 spin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_2_opacity",
+        "label": "mesh 2 opacity",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_3_spin",
+        "label": "mesh 3 spin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_3_opacity",
+        "label": "mesh 3 opacity",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_4_spin",
+        "label": "mesh 4 spin",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "mesh_4_opacity",
+        "label": "mesh 4 opacity",
+        "optional": true,
+        "type": "Float64"
       }
     ],
     "outputs": [],
-    "parameters": [],
+    "parameters": [
+      {
+        "default": 0,
+        "key": "surface_inset",
+        "kind": "float",
+        "label": "surface inset",
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "default": 0,
+        "key": "mesh_spin",
+        "kind": "float",
+        "label": "mesh spin",
+        "maximum": 360,
+        "minimum": -360,
+        "step": 0.1
+      },
+      {
+        "default": 1,
+        "key": "mesh_opacity",
+        "kind": "float",
+        "label": "mesh opacity",
+        "maximum": 1,
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "default": 1,
+        "key": "surface_opacity",
+        "kind": "float",
+        "label": "surface opacity",
+        "maximum": 1,
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "default": 0,
+        "key": "mesh_1_spin",
+        "kind": "float",
+        "label": "mesh 1 spin",
+        "maximum": 360,
+        "minimum": -360,
+        "step": 0.1
+      },
+      {
+        "default": 1,
+        "key": "mesh_1_opacity",
+        "kind": "float",
+        "label": "mesh 1 opacity",
+        "maximum": 1,
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "default": 0,
+        "key": "mesh_2_spin",
+        "kind": "float",
+        "label": "mesh 2 spin",
+        "maximum": 360,
+        "minimum": -360,
+        "step": 0.1
+      },
+      {
+        "default": 1,
+        "key": "mesh_2_opacity",
+        "kind": "float",
+        "label": "mesh 2 opacity",
+        "maximum": 1,
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "default": 0,
+        "key": "mesh_3_spin",
+        "kind": "float",
+        "label": "mesh 3 spin",
+        "maximum": 360,
+        "minimum": -360,
+        "step": 0.1
+      },
+      {
+        "default": 1,
+        "key": "mesh_3_opacity",
+        "kind": "float",
+        "label": "mesh 3 opacity",
+        "maximum": 1,
+        "minimum": 0,
+        "step": 0.05
+      },
+      {
+        "default": 0,
+        "key": "mesh_4_spin",
+        "kind": "float",
+        "label": "mesh 4 spin",
+        "maximum": 360,
+        "minimum": -360,
+        "step": 0.1
+      },
+      {
+        "default": 1,
+        "key": "mesh_4_opacity",
+        "kind": "float",
+        "label": "mesh 4 opacity",
+        "maximum": 1,
+        "minimum": 0,
+        "step": 0.05
+      }
+    ],
     "shardable": false,
     "sink": true,
     "title": "3D Viewer",

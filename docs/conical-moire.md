@@ -109,3 +109,31 @@ not an exact annular-sector development, and the exported SVG is unchanged.
 
 3D navigation includes drag orbit, right-drag pan, wheel/pinch zoom, fit,
 front/side/top/3/4 presets and explicit zoom buttons. Dragging stops auto-spin.
+
+## Independent live 3D layers
+
+Connect the original frustum directly to Viewer3D's surface input and the
+ribbons separately to mesh_1 and mesh_2. The legacy mesh input remains valid.
+The example uses a 0.6 mm substrate inset, 75% substrate opacity, 2 mm
+surface_axial_offset on B, 0.4 mm extra radial separation on B, and B spins
+at +3 degrees/second. A is stationary. The preview colors are charcoal and
+blue; SVG export colors and geometry remain unchanged.
+
+Surface axial offset moves the ribbon along the extended taper, i.e.
+changes Z by offset and radius by (radius_end-radius_start)/axial_length
+* offset. Existing axial_offset remains a pure Z translation. This is a
+visual placement operation, not a change to the 2D printer toolpath.
+
+Each Viewer3D mesh has independent spin defaults and opacity defaults.
+The on-screen layer controls override these locally without changing the graph,
+rebuilding buffers, or sending any frame/evaluation commands to WASM. Positive
+and negative speeds counter-rotate; zero holds still. Pause and reset angles
+are separate from camera controls. Flat colors use unlit RGB materials with
+explicit RGBA alpha parsing. Disable flat colors for lit materials. Source
+restores the upstream material color(s); the local color picker overrides them.
+The preview spins about the originating surface's Z axis, including translated
+surfaces. Generic meshes without axis metadata rotate about world Z.
+
+The viewer retains separate mesh exports, with port-qualified STL filenames;
+preview-only rotation/opacity/color overrides are not baked into STL. The
+substrate inset, as a node parameter, is reflected in the substrate STL.

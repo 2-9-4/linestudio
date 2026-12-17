@@ -76,6 +76,53 @@ shade::GraphDocument example_graph() {
   return graph;
 }
 
+void multi_layer_viewer_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto surface = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/FrustumSurface", {{"radius_start", 60.0}, {"radius_end", 50.0},
+           {"domain_width", 100.0}, {"domain_height", 200.0}, {"axial_length", 200.0}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  auto lines = std::make_shared<shade::Geometry2D>();
+  shade::PathStyle style;
+  style.stroke = shade::ColorRGBA::parse("#ff000080");
+  style.stroke_width = 0.4;
+  lines->add_polyline({{0, 100}, {100, 100}}, false, style);
+  const auto make = [&](shade::Json p) {
+    return std::get<shade::MeshPtr>(shade::execute_node({
+        node("ribbon", "3d/SurfaceStrokeMesh", std::move(p)),
+        {{"surface", surface}, {"geometry", shade::GeometryPtr(lines)}},
+        render, cancellation}).outputs.at("mesh"));
+  };
+  const auto a = make({{"radial_offset", 0.0}});
+  const auto b = make({{"radial_offset", 0.0}, {"surface_axial_offset", 2.0},
+                      {"override_color", true}, {"color", "#0000ff80"}});
+  require(a->materials[0].to_hex() == "#ff000080" &&
+          b->materials[0].to_hex() == "#0000ff80", "ribbon material RGBA lost");
+  require(std::abs(b->positions[2] - a->positions[2] - 2.0) < 1e-5 &&
+          std::abs(b->positions[0] - a->positions[0] + 0.1) < 1e-5,
+          "surface axial offset must follow the taper");
+  const auto result = shade::execute_node({
+      node("viewer", "3d/Viewer3D", {{"surface_inset", 0.6}, {"surface_opacity", 0.75},
+           {"mesh_1_spin", -3.0}, {"mesh_2_spin", 3.0}}),
+      {{"surface", surface}, {"mesh_1", a}, {"mesh_2", b}}, render, cancellation});
+  require(std::get<shade::MeshPtr>(result.outputs.at("mesh_1")) == a &&
+          std::get<shade::MeshPtr>(result.outputs.at("mesh_2")) == b,
+          "viewer merged or copied rotating layers");
+  const auto inset = std::get<shade::MeshPtr>(result.outputs.at("surface"));
+  require(std::abs(inset->positions[0] - 59.4) < 1e-5 &&
+          surface->positions[0] == 60.0F, "inset must not mutate source");
+  require(std::get<double>(result.outputs.at("mesh_1_spin")) == -3.0 &&
+          std::get<double>(result.outputs.at("mesh_2_spin")) == 3.0 &&
+          std::get<double>(result.outputs.at("surface_opacity")) == 0.75,
+          "viewer layer defaults lost");
+  const auto legacy = shade::execute_node({node("viewer", "3d/Viewer3D"),
+      {{"mesh", a}}, render, cancellation});
+  require(std::get<shade::MeshPtr>(legacy.outputs.at("mesh")) == a,
+          "legacy Viewer3D mesh input broke");
+}
+
 void surface_stroke_mesh_test() {
   std::atomic<std::uint64_t> cancellation{0};
   shade::RenderContext render;
@@ -1101,6 +1148,7 @@ int main() try {
   catalog_test();
   surface_moire_test();
   surface_stroke_mesh_test();
+  multi_layer_viewer_test();
   staggered_surface_preview_test();
   all_nodes_dispatch_test();
   graph_validation_test();

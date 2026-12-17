@@ -115,6 +115,7 @@ export interface MeshValue {
   indices: number[];
   materialIds: number[];
   materials: string[];
+  spinOrigin?: [number, number, number];
 }
 
 export interface GeometryStyleValue {
