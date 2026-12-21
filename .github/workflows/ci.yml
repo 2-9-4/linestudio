@@ -59,7 +59,7 @@ jobs:
       - working-directory: web
         run: npx playwright install --with-deps chromium msedge firefox webkit
       - working-directory: web
-        run: npx playwright test --project=chromium tests/conical-viewer.spec.ts
+        run: npx playwright test --project=chromium tests/conical-viewer.spec.ts tests/rotary-output.spec.ts
       - working-directory: web
         run: npm run test:e2e
       - working-directory: web

@@ -7708,6 +7708,126 @@
     "category": "output",
     "inputs": [
       {
+        "key": "geometry",
+        "label": "geometry",
+        "optional": false,
+        "type": "Geometry2D"
+      },
+      {
+        "key": "surface",
+        "label": "surface",
+        "optional": false,
+        "type": "Mesh3D"
+      },
+      {
+        "key": "file_name",
+        "label": "file name",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "s_start",
+        "label": "s start",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "layers",
+        "label": "layers",
+        "optional": true,
+        "type": "Int32"
+      },
+      {
+        "key": "layer_height",
+        "label": "layer height",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "bead_width",
+        "label": "bead width",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "print_speed",
+        "label": "print speed",
+        "optional": true,
+        "type": "Float64"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "artifact",
+        "label": "artifact",
+        "optional": false,
+        "type": "Artifact"
+      }
+    ],
+    "parameters": [
+      {
+        "default": "grid",
+        "key": "file_name",
+        "kind": "string",
+        "label": "file name",
+        "step": 1
+      },
+      {
+        "default": 15,
+        "key": "s_start",
+        "kind": "float",
+        "label": "s start",
+        "maximum": 230,
+        "minimum": 0,
+        "step": 0.1
+      },
+      {
+        "default": 2,
+        "key": "layers",
+        "kind": "integer",
+        "label": "layers",
+        "maximum": 32,
+        "minimum": 1,
+        "step": 1
+      },
+      {
+        "default": 0.2,
+        "key": "layer_height",
+        "kind": "float",
+        "label": "layer height",
+        "maximum": 1,
+        "minimum": 0.05,
+        "step": 0.05
+      },
+      {
+        "default": 0.44,
+        "key": "bead_width",
+        "kind": "float",
+        "label": "bead width",
+        "maximum": 3,
+        "minimum": 0.05,
+        "step": 0.01
+      },
+      {
+        "default": 20,
+        "key": "print_speed",
+        "kind": "float",
+        "label": "print speed",
+        "maximum": 100,
+        "minimum": 0.1,
+        "step": 1
+      }
+    ],
+    "shardable": false,
+    "sink": true,
+    "title": "Rotary Toolpath Output",
+    "type": "output/RotaryToolpath",
+    "version": 1
+  },
+  {
+    "category": "output",
+    "inputs": [
+      {
         "key": "field",
         "label": "field",
         "optional": false,

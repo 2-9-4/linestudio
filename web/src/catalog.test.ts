@@ -3,8 +3,8 @@ import { catalog, catalogByType, defaultParameters, typesCompatible } from './ca
 
 describe('generated node catalog', () => {
   it('contains the full catalog with stable unique keys', () => {
-    expect(catalog).toHaveLength(92);
-    expect(new Set(catalog.map((node) => node.type)).size).toBe(92);
+    expect(catalog).toHaveLength(93);
+    expect(new Set(catalog.map((node) => node.type)).size).toBe(93);
     expect(catalog.every((node) => node.category.length > 0)).toBe(true);
   });
 
@@ -25,6 +25,7 @@ describe('generated node catalog', () => {
     expect(defaultParameters('3d/SurfaceGrid')).toMatchObject({ pattern: 'surface' });
     expect(defaultParameters('3d/Viewer3D')).toMatchObject({ surface_inset: 0, mesh_1_spin: 0, mesh_2_opacity: 1 });
     expect(defaultParameters('3d/SurfaceStrokeMesh')).toMatchObject({ surface_axial_offset: 0 });
+    expect(defaultParameters('output/RotaryToolpath')).toMatchObject({ layers: 2, s_start: 15, layer_height: .2, bead_width: .44 });
   });
 
   it('provides defaults for unconnected float inputs, including 3D Perlin time', () => {

@@ -60,3 +60,54 @@ Eventually export the native packed Geometry2D data with surface
 metadata directly so SVG does not lose topology and precision. The SVG
 converter is a pragmatic first version and can remain useful for other
 artwork. No machine G-code is implemented by this document.
+
+## Implemented first native exporter (cylpath-v1)
+
+Add **Rotary Toolpath Output** (category Output), connect the same
+cylinder/frustum surface and **unwrapped** stroke polylines (e.g. Line
+Crackle output before Surface Wrap X / Surface Stroke Width). Do not
+feed a triangulated ribbon or compensated SVG. The node clips axial
+overshoot, preserves full rings/multiple windings, rejects fills and
+non-polyline paths, and uses one explicit physical bead width. It exports
+one `.cylpath.json` per output; the grid centerlines are stored once and
+the compiler repeats them radially using the layer count/height.
+
+Try `examples/conical-print.json` (or the corresponding bundled flow).
+It uses nominal 5° taper over the 200 mm printable interval S=15..215,
+independent A/B jobs, and 3 × 0.2 mm radial layers. The original moiré
+viewer example is unchanged. Select either output to inspect the
+unwrapped chart, then **Export Selected**. The node preview is nominal;
+it is not the machine-motion check.
+
+The versioned wire object is:
+
+```json
+{
+  "schema": "cylpath-v1",
+  "surface": {
+    "s_start_mm": 15, "s_end_mm": 215,
+    "radius_start_mm": 60, "radius_end_mm": 42.5022673
+  },
+  "print": {
+    "layers": 3, "layer_height_mm": 0.2, "bead_width_mm": 0.44,
+    "print_speed_mm_s": 20
+  },
+  "paths": [[[30, 0], [30, 360]], [[45, 359], [45, 361]]]
+}
+```
+
+Each point is [S in mm from nominal large face, material azimuth in
+unwrapped degrees]. Positive azimuth is the material phase that a
+positive physical shaft angle brings to the crown in the concentric
+cyl-probe convention. Surface phase is included. Translation/spin
+settings of viewer meshes are not printer coordinates. A separate path
+is a separate stroke; seam crossings within a path stay continuous.
+No inter-path joining, intersection flow compensation, or complex
+solid slicing is performed.
+
+The companion [cyl-probe repository](https://github.com/2-9-4/cyl-probe)
+implements an offline diagnostic compiler and independent actual-G-code
+preview: feed the exported job, fitted profile and explicit numerical
+machine-envelope declaration to its `compile` command. Until hardware
+and rotary planner acceptance gates are passed, the G-code records are
+deliberately commented out. Do not send test output to the printer.

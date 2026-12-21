@@ -1,3 +1,4 @@
+import { RotaryPathPreview } from './RotaryPathPreview';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Material } from 'three';
 import type { ArtifactValue, GeometryValue, ImageValue, RuntimeValue, SurfacePreviewDomain } from '../types';
@@ -499,7 +500,9 @@ export function Preview({ value, layers = [], viewerKey, running, status, width 
         <span className={running ? 'preview-running' : ''}>{status}</span>
       </header>
       <div className="preview-stage">
-        {value?.kind === 'artifact' && <SvgPreview value={value as ArtifactValue} />}
+        {value?.kind === 'artifact' && ((value as ArtifactValue).mimeType === 'application/vnd.cylpath+json'
+          ? <RotaryPathPreview value={value as ArtifactValue} />
+          : <SvgPreview value={value as ArtifactValue} />)}
         {value?.kind === 'geometry' && <GeometryPreview value={value as GeometryValue} />}
         {value?.kind === 'image' && <ImagePreview value={value as ImageValue} />}
         {layers.length > 0 && <MeshPreview key={viewerKey} layers={layers} />}
