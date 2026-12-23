@@ -533,6 +533,14 @@ NodeCatalog::NodeCatalog() {
        p("height", PK::Float, "700", 1.0), p("background_color", PK::Color, "\"#ffffff\""),
        p("background", PK::Boolean, "true")}, {port("geometry", VT::Geometry2D), port("surface", VT::Mesh3D, true)},
       {port("preview", VT::Artifact), port("artifact", VT::Artifact, true)}, true));
+  nodes_.push_back(n("output/RotaryToolpath", "Rotary Toolpath Output",
+      {p("file_name", PK::String, "\"grid\""), p("s_start", PK::Float, "15", 0.0, 230.0, 0.1),
+       p("layers", PK::Integer, "2", 1.0, 32.0),
+       p("layer_height", PK::Float, "0.2", 0.05, 1.0, 0.05),
+       p("bead_width", PK::Float, "0.44", 0.05, 3.0, 0.01),
+       p("print_speed", PK::Float, "20", 0.1, 100.0, 1.0)},
+      {port("geometry", VT::Geometry2D), port("surface", VT::Mesh3D)},
+      {port("artifact", VT::Artifact)}, true));
   nodes_.push_back(n("output/GradientPNG", "Gradient PNG Output",
       {p("file_name", PK::String, "\"gradient\""), p("width", PK::Integer, "900", 1.0),
        p("height", PK::Integer, "700", 1.0), p("scale", PK::Float, "1", 0.1)},

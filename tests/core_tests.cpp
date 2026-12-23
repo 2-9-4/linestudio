@@ -278,7 +278,7 @@ void surface_moire_test() {
 
 void catalog_test() {
   shade::NodeCatalog catalog;
-  require(catalog.nodes().size() == 92, "catalog must expose all 92 node types");
+  require(catalog.nodes().size() == 93, "catalog must expose all 93 node types");
   require(catalog.find("generate/VoronoiFracture") != nullptr, "Voronoi node missing");
   require(catalog.find("generate/LineGrid") != nullptr, "Line Grid node missing");
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
@@ -296,6 +296,31 @@ void catalog_test() {
                   " must have a default for its unconnected float input");
     }
   }
+}
+
+void rotary_toolpath_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto surface = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/FrustumSurface", {{"domain_width", 360.0}, {"domain_height", 200.0},
+          {"radius_start", 60.0}, {"radius_end", 42.5022673}, {"axial_length", 200.0}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  geometry->add_polyline({{0, 20}, {360, 20}}, false, {});
+  geometry->add_polyline({{359, 30}, {361, 30}}, false, {});
+  geometry->add_polyline({{10, -5}, {10, 5}}, false, {});
+  const auto result = shade::execute_node({
+      node("rotary", "output/RotaryToolpath", {{"layers", 4}}),
+      {{"surface", surface}, {"geometry", shade::GeometryPtr(geometry)}}, render, cancellation});
+  require(result.diagnostics.empty(), "rotary export rejected valid paths");
+  const auto artifact = std::get<shade::ArtifactPtr>(result.outputs.at("artifact"));
+  const auto job = shade::Json::parse(artifact->bytes.begin(), artifact->bytes.end());
+  require(job["schema"] == "cylpath-v1" && job["print"]["layers"] == 4, "rotary schema");
+  require(job["paths"][0][1][1] == 360 && job["paths"][1][1][1] == 361,
+          "rotary export lost winding");
+  require(job["paths"][2][0][0] == 15 && job["paths"][2][1][0] == 20,
+          "rotary axial clipping/offset incorrect");
 }
 
 void all_nodes_dispatch_test() {
@@ -1150,6 +1175,7 @@ int main() try {
   surface_stroke_mesh_test();
   multi_layer_viewer_test();
   staggered_surface_preview_test();
+  rotary_toolpath_test();
   all_nodes_dispatch_test();
   graph_validation_test();
   incremental_runtime_test();

@@ -146,7 +146,7 @@ int main(int argc, char** argv) try {
     sinks.push_back(requested_output);
   } else if (requested_output == "all") {
     for (const auto& node : document.nodes) {
-      if (node.type == "svg/SVGOutput" || node.type == "output/GradientPNG" ||
+      if (node.type == "svg/SVGOutput" || node.type == "output/RotaryToolpath" || node.type == "output/GradientPNG" ||
           node.type == "3d/Viewer3D" || node.type == "gradient/Preview")
         sinks.push_back(node.id);
     }

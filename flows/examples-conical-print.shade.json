@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "graphId": "conical-print",
+  "nodes": [
+    {
+      "id": "surface",
+      "type": "3d/FrustumSurface",
+      "typeVersion": 1,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "parameters": {
+        "radius_start": 60,
+        "radius_end": 42.5022672948152,
+        "axial_length": 200,
+        "domain_width": 0,
+        "domain_height": 200,
+        "columns": 24,
+        "rows": 18,
+        "grid_pattern": "grid",
+        "color": "#d5d8db"
+      }
+    },
+    {
+      "id": "grid",
+      "type": "3d/SurfaceGrid",
+      "typeVersion": 1,
+      "position": {
+        "x": 330,
+        "y": -300
+      },
+      "parameters": {
+        "stroke_width": 0.44,
+        "pattern": "surface"
+      }
+    },
+    {
+      "id": "noise-a",
+      "type": "gradient/SurfacePerlin",
+      "typeVersion": 1,
+      "position": {
+        "x": 350,
+        "y": -50
+      },
+      "parameters": {
+        "seed": 42,
+        "noise_scale": 80,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2,
+        "phase_x": 0
+      }
+    },
+    {
+      "id": "crackle-a",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 700,
+        "y": -50
+      },
+      "parameters": {
+        "frequency": 40,
+        "amplitude": 2,
+        "seed": 42
+      }
+    },
+    {
+      "id": "noise-b",
+      "type": "gradient/SurfacePerlin",
+      "typeVersion": 1,
+      "position": {
+        "x": 350,
+        "y": 380
+      },
+      "parameters": {
+        "seed": 200,
+        "noise_scale": 80,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2,
+        "phase_x": 5
+      }
+    },
+    {
+      "id": "crackle-b",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 700,
+        "y": 380
+      },
+      "parameters": {
+        "frequency": 40,
+        "amplitude": 2,
+        "seed": 42
+      }
+    },
+    {
+      "id": "print-a",
+      "type": "output/RotaryToolpath",
+      "typeVersion": 1,
+      "position": {
+        "x": 1150,
+        "y": -50
+      },
+      "parameters": {
+        "file_name": "grid-a",
+        "s_start": 15,
+        "layers": 3,
+        "layer_height": 0.2,
+        "bead_width": 0.44,
+        "print_speed": 20
+      }
+    },
+    {
+      "id": "print-b",
+      "type": "output/RotaryToolpath",
+      "typeVersion": 1,
+      "position": {
+        "x": 1150,
+        "y": 420
+      },
+      "parameters": {
+        "file_name": "grid-b",
+        "s_start": 15,
+        "layers": 3,
+        "layer_height": 0.2,
+        "bead_width": 0.44,
+        "print_speed": 20
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e2",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "grid",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e3",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "noise-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e6",
+      "from": {
+        "node": "grid",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "crackle-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e7",
+      "from": {
+        "node": "noise-a",
+        "port": "field"
+      },
+      "to": {
+        "node": "crackle-a",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "e13",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "noise-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e16",
+      "from": {
+        "node": "grid",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "crackle-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e17",
+      "from": {
+        "node": "noise-b",
+        "port": "field"
+      },
+      "to": {
+        "node": "crackle-b",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "surface-to-print-a",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "print-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "crackle-a-to-print-a",
+      "from": {
+        "node": "crackle-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "print-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "surface-to-print-b",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "print-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "crackle-b-to-print-b",
+      "from": {
+        "node": "crackle-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "print-b",
+        "port": "geometry"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 0.65
+    },
+    "selectedOutput": "print-a",
+    "pinnedPreviews": []
+  }
+}
