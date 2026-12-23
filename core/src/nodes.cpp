@@ -866,6 +866,7 @@ std::uint32_t seeded_hash(std::uint32_t value) {
 #include "nodes/particles.inc"
 #include "nodes/meshes.inc"
 #include "nodes/utilities.inc"
+#include "nodes/rotary_output.inc"
 #include "nodes/sinks.inc"
 
 }  // namespace
@@ -907,6 +908,7 @@ NodeResult execute_node(const NodeExecutionContext& context) {
   else if (type.starts_with("fitness/")) result = execute_fitness(context);
   else if (type.starts_with("3d/") && type != "3d/Viewer3D") result = execute_mesh(context);
   else if (type.starts_with("util/")) result = execute_utility(context);
+  else if (type == "output/RotaryToolpath") result = execute_rotary_output(context);
   else if (type == "svg/SVGOutput" || type == "output/GradientPNG" ||
            type == "gradient/Preview" || type == "3d/Viewer3D") result = execute_sink(context);
   else return {{}, {node_error(context.node, "node.unimplemented", "Node is not implemented: " + type)}};

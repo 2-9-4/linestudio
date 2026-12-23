@@ -76,9 +76,209 @@ shade::GraphDocument example_graph() {
   return graph;
 }
 
+void multi_layer_viewer_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto surface = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/FrustumSurface", {{"radius_start", 60.0}, {"radius_end", 50.0},
+           {"domain_width", 100.0}, {"domain_height", 200.0}, {"axial_length", 200.0}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  auto lines = std::make_shared<shade::Geometry2D>();
+  shade::PathStyle style;
+  style.stroke = shade::ColorRGBA::parse("#ff000080");
+  style.stroke_width = 0.4;
+  lines->add_polyline({{0, 100}, {100, 100}}, false, style);
+  const auto make = [&](shade::Json p) {
+    return std::get<shade::MeshPtr>(shade::execute_node({
+        node("ribbon", "3d/SurfaceStrokeMesh", std::move(p)),
+        {{"surface", surface}, {"geometry", shade::GeometryPtr(lines)}},
+        render, cancellation}).outputs.at("mesh"));
+  };
+  const auto a = make({{"radial_offset", 0.0}});
+  const auto b = make({{"radial_offset", 0.0}, {"surface_axial_offset", 2.0},
+                      {"override_color", true}, {"color", "#0000ff80"}});
+  require(a->materials[0].to_hex() == "#ff000080" &&
+          b->materials[0].to_hex() == "#0000ff80", "ribbon material RGBA lost");
+  require(std::abs(b->positions[2] - a->positions[2] - 2.0) < 1e-5 &&
+          std::abs(b->positions[0] - a->positions[0] + 0.1) < 1e-5,
+          "surface axial offset must follow the taper");
+  const auto result = shade::execute_node({
+      node("viewer", "3d/Viewer3D", {{"surface_inset", 0.6}, {"surface_opacity", 0.75},
+           {"mesh_1_spin", -3.0}, {"mesh_2_spin", 3.0}}),
+      {{"surface", surface}, {"mesh_1", a}, {"mesh_2", b}}, render, cancellation});
+  require(std::get<shade::MeshPtr>(result.outputs.at("mesh_1")) == a &&
+          std::get<shade::MeshPtr>(result.outputs.at("mesh_2")) == b,
+          "viewer merged or copied rotating layers");
+  const auto inset = std::get<shade::MeshPtr>(result.outputs.at("surface"));
+  require(std::abs(inset->positions[0] - 59.4) < 1e-5 &&
+          surface->positions[0] == 60.0F, "inset must not mutate source");
+  require(std::get<double>(result.outputs.at("mesh_1_spin")) == -3.0 &&
+          std::get<double>(result.outputs.at("mesh_2_spin")) == 3.0 &&
+          std::get<double>(result.outputs.at("surface_opacity")) == 0.75,
+          "viewer layer defaults lost");
+  const auto legacy = shade::execute_node({node("viewer", "3d/Viewer3D"),
+      {{"mesh", a}}, render, cancellation});
+  require(std::get<shade::MeshPtr>(legacy.outputs.at("mesh")) == a,
+          "legacy Viewer3D mesh input broke");
+}
+
+void surface_stroke_mesh_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto surface = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/CylinderSurface", {{"radius_start", 20.0}, {"domain_width", 100.0},
+           {"domain_height", 40.0}, {"axial_length", 40.0}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  shade::PathStyle style;
+  style.stroke_width = 2.0;
+  geometry->add_polyline({{0.0, 10.0}, {100.0, 10.0}}, false, style);
+  const shade::InputMap inputs{{"surface", surface}, {"geometry", shade::GeometryPtr(geometry)}};
+  const auto make = [&](shade::Json parameters) {
+    return std::get<shade::MeshPtr>(shade::execute_node({
+        node("ribbon", "3d/SurfaceStrokeMesh", std::move(parameters)),
+        inputs, render, cancellation}).outputs.at("mesh"));
+  };
+  const auto mesh = make({{"radial_offset", 2.0}, {"rotation_degrees", 90.0},
+                         {"axial_offset", 3.0}, {"max_segment_length", 100.0}});
+  require(mesh->positions.size() >= 73*2*3, "full ring was collapsed to a chord");
+  require(mesh->indices.size() == (mesh->positions.size()/6 - 1)*6 &&
+          mesh->material_ids.size() == mesh->indices.size()/3,
+          "ribbon triangle/material count incorrect");
+  for (std::size_t i = 0; i < mesh->positions.size(); i += 3)
+    require(std::abs(std::hypot(mesh->positions[i], mesh->positions[i+1]) - 22.0) < 1e-4,
+            "ribbon radial offset wrong");
+  require(std::abs(mesh->positions[0]) < 1e-5 &&
+          std::abs(mesh->positions[1] - 22.0) < 1e-5 &&
+          std::abs(mesh->positions[2] - 12.0) < 1e-5 &&
+          std::abs(mesh->positions[5] - 14.0) < 1e-5,
+          "rotation, axial translation or ribbon width wrong");
+  for (int i = 0; i < 6; ++i)
+    require(std::abs(mesh->positions[i] - mesh->positions[mesh->positions.size()-6+i]) < 1e-5,
+            "full ring seam mismatch");
+  for (auto index : mesh->indices)
+    require(index < mesh->positions.size()/3, "ribbon index out of range");
+  const auto hidden = make({{"width_scale", 0.0}});
+  require(hidden->indices.empty(), "zero width scale should hide layer");
+  auto axial = std::make_shared<shade::Geometry2D>();
+  axial->add_polyline({{0, 0}, {0, 40}}, false, style);
+  const auto physical = std::get<shade::MeshPtr>(shade::execute_node({
+      node("physical", "3d/SurfaceStrokeMesh", {{"radial_offset", 0.0}, {"width_mode", "physical"}}),
+      {{"surface", surface}, {"geometry", shade::GeometryPtr(axial)}},
+      render, cancellation}).outputs.at("mesh"));
+  const double chord = std::hypot(physical->positions[0] - physical->positions[3],
+                                  physical->positions[1] - physical->positions[4]);
+  require(std::abs(chord - 2.0) < 0.002, "physical width compensation incorrect");
+}
+
+void staggered_surface_preview_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto mesh = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/FrustumSurface", {{"radius_start", 60.0}, {"radius_end", 50.0},
+           {"domain_width", 120.0}, {"domain_height", 40.0}, {"columns", 6}, {"rows", 4},
+           {"grid_pattern", "staggered_triangles"}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  require(mesh->positions.size() == 6*5*3 && mesh->indices.size() == 6*4*6,
+          "staggered mesh topology count incorrect");
+  const auto expected = mesh->surface->position(10, 10);
+  for (int i = 0; i < 3; ++i)
+    require(std::abs(mesh->positions[18+i] - expected[i]) < 1e-5,
+            "odd row not shifted by half a cell");
+  require(mesh->indices[0] == 0 && mesh->indices[1] == 1 && mesh->indices[2] == 6,
+          "even row triangle connectivity incorrect");
+  const auto grid = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("grid", "3d/SurfaceGrid"), {{"surface", mesh}}, render, cancellation}).outputs.at("geometry"));
+  require(grid->path_count() == 5 + 2*6*4, "staggered grid edge count incorrect");
+  const auto diagonal = grid->path_points(5);
+  require(diagonal[0][0] == 0 && diagonal[1][0] == -10,
+          "staggered seam edge lost its unwrapped coordinate");
+  const auto wrapped = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("wrap", "deform/SurfaceWrap"), {{"surface", mesh}, {"geometry", grid}},
+      render, cancellation}).outputs.at("geometry"));
+  const auto with_surface = shade::execute_node({
+      node("output", "svg/SVGOutput", {{"width", 120.0}, {"height", 40.0}}),
+      {{"surface", mesh}, {"geometry", wrapped}}, render, cancellation});
+  const auto preview = std::get<shade::ArtifactPtr>(with_surface.outputs.at("preview"));
+  require(preview->preview_surface && preview->preview_surface->radius_end == 50.0,
+          "SVG preview lost surface dimensions");
+  const auto plain = std::get<shade::ArtifactPtr>(shade::execute_node({
+      node("output", "svg/SVGOutput", {{"width", 120.0}, {"height", 40.0}}),
+      {{"geometry", wrapped}}, render, cancellation}).outputs.at("preview"));
+  require(!plain->preview_surface && plain->bytes == preview->bytes,
+          "surface preview changed exported SVG bytes");
+}
+
+void surface_moire_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto mesh = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/FrustumSurface", {{"domain_width", 400.0}, {"domain_height", 200.0},
+           {"radius_start", 60.0}, {"radius_end", 50.0}, {"columns", 12}, {"rows", 5}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  require(mesh->surface.has_value(), "frustum lost parameter domain");
+  require(mesh->positions.size() == 12 * 6 * 3 && mesh->indices.size() == 12 * 5 * 6,
+          "surface topology has duplicate seam vertices or wrong triangle count");
+  const auto& s = *mesh->surface;
+  require(s.position(0, 25) == s.position(400, 25), "surface positions disagree at seam");
+  require(std::abs(s.radius(200) - 50.0) < 1e-9, "taper radius wrong");
+  const shade::InputMap surface_input{{"surface", mesh}};
+  const auto noise = std::get<shade::FieldPtr>(shade::execute_node({
+      node("noise", "gradient/SurfacePerlin", {{"noise_scale", 23.0}, {"seed", 17}}),
+      surface_input, render, cancellation}).outputs.at("field"));
+  for (double y : {0.0, 37.0, 200.0}) {
+    require(std::abs(noise->sample(0, y) - noise->sample(400, y)) < 1e-12,
+            "surface noise seam discontinuity");
+    require(std::abs(noise->sample(-0.25, y) - noise->sample(399.75, y)) < 1e-12,
+            "negative surface coordinate did not wrap");
+    const double h = 0.001;
+    require(std::abs((noise->sample(h, y) - noise->sample(0, y)) -
+                     (noise->sample(400+h, y) - noise->sample(400, y))) < 1e-12,
+            "surface noise seam slope discontinuity");
+  }
+  require(std::abs(noise->sample(43, 37) - noise->sample(91, 37)) > 1e-6,
+          "surface noise is constant");
+  const auto shifted = std::get<shade::FieldPtr>(shade::execute_node({
+      node("offset", "gradient/Offset", {{"offset_x", 19.0}}),
+      {{"input", noise}}, render, cancellation}).outputs.at("output"));
+  require(std::abs(shifted->sample(0, 37) - shifted->sample(400, 37)) < 1e-12,
+          "recursive field evaluation lost surface periodicity");
+  require(std::abs(shifted->sample(0, 37) - noise->sample(-19, 37)) < 1e-12,
+          "surface offset did not resample");
+  const auto grid = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("grid", "3d/SurfaceGrid"), surface_input, render, cancellation}).outputs.at("geometry"));
+  require(grid->path_count() == 6 + 12, "grid repeats seam meridian");
+  const auto triangles = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("triangles", "3d/SurfaceGrid", {{"pattern", "triangles"}}),
+      surface_input, render, cancellation}).outputs.at("geometry"));
+  require(triangles->path_count() == 6 + 12 + 12 * 5, "triangular wireframe wrong");
+  auto stroke = std::make_shared<shade::Geometry2D>();
+  stroke->add_polyline({{-10, 25}, {10, 25}}, false, {});
+  const auto wrapped = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("wrap", "deform/SurfaceWrap"),
+      {{"surface", mesh}, {"geometry", shade::GeometryPtr(stroke)}}, render, cancellation}).outputs.at("geometry"));
+  require(wrapped->path_count() == 2, "wrap should split crossing stroke");
+  require(wrapped->path_points(0).front()[0] == 390 &&
+          wrapped->path_points(0).back()[0] == 400 &&
+          wrapped->path_points(1).front()[0] == 0 &&
+          wrapped->path_points(1).back()[0] == 10, "wrap endpoints incorrect");
+  auto lines = std::make_shared<shade::Geometry2D>();
+  lines->add_polyline({{10, 0}, {10, 1}}, false, {});
+  lines->add_polyline({{10, 199}, {10, 200}}, false, {});
+  const auto widths = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("width", "deform/SurfaceStrokeWidth"),
+      {{"surface", mesh}, {"geometry", shade::GeometryPtr(lines)}}, render, cancellation}).outputs.at("geometry"));
+  require(widths->path_count() == 2 && widths->path_style(1).stroke_width >
+          widths->path_style(0).stroke_width, "constant physical width needs wider UV meridians at small radius");
+}
+
 void catalog_test() {
   shade::NodeCatalog catalog;
-  require(catalog.nodes().size() == 84, "catalog must expose all 84 node types");
+  require(catalog.nodes().size() == 93, "catalog must expose all 93 node types");
   require(catalog.find("generate/VoronoiFracture") != nullptr, "Voronoi node missing");
   require(catalog.find("generate/LineGrid") != nullptr, "Line Grid node missing");
   require(catalog.find("svg/SVGOutput") != nullptr, "SVG output missing");
@@ -96,6 +296,31 @@ void catalog_test() {
                   " must have a default for its unconnected float input");
     }
   }
+}
+
+void rotary_toolpath_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto surface = std::get<shade::MeshPtr>(shade::execute_node({
+      node("surface", "3d/FrustumSurface", {{"domain_width", 360.0}, {"domain_height", 200.0},
+          {"radius_start", 60.0}, {"radius_end", 42.5022673}, {"axial_length", 200.0}}),
+      {}, render, cancellation}).outputs.at("mesh"));
+  auto geometry = std::make_shared<shade::Geometry2D>();
+  geometry->add_polyline({{0, 20}, {360, 20}}, false, {});
+  geometry->add_polyline({{359, 30}, {361, 30}}, false, {});
+  geometry->add_polyline({{10, -5}, {10, 5}}, false, {});
+  const auto result = shade::execute_node({
+      node("rotary", "output/RotaryToolpath", {{"layers", 4}}),
+      {{"surface", surface}, {"geometry", shade::GeometryPtr(geometry)}}, render, cancellation});
+  require(result.diagnostics.empty(), "rotary export rejected valid paths");
+  const auto artifact = std::get<shade::ArtifactPtr>(result.outputs.at("artifact"));
+  const auto job = shade::Json::parse(artifact->bytes.begin(), artifact->bytes.end());
+  require(job["schema"] == "cylpath-v1" && job["print"]["layers"] == 4, "rotary schema");
+  require(job["paths"][0][1][1] == 360 && job["paths"][1][1][1] == 361,
+          "rotary export lost winding");
+  require(job["paths"][2][0][0] == 15 && job["paths"][2][1][0] == 20,
+          "rotary axial clipping/offset incorrect");
 }
 
 void all_nodes_dispatch_test() {
@@ -946,6 +1171,11 @@ void seeded_stability_test() {
 
 int main() try {
   catalog_test();
+  surface_moire_test();
+  surface_stroke_mesh_test();
+  multi_layer_viewer_test();
+  staggered_surface_preview_test();
+  rotary_toolpath_test();
   all_nodes_dispatch_test();
   graph_validation_test();
   incremental_runtime_test();

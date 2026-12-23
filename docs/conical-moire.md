@@ -1,0 +1,139 @@
+# Conical moiré and periodic surface fields
+
+Open `examples/conical-moire.json` in the supported React editor or use
+`flows/examples-conical-moire.shade.json` with the native CLI. The original
+`examples/moire.json` is unchanged.
+
+X is one full revolution in a rectangular rotary-printer domain;
+Y advances from radius_start to radius_end. Noise is evaluated on the
+analytic surface (r cos(theta), r sin(theta), axial_length * y/domain_height),
+not interpolated from mesh vertices. Changing mesh resolution does not
+change the noise. Both radii must be positive (a true apex is excluded).
+Domain width zero selects the start circumference; domain height zero
+selects slant length. Set domain_height to axial length for axial Y.
+
+The mesh is an open shell with welded seam indices, not a solid. The grid
+is a rectangular rotary chart, not an annular-sector sheet-metal development.
+Mesh translation preserves its mapping; boolean and combine do not.
+Surface Stroke Mesh wraps the deformed stroke network onto the surface.
+
+## Nodes
+
+- Frustum Surface / Cylinder Surface: physical dimensions, chart dimensions,
+  tessellation, angular phase. Mesh, width and height outputs drive other
+  nodes and SVG outputs. Defaults: 60 mm to about 53.016 mm over 200 mm
+  axial length (2-degree half angle).
+- Surface Grid / Wireframe: horizontal, vertical, grid, or grid plus
+  triangle diagonals. Zero columns/rows follows mesh resolution.
+  No duplicate seam meridian; triangles are wireframe edges, not filled faces.
+- Surface Perlin 3D: a normal ScalarField2D for Line Crackle and other field
+  consumers. Scale is in physical units. phase_x is chart X offset;
+  offset_3d_x/z translate the sampled noise volume. Gradient Offset also
+  works, including animation. Surface Radius provides r/max(r0,r1).
+- Surface Wrap X: run AFTER displacement. Splits stroke centerlines at the
+  seam and wraps excess to the other side, optionally clipping Y.
+  No long line across the page. Filled paths are rejected; curves are
+  flattened; closed paths may become open pieces.
+- Surface Stroke Width: run after wrapping. constant_physical compensates
+  for the local surface metric; radius_scaled_physical targets physical width
+  proportional to radius; radius_scaled_uv directly scales SVG width.
+  Strength 0 disables correction; min/max factors constrain it.
+  Segmented stroke widths are approximate and not variable extrusion commands.
+  A printer must interpret widths or convert strokes to outlines.
+
+The example has A/B and combined SVG sinks and a viewer of both deformed grids.
+The dimensions and deformation settings are starting values, not a
+calibrated printer profile. Width compensation is initially disabled.
+
+## Build
+
+```sh
+cmake --preset native-release
+cmake --build --preset native-release
+ctest --test-dir build/native-release --output-on-failure
+node scripts/generate_catalog.mjs build/native-release/shade
+build/native-release/shade validate flows/examples-conical-moire.shade.json
+build/native-release/shade render flows/examples-conical-moire.shade.json --out /tmp/conical-moire --output all
+source /mnt/files/sdks/emsdk/emsdk_env.sh
+./scripts/build_wasm.sh
+cd web
+npm ci
+npm test
+npm run build
+```
+
+Regenerate the checked-in catalog and rebuild both WASM variants before
+using new nodes in the browser.
+
+## Wrapped 3D preview
+
+Surface Stroke Mesh takes the original surface mesh and final 2D stroke geometry.
+It generates double-sided triangle ribbons, with bounded miter joins and butt
+ends, subdivided by physical length and angle. Chart width mode maps the SVG
+stroke width through the surface metric; physical width mode instead treats the
+width as a target physical width. Avoid compensating twice. The example uses
+chart mode, a 0.8 mm radial separation, and no opaque substrate so the overlapping
+front/back grids are visible. Rotation (degrees), radial offset (mm), axial offset
+(mm), color override and width scale are independent per layer. Set width scale
+to zero to hide a layer. Use Combine3D and Viewer3D. The viewer supports orbit,
+zoom, pan, fit and optional auto-rotate. The ribbons are preview surfaces, not
+watertight printable solids or an optical simulation of real bead thickness.
+The 1-million-vertex cap per stroke mesh prevents unbounded tessellation.
+
+For a complete local rebuild from the repository root, use
+`bash scripts/rebuild_web.sh`. Restart Vite afterward. The current
+catalog contains 92 nodes; the runtime now reports a clear mismatch
+if its node types/versions differ from the editor's catalog.
+
+## Grid topology and seam inspection
+
+Frustum Surface and Cylinder Surface now have a grid_pattern setting:
+- grid: orthogonal rings and meridians (mesh faces are still triangles).
+- triangles: adds the mesh diagonal to every rectangular cell.
+- staggered_triangles: shifts alternate rings by half a cell and uses the
+  two neighboring upper vertices, giving a true staggered triangular lattice.
+
+Surface Grid pattern=surface follows the upstream primitive, including its
+resolution (columns/rows=0). Explicit pattern choices remain available for
+independent grids. Staggered diagonals crossing the seam are deliberately
+left unwrapped until Surface Wrap X after deformation. Grid density can
+make the 3D ribbon preview expensive; reduce rows/columns if needed.
+
+Connect the primitive's mesh to SVG Output's optional surface input, and its
+resolved domain_width/domain_height to the SVG width/height. All three SVG
+sinks in conical-moire are wired this way. Choose Taper & repeats in the 2D
+preview to show the real circumference changing with radius, three adjacent
+copies, both marked seam lines, and end diameters/circumferences. Adjacent
+copies are ghosted. This is a circumference-scaled trapezoidal visualization,
+not an exact annular-sector development, and the exported SVG is unchanged.
+
+3D navigation includes drag orbit, right-drag pan, wheel/pinch zoom, fit,
+front/side/top/3/4 presets and explicit zoom buttons. Dragging stops auto-spin.
+
+## Independent live 3D layers
+
+Connect the original frustum directly to Viewer3D's surface input and the
+ribbons separately to mesh_1 and mesh_2. The legacy mesh input remains valid.
+The example uses a 0.6 mm substrate inset, 75% substrate opacity, 2 mm
+surface_axial_offset on B, 0.4 mm extra radial separation on B, and B spins
+at +3 degrees/second. A is stationary. The preview colors are charcoal and
+blue; SVG export colors and geometry remain unchanged.
+
+Surface axial offset moves the ribbon along the extended taper, i.e.
+changes Z by offset and radius by (radius_end-radius_start)/axial_length
+* offset. Existing axial_offset remains a pure Z translation. This is a
+visual placement operation, not a change to the 2D printer toolpath.
+
+Each Viewer3D mesh has independent spin defaults and opacity defaults.
+The on-screen layer controls override these locally without changing the graph,
+rebuilding buffers, or sending any frame/evaluation commands to WASM. Positive
+and negative speeds counter-rotate; zero holds still. Pause and reset angles
+are separate from camera controls. Flat colors use unlit RGB materials with
+explicit RGBA alpha parsing. Disable flat colors for lit materials. Source
+restores the upstream material color(s); the local color picker overrides them.
+The preview spins about the originating surface's Z axis, including translated
+surfaces. Generic meshes without axis metadata rotate about world Z.
+
+The viewer retains separate mesh exports, with port-qualified STL filenames;
+preview-only rotation/opacity/color overrides are not baked into STL. The
+substrate inset, as a node parameter, is reflected in the substrate STL.

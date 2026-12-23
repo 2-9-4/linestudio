@@ -306,6 +306,19 @@ const PathStyle& Geometry2D::path_style(std::size_t path_index) const {
   return id < styles.size() ? styles[id] : fallback;
 }
 
+double SurfaceDomain::radius(double y) const noexcept {
+  return std::lerp(radius_start, radius_end, std::clamp(y / height, 0.0, 1.0));
+}
+
+std::array<double, 3> SurfaceDomain::position(double x, double y) const noexcept {
+  const double theta = 2.0 * kPi * std::remainder(x, width) / width +
+                       phase_degrees * kPi / 180.0;
+  const double r = radius(y);
+  return {r * std::cos(theta) + translation[0],
+          r * std::sin(theta) + translation[1],
+          y / height * axial_length + translation[2]};
+}
+
 double ScalarField2D::sample(double x, double y, double /*z*/) const {
   if (root < 0 || static_cast<std::size_t>(root) >= instructions.size()) return 0.5;
   const auto raster_sample = [&](const FieldInstruction& instruction,
@@ -329,6 +342,29 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
     const double bottom = at(x0, y1) * (1.0 - tx) + at(x1, y1) * tx;
     return top * (1.0 - ty) + bottom * ty;
   };
+  const auto surface_sample = [](const FieldInstruction& instruction, double sx, double sy) {
+    if (!instruction.surface) return 0.5;
+    const auto& s = *instruction.surface;
+    const auto& a = instruction.args;
+    if (instruction.opcode == FieldOpcode::SurfaceRadius)
+      return s.radius(sy) / std::max(s.radius_start, s.radius_end);
+    const auto p = s.position(sx + a[6], sy);
+    const double scale = std::max(1e-9, a[1]);
+    const int octaves = std::clamp(static_cast<int>(a[2]), 1, 12);
+    double amplitude = 1.0, frequency = 1.0, total = 0.0, weights = 0.0;
+    for (int i = 0; i < octaves; ++i) {
+      const double px = (p[0] + a[5]) / scale * frequency;
+      const double py = p[1] / scale * frequency;
+      const double pz = (p[2] + a[7]) / scale * frequency;
+      if (!std::isfinite(px) || !std::isfinite(py) || !std::isfinite(pz) ||
+          std::max({std::abs(px), std::abs(py), std::abs(pz)}) > 1e8) break;
+      total += perlin(px, py, pz, static_cast<std::int32_t>(a[0])) * amplitude;
+      weights += amplitude;
+      amplitude *= a[3];
+      frequency *= a[4];
+    }
+    return clamp01(0.5 + 0.5 * (weights > 0.0 ? total / weights : 0.0));
+  };
   // Coordinate offsets need to resample their source at another position.
   // Evaluate the expression recursively only when one is present; ordinary
   // fields keep the allocation-free linear evaluator below.
@@ -346,6 +382,8 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
         case FieldOpcode::RasterSample: return raster_sample(instruction, sample_x, sample_y);
         case FieldOpcode::LinearY: return a[1] == a[0] ? 0.0 : clamp01((sample_y - a[0]) / (a[1] - a[0]));
         case FieldOpcode::Radial: return a[2] <= 0.0 ? 0.0 : clamp01(std::hypot(sample_x - a[0], sample_y - a[1]) / a[2]);
+        case FieldOpcode::SurfacePerlin:
+        case FieldOpcode::SurfaceRadius: return surface_sample(instruction, sample_x, sample_y);
         case FieldOpcode::Perlin2D:
         case FieldOpcode::Perlin3D: {
           const double scale = std::max(1e-9, a[1]); const int octaves = std::max(1, static_cast<int>(a[2]));
@@ -445,6 +483,10 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
         break;
       case FieldOpcode::Radial:
         values[index] = a[2] <= 0.0 ? 0.0 : clamp01(std::hypot(x - a[0], y - a[1]) / a[2]);
+        break;
+      case FieldOpcode::SurfacePerlin:
+      case FieldOpcode::SurfaceRadius:
+        values[index] = surface_sample(instruction, x, y);
         break;
       case FieldOpcode::Perlin2D:
       case FieldOpcode::Perlin3D: {

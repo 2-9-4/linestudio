@@ -2,12 +2,20 @@
 
 ## Adding or changing node types
 
-Node availability in the browser depends on both the generated catalog and the WASM runtime. When a node is added or its type key changes:
+The generated catalog and both WASM variants must match the native core.
+From the repository root run:
 
-1. Rebuild the native `shade` executable and regenerate `web/src/generated/catalog.json` with `node scripts/generate_catalog.mjs build/native-release/shade`.
-2. Rebuild both WASM variants with `source /mnt/files/sdks/emsdk/emsdk_env.sh && ./scripts/build_wasm.sh`.
-3. Run `npm run build` in `web`.
+```bash
+bash scripts/rebuild_web.sh
+```
 
-`npm run build` only compiles the web app; it does not rebuild the C++ WASM runtime. Updating the catalog without refreshing the WASM files can make the editor show a node that the runtime rejects with `unknown node type`.
+This configures/builds/tests the native core, regenerates
+`web/src/generated/catalog.json`, rebuilds both WASM variants, installs
+web dependencies, runs web tests and builds the editor. It uses an
+activated Emscripten SDK or the project's usual /mnt/files/sdks/emsdk path.
+Restart Vite and reload the browser after changing the runtime.
 
-The Spirograph change exposed this missed step: I refreshed the catalog and native executable but initially left both browser WASM files stale. Both WASM variants have now been rebuilt and copied into `web/public/wasm/`.
+`npm run build` alone does not rebuild the C++ runtime. The worker now
+checks node type/version signatures at startup; CI also checks the full
+native catalog against the checked-in JSON. WASM artifacts remain ignored
+by Git and must be built locally or by CI.

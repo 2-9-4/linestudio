@@ -2,6 +2,110 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
   const auto source = geometry_input(context);
   if (!source) return {{{"geometry", GeometryPtr{}}}, {}};
   const auto& type = context.node.type;
+  if (type == "deform/SurfaceWrap" || type == "deform/SurfaceStrokeWidth") {
+    const auto mesh = input<MeshPtr>(context, "surface");
+    if (!mesh || !*mesh || !(*mesh)->surface)
+      return {{}, {node_error(context.node, "surface.input", "Connect a parametric surface mesh")}};
+    const auto& s = *(*mesh)->surface;
+    auto result = std::make_shared<Geometry2D>();
+    result->shape = CanvasShape{s.width, s.height};
+    const bool wrap = type == "deform/SurfaceWrap";
+    const bool clip_y = bool_input(context, "clip_y", true);
+    const auto mode = text_input(context, "mode", "constant_physical");
+    const double blend = clamp01(numeric_input(context, "strength", 1.0));
+    const double max_step = std::max(0.01, numeric_input(context, "segment_length", 2.0));
+    const double min_factor = std::max(0.001, numeric_input(context, "min_factor", 0.25));
+    const double max_factor = std::max(min_factor, numeric_input(context, "max_factor", 4.0));
+    const double sy = std::hypot(s.axial_length, s.radius_end - s.radius_start) / s.height;
+    if (!wrap && blend == 0.0) return {{{"geometry", source}}, {}};
+    const auto same = [](const Point& a, const Point& b) {
+      return std::hypot(a[0] - b[0], a[1] - b[1]) <= 1e-8;
+    };
+    for (std::size_t path = 0; path < source->path_count() && !context.cancelled(); ++path) {
+      const auto style = source->path_style(path);
+      if (style.has_fill)
+        return {{}, {node_error(context.node, "surface.stroke_only", "Surface operations accept stroke paths only")}};
+      auto points = source->path_points(path, 16);
+      if (points.size() < 2) continue;
+      if (source->path_closed(path) && !same(points.front(), points.back())) points.push_back(points.front());
+      std::vector<Point> run;
+      const auto flush = [&]() {
+        if (run.size() >= 2) result->add_polyline(run, false, style);
+        run.clear();
+      };
+      const auto append = [&](const Point& a, const Point& b) {
+        if (same(a, b)) return;
+        if (!run.empty() && !same(run.back(), a)) flush();
+        if (run.empty()) run.push_back(a);
+        run.push_back(b);
+      };
+      for (std::size_t i = 1; i < points.size() && !context.cancelled(); ++i) {
+        const auto a = points[i - 1], b = points[i];
+        const double dx = b[0] - a[0], dy = b[1] - a[1], length = std::hypot(dx, dy);
+        if (length <= kEpsilon) continue;
+        if (!std::isfinite(length) || !std::isfinite(a[0]) || !std::isfinite(a[1]))
+          return {{}, {node_error(context.node, "surface.coordinate", "Nonfinite stroke coordinate")}};
+        const auto point_at = [&](double t) -> Point { return {a[0] + t * dx, a[1] + t * dy}; };
+        if (!wrap) {
+          const double count = std::ceil(length / max_step);
+          if (count > 100000.0)
+            return {{}, {node_error(context.node, "surface.segment_limit", "Stroke subdivision limit exceeded")}};
+          const int segments = std::max(1, static_cast<int>(count));
+          for (int k = 0; k < segments && !context.cancelled(); ++k) {
+            const double t0 = static_cast<double>(k) / segments;
+            const double t1 = static_cast<double>(k + 1) / segments;
+            const double r = s.radius(point_at((t0 + t1) * 0.5)[1]);
+            const double sx = 2.0 * std::numbers::pi * r / s.width;
+            const double normal_scale = sx * sy / std::hypot(sx * dx / length, sy * dy / length);
+            double factor = 1.0 / normal_scale;
+            if (mode == "radius_scaled_physical") factor *= r / s.radius_start;
+            if (mode == "radius_scaled_uv") factor = r / s.radius_start;
+            auto local_style = style;
+            local_style.stroke_width *= std::lerp(1.0, std::clamp(factor, min_factor, max_factor), blend);
+            result->add_polyline({point_at(t0), point_at(t1)}, false, local_style);
+          }
+          continue;
+        }
+        double lo = 0.0, hi = 1.0;
+        if (clip_y) {
+          if (std::abs(dy) < kEpsilon) {
+            if (a[1] < 0.0 || a[1] > s.height) { flush(); continue; }
+          } else {
+            const double t0 = -a[1] / dy, t1 = (s.height - a[1]) / dy;
+            lo = std::max(lo, std::min(t0, t1));
+            hi = std::min(hi, std::max(t0, t1));
+          }
+        }
+        if (hi <= lo) { flush(); continue; }
+        if (lo > 0.0) flush();
+        std::vector<double> cuts{lo, hi};
+        if (std::abs(dx) > kEpsilon) {
+          const double first = std::floor(std::min(point_at(lo)[0], point_at(hi)[0]) / s.width) + 1.0;
+          const double last = std::ceil(std::max(point_at(lo)[0], point_at(hi)[0]) / s.width) - 1.0;
+          if (last - first > 10000.0 || std::max(std::abs(first), std::abs(last)) > 1e12)
+            return {{}, {node_error(context.node, "surface.wrap_limit", "Too many periods in stroke")}};
+          for (double k = first; k <= last; ++k) {
+            const double t = (k * s.width - a[0]) / dx;
+            if (t > lo && t < hi) cuts.push_back(t);
+          }
+        }
+        std::sort(cuts.begin(), cuts.end());
+        for (std::size_t k = 1; k < cuts.size(); ++k) {
+          const double t0 = cuts[k - 1], t1 = cuts[k];
+          const double tile = std::floor(point_at((t0 + t1) * 0.5)[0] / s.width);
+          auto p = point_at(t0), q = point_at(t1);
+          p[0] = std::clamp(p[0] - tile * s.width, 0.0, s.width);
+          q[0] = std::clamp(q[0] - tile * s.width, 0.0, s.width);
+          if (clip_y) { p[1] = std::clamp(p[1], 0.0, s.height); q[1] = std::clamp(q[1], 0.0, s.height); }
+          append(p, q);
+        }
+        if (hi < 1.0) flush();
+      }
+      flush();
+    }
+    if (context.cancelled()) return {};
+    return {{{"geometry", std::const_pointer_cast<const Geometry2D>(result)}}, {}};
+  }
   if (type == "deform/Rotate") {
     const double radians = numeric_input(context, "angle", 0.0) * std::numbers::pi / 180.0;
     const double cx = numeric_input(context, "cx", 450.0);

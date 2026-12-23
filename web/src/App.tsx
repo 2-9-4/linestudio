@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { catalog, catalogByType, defaultParameters, typeColors } from './catalog';
 import { NodeCard, type EditorNode } from './components/NodeCard';
 import { Preview } from './components/Preview';
+import { viewerLayers } from './meshViewer';
 import { defaultGraph } from './defaultGraph';
 import { downloadGraph, downloadRuntimeArchive, downloadRuntimeValue } from './export';
 import { connectionAllowed, expandSelectionByConnections } from './graph';
@@ -576,8 +577,11 @@ export default function App() {
   const outputNodes = document.nodes.filter((node) => catalogByType.get(node.type)?.sink);
   const repeatGroup = document.repeatGroups?.[0];
   const selectedValues = evaluation?.sinks[document.ui.selectedOutput];
+  const layers = useMemo(() => viewerLayers(selectedValues), [selectedValues]);
   const previewValue = selectedValues
-    ? Object.values(selectedValues).find((value) => value.kind === 'geometry') ?? Object.values(selectedValues)[0]
+    ? Object.values(selectedValues).find((value) => value.kind === 'geometry') ??
+      Object.values(selectedValues).find((value) => value.kind === 'mesh') ??
+      Object.values(selectedValues)[0]
     : undefined;
 
   const previewFrame = useCallback(async (nextFrame: number, nextVariation = variation) => {
@@ -634,8 +638,9 @@ export default function App() {
     try {
       const result = await runtime.current!.export(exportRevision, renderContext.current);
       if (exportRevision !== revision.current) return;
-      for (const value of Object.values(result.sinks[document.ui.selectedOutput] ?? {}))
-        await downloadRuntimeValue(value, document.ui.selectedOutput);
+      for (const [port, value] of Object.entries(result.sinks[document.ui.selectedOutput] ?? {}))
+        await downloadRuntimeValue(value, value.kind === 'mesh' && port !== 'mesh'
+          ? document.ui.selectedOutput + '-' + port : document.ui.selectedOutput);
       const previewRevision = ++revision.current;
       const preview = await runtime.current!.evaluate(previewRevision, renderContext.current);
       acceptEvaluation(preview, previewRevision);
@@ -654,7 +659,9 @@ export default function App() {
       const result = await runtime.current!.export(currentRevision, renderContext.current);
       if (currentRevision !== revision.current) return;
       await downloadRuntimeArchive(Object.entries(result.sinks).flatMap(([sink, outputs]) =>
-        Object.values(outputs).map((value) => ({ value, name: sink }))), 'shade-outputs.zip');
+        Object.entries(outputs).map(([port, value]) => ({
+          value, name: value.kind === 'mesh' && port !== 'mesh' ? sink + '-' + port : sink,
+        }))), 'shade-outputs.zip');
       await runtime.current!.setActiveSinks(documentRef.current.ui.selectedOutput ? [documentRef.current.ui.selectedOutput] : []);
       const previewRevision = ++revision.current;
       const preview = await runtime.current!.evaluate(previewRevision, renderContext.current);
@@ -680,8 +687,8 @@ export default function App() {
         const result = await runtime.current!.export(currentRevision, context);
         if (currentRevision !== revision.current) return;
         for (const [sink, outputs] of Object.entries(result.sinks)) {
-          for (const value of Object.values(outputs)) values.push({
-            value, name: sink, path: `frame-${String(item).padStart(6, '0')}`,
+          for (const [port, value] of Object.entries(outputs)) values.push({
+            value, name: value.kind === 'mesh' && port !== 'mesh' ? sink + '-' + port : sink, path: `frame-${String(item).padStart(6, '0')}`,
           });
         }
       }
@@ -708,8 +715,8 @@ export default function App() {
         const result = await runtime.current!.export(currentRevision, context);
         if (currentRevision !== revision.current) return;
         for (const [sink, outputs] of Object.entries(result.sinks)) {
-          for (const value of Object.values(outputs)) values.push({
-            value, name: sink, path: `variation-${String(item).padStart(6, '0')}`,
+          for (const [port, value] of Object.entries(outputs)) values.push({
+            value, name: value.kind === 'mesh' && port !== 'mesh' ? sink + '-' + port : sink, path: `variation-${String(item).padStart(6, '0')}`,
           });
         }
       }
@@ -905,7 +912,7 @@ export default function App() {
 
         <div className="preview-resize-handle" role="separator" aria-label="Resize preview panel"
           aria-orientation="vertical" onPointerDown={resizePreview} />
-        <Preview value={previewValue} running={runningNodes.size > 0} status={status}
+        <Preview value={previewValue} layers={layers} viewerKey={document.ui.selectedOutput} running={runningNodes.size > 0} status={status}
           width={previewWidth} />
       </div>
 

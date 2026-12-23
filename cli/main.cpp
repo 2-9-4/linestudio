@@ -146,7 +146,7 @@ int main(int argc, char** argv) try {
     sinks.push_back(requested_output);
   } else if (requested_output == "all") {
     for (const auto& node : document.nodes) {
-      if (node.type == "svg/SVGOutput" || node.type == "output/GradientPNG" ||
+      if (node.type == "svg/SVGOutput" || node.type == "output/RotaryToolpath" || node.type == "output/GradientPNG" ||
           node.type == "3d/Viewer3D" || node.type == "gradient/Preview")
         sinks.push_back(node.id);
     }
@@ -197,7 +197,7 @@ int main(int argc, char** argv) try {
             relative = prefix / (sink + ".png");
             bytes = shade::encode_png(**image);
           } else if (const auto* mesh = std::get_if<shade::MeshPtr>(&value); mesh && *mesh) {
-            relative = prefix / (sink + ".stl");
+            relative = prefix / (sink + (port_name == "mesh" ? "" : "-" + port_name) + ".stl");
             bytes = shade::encode_binary_stl(**mesh);
           }
           if (bytes.empty()) continue;

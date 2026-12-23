@@ -1,0 +1,664 @@
+{
+  "schemaVersion": 1,
+  "graphId": "conical-moire",
+  "nodes": [
+    {
+      "id": "surface",
+      "type": "3d/FrustumSurface",
+      "typeVersion": 1,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "parameters": {
+        "radius_start": 60,
+        "radius_end": 53.0158461,
+        "axial_length": 200,
+        "domain_width": 0,
+        "domain_height": 200,
+        "columns": 200,
+        "rows": 100,
+        "grid_pattern": "grid",
+        "color": "#d5d8db"
+      }
+    },
+    {
+      "id": "grid",
+      "type": "3d/SurfaceGrid",
+      "typeVersion": 1,
+      "position": {
+        "x": 330,
+        "y": -300
+      },
+      "parameters": {
+        "stroke_width": 0.44,
+        "pattern": "surface"
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "3d/Viewer3D",
+      "typeVersion": 1,
+      "position": {
+        "x": 2050,
+        "y": 1150
+      },
+      "parameters": {
+        "surface_inset": 0.6,
+        "surface_opacity": 0.75,
+        "mesh_1_spin": 0,
+        "mesh_2_spin": 3
+      }
+    },
+    {
+      "id": "noise-a",
+      "type": "gradient/SurfacePerlin",
+      "typeVersion": 1,
+      "position": {
+        "x": 350,
+        "y": -50
+      },
+      "parameters": {
+        "seed": 42,
+        "noise_scale": 80,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2,
+        "phase_x": 0
+      }
+    },
+    {
+      "id": "crackle-a",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 700,
+        "y": -50
+      },
+      "parameters": {
+        "frequency": 90,
+        "amplitude": 15,
+        "seed": 42
+      }
+    },
+    {
+      "id": "wrap-a",
+      "type": "deform/SurfaceWrap",
+      "typeVersion": 1,
+      "position": {
+        "x": 1000,
+        "y": -50
+      },
+      "parameters": {
+        "clip_y": true
+      }
+    },
+    {
+      "id": "width-a",
+      "type": "deform/SurfaceStrokeWidth",
+      "typeVersion": 1,
+      "position": {
+        "x": 1300,
+        "y": -50
+      },
+      "parameters": {
+        "mode": "constant_physical",
+        "strength": 0,
+        "segment_length": 2
+      }
+    },
+    {
+      "id": "a-output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1700,
+        "y": -50
+      },
+      "parameters": {
+        "file_name": "a",
+        "background": false
+      }
+    },
+    {
+      "id": "noise-b",
+      "type": "gradient/SurfacePerlin",
+      "typeVersion": 1,
+      "position": {
+        "x": 350,
+        "y": 380
+      },
+      "parameters": {
+        "seed": 200,
+        "noise_scale": 80,
+        "octaves": 3,
+        "persistence": 0.5,
+        "lacunarity": 2,
+        "phase_x": 5
+      }
+    },
+    {
+      "id": "crackle-b",
+      "type": "deform/LineCrackle",
+      "typeVersion": 1,
+      "position": {
+        "x": 700,
+        "y": 380
+      },
+      "parameters": {
+        "frequency": 90,
+        "amplitude": 15,
+        "seed": 42
+      }
+    },
+    {
+      "id": "wrap-b",
+      "type": "deform/SurfaceWrap",
+      "typeVersion": 1,
+      "position": {
+        "x": 1000,
+        "y": 380
+      },
+      "parameters": {
+        "clip_y": true
+      }
+    },
+    {
+      "id": "width-b",
+      "type": "deform/SurfaceStrokeWidth",
+      "typeVersion": 1,
+      "position": {
+        "x": 1300,
+        "y": 380
+      },
+      "parameters": {
+        "mode": "constant_physical",
+        "strength": 0,
+        "segment_length": 2
+      }
+    },
+    {
+      "id": "b-output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1700,
+        "y": 380
+      },
+      "parameters": {
+        "file_name": "b",
+        "background": false
+      }
+    },
+    {
+      "id": "combine",
+      "type": "util/CombineSVGs",
+      "typeVersion": 1,
+      "position": {
+        "x": 1650,
+        "y": 850
+      },
+      "parameters": {}
+    },
+    {
+      "id": "combined-output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1950,
+        "y": 850
+      },
+      "parameters": {
+        "file_name": "combined",
+        "background": false
+      }
+    },
+    {
+      "id": "ribbon-a",
+      "type": "3d/SurfaceStrokeMesh",
+      "typeVersion": 1,
+      "position": {
+        "x": 1500,
+        "y": 1050
+      },
+      "parameters": {
+        "radial_offset": 0,
+        "rotation_degrees": 0,
+        "axial_offset": 0,
+        "width_mode": "chart",
+        "width_scale": 1,
+        "max_segment_length": 2,
+        "override_color": true,
+        "color": "#252832",
+        "surface_axial_offset": 0
+      }
+    },
+    {
+      "id": "ribbon-b",
+      "type": "3d/SurfaceStrokeMesh",
+      "typeVersion": 1,
+      "position": {
+        "x": 1500,
+        "y": 1500
+      },
+      "parameters": {
+        "radial_offset": 0.4,
+        "rotation_degrees": 0,
+        "axial_offset": 0,
+        "width_mode": "chart",
+        "width_scale": 1,
+        "max_segment_length": 2,
+        "override_color": true,
+        "color": "#285d9d",
+        "surface_axial_offset": 2
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e2",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "grid",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e3",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "noise-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e4",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "wrap-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e5",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "width-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e6",
+      "from": {
+        "node": "grid",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "crackle-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e7",
+      "from": {
+        "node": "noise-a",
+        "port": "field"
+      },
+      "to": {
+        "node": "crackle-a",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "e8",
+      "from": {
+        "node": "crackle-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "wrap-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e9",
+      "from": {
+        "node": "wrap-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "width-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e10",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e11",
+      "from": {
+        "node": "surface",
+        "port": "domain_width"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "width"
+      }
+    },
+    {
+      "id": "e12",
+      "from": {
+        "node": "surface",
+        "port": "domain_height"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "height"
+      }
+    },
+    {
+      "id": "e13",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "noise-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e14",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "wrap-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e15",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "width-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "e16",
+      "from": {
+        "node": "grid",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "crackle-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e17",
+      "from": {
+        "node": "noise-b",
+        "port": "field"
+      },
+      "to": {
+        "node": "crackle-b",
+        "port": "noise_field"
+      }
+    },
+    {
+      "id": "e18",
+      "from": {
+        "node": "crackle-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "wrap-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e19",
+      "from": {
+        "node": "wrap-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "width-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e20",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e21",
+      "from": {
+        "node": "surface",
+        "port": "domain_width"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "width"
+      }
+    },
+    {
+      "id": "e22",
+      "from": {
+        "node": "surface",
+        "port": "domain_height"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "height"
+      }
+    },
+    {
+      "id": "e23",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "combine",
+        "port": "geometry_1"
+      }
+    },
+    {
+      "id": "e24",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "combine",
+        "port": "geometry_2"
+      }
+    },
+    {
+      "id": "e25",
+      "from": {
+        "node": "combine",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "combined-output",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e26",
+      "from": {
+        "node": "surface",
+        "port": "domain_width"
+      },
+      "to": {
+        "node": "combined-output",
+        "port": "width"
+      }
+    },
+    {
+      "id": "e27",
+      "from": {
+        "node": "surface",
+        "port": "domain_height"
+      },
+      "to": {
+        "node": "combined-output",
+        "port": "height"
+      }
+    },
+    {
+      "id": "preview-surface-ribbon-a-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "ribbon-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-width-a-ribbon-a-geometry",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "ribbon-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "preview-surface-ribbon-b-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "ribbon-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-width-b-ribbon-b-geometry",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "ribbon-b",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "surface-preview-a-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "surface-preview-b-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "surface-preview-combined-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "combined-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "viewer-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "viewer",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "viewer-mesh_1",
+      "from": {
+        "node": "ribbon-a",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "viewer",
+        "port": "mesh_1"
+      }
+    },
+    {
+      "id": "viewer-mesh_2",
+      "from": {
+        "node": "ribbon-b",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "viewer",
+        "port": "mesh_2"
+      }
+    }
+  ],
+  "ui": {
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 0.65
+    },
+    "selectedOutput": "viewer",
+    "pinnedPreviews": []
+  }
+}

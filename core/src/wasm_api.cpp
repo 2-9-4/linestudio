@@ -65,9 +65,16 @@ shade::Json value_json(const shade::Value& value) {
             {"pathStyleIds", (*geometry)->path_style_ids}, {"styles", std::move(styles)}};
   }
   if (const auto* artifact = std::get_if<shade::ArtifactPtr>(&value); artifact && *artifact) {
-    return {{"kind", "artifact"}, {"mimeType", (*artifact)->mime_type},
+    shade::Json result{{"kind", "artifact"}, {"mimeType", (*artifact)->mime_type},
             {"fileName", (*artifact)->file_name},
             {"text", std::string((*artifact)->bytes.begin(), (*artifact)->bytes.end())}};
+    if ((*artifact)->preview_surface) {
+      const auto& s = *(*artifact)->preview_surface;
+      result["surface"] = {{"width", s.width}, {"height", s.height},
+          {"axialLength", s.axial_length}, {"radiusStart", s.radius_start},
+          {"radiusEnd", s.radius_end}};
+    }
+    return result;
   }
   if (const auto* image = std::get_if<shade::ImagePtr>(&value); image && *image) {
     return {{"kind", "image"}, {"width", (*image)->width}, {"height", (*image)->height},
@@ -77,10 +84,13 @@ shade::Json value_json(const shade::Value& value) {
     auto materials = shade::Json::array();
     for (const auto& material : (*mesh)->materials)
       materials.push_back(material.to_hex());
-    return {{"kind", "mesh"}, {"positions", (*mesh)->positions},
+    shade::Json result{{"kind", "mesh"}, {"positions", (*mesh)->positions},
             {"normals", (*mesh)->normals}, {"indices", (*mesh)->indices},
             {"materialIds", (*mesh)->material_ids},
             {"materials", std::move(materials)}};
+    if ((*mesh)->spin_origin) result["spinOrigin"] = *(*mesh)->spin_origin;
+    else if ((*mesh)->surface) result["spinOrigin"] = (*mesh)->surface->translation;
+    return result;
   }
   if (const auto* number = std::get_if<double>(&value)) return {{"kind", "float"}, {"value", *number}};
   if (const auto* integer = std::get_if<std::int32_t>(&value)) return {{"kind", "integer"}, {"value", *integer}};
