@@ -69,8 +69,11 @@ Crackle output before Surface Wrap X / Surface Stroke Width). Do not
 feed a triangulated ribbon or compensated SVG. The node clips axial
 overshoot, preserves full rings/multiple windings, rejects fills and
 non-polyline paths, and uses one explicit physical bead width. It exports
-one `.cylpath.json` per output; the grid centerlines are stored once and
-the compiler repeats them radially using the layer count/height.
+one `.cylpath.json` per output. The optional layer pattern selects theta
+loops on odd layers, with either axial strokes or the full grid on even
+layers. An optional anchor-ring width adds overlapping full-theta rings at
+both axial ends on every layer. Older files omit these fields and retain
+the all-paths-on-every-layer behavior.
 
 Try `examples/conical-print.json` (or the corresponding bundled flow).
 It uses nominal 5° taper over the 200 mm printable interval S=15..215,
@@ -90,7 +93,8 @@ The versioned wire object is:
   },
   "print": {
     "layers": 3, "layer_height_mm": 0.2, "bead_width_mm": 0.44,
-    "print_speed_mm_s": 20
+    "print_speed_mm_s": 20, "layer_pattern": "alternate_theta_axial",
+    "anchor_ring_width_mm": 5
   },
   "paths": [[[30, 0], [30, 360]], [[45, 359], [45, 361]]]
 }
