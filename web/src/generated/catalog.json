@@ -7754,6 +7754,12 @@
         "label": "print speed",
         "optional": true,
         "type": "Float64"
+      },
+      {
+        "key": "anchor_ring_width",
+        "label": "anchor ring width",
+        "optional": true,
+        "type": "Float64"
       }
     ],
     "outputs": [
@@ -7816,6 +7822,27 @@
         "maximum": 100,
         "minimum": 0.1,
         "step": 1
+      },
+      {
+        "choices": [
+          "all",
+          "alternate_theta_axial",
+          "alternate_theta_full"
+        ],
+        "default": "all",
+        "key": "layer_pattern",
+        "kind": "choice",
+        "label": "layer pattern",
+        "step": 1
+      },
+      {
+        "default": 0,
+        "key": "anchor_ring_width",
+        "kind": "float",
+        "label": "anchor ring width",
+        "maximum": 30,
+        "minimum": 0,
+        "step": 0.1
       }
     ],
     "shardable": false,

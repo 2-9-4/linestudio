@@ -538,7 +538,10 @@ NodeCatalog::NodeCatalog() {
        p("layers", PK::Integer, "2", 1.0, 32.0),
        p("layer_height", PK::Float, "0.2", 0.05, 1.0, 0.05),
        p("bead_width", PK::Float, "0.44", 0.05, 3.0, 0.01),
-       p("print_speed", PK::Float, "20", 0.1, 100.0, 1.0)},
+       p("print_speed", PK::Float, "20", 0.1, 100.0, 1.0),
+       p("layer_pattern", PK::Choice, "\"all\"", {}, {}, 1.0,
+         {"all", "alternate_theta_axial", "alternate_theta_full"}),
+       p("anchor_ring_width", PK::Float, "0", 0.0, 30.0, 0.1)},
       {port("geometry", VT::Geometry2D), port("surface", VT::Mesh3D)},
       {port("artifact", VT::Artifact)}, true));
   nodes_.push_back(n("output/GradientPNG", "Gradient PNG Output",

@@ -14,11 +14,18 @@ NodeResult execute_rotary_output(const NodeExecutionContext& context) {
   const double height = numeric_input(context, "layer_height", .2);
   const double width = numeric_input(context, "bead_width", .44);
   const double speed = numeric_input(context, "print_speed", 20);
-  if (!std::isfinite(start + height + width + speed + s.width + s.height +
+  const auto layer_pattern = text_input(context, "layer_pattern", "all");
+  const double anchor_ring_width = numeric_input(context, "anchor_ring_width", 0);
+  if (!std::isfinite(start + height + width + speed + anchor_ring_width +
+                     s.width + s.height +
                      s.axial_length + s.radius_start + s.radius_end + s.phase_degrees) ||
       start < 0 || start + s.axial_length > 230.000001 || s.axial_length <= 0 ||
       s.width <= 0 || s.height <= 0 || s.radius_start <= 0 || s.radius_end <= 0 ||
       layers < 1 || layers > 32 || height < .05 || height > 1 ||
+      anchor_ring_width < 0 || anchor_ring_width > 30 ||
+      anchor_ring_width * 2 > s.axial_length ||
+      (layer_pattern != "all" && layer_pattern != "alternate_theta_axial" &&
+       layer_pattern != "alternate_theta_full") ||
       width < height || width > 3 || speed < .1 || speed > 100)
     return fail("Invalid surface extent, layer count, physical width, height or speed");
   if (geometry->shape && (std::abs(geometry->shape->width - s.width) > 1e-6 * s.width ||
@@ -90,7 +97,9 @@ NodeResult execute_rotary_output(const NodeExecutionContext& context) {
            {"surface", {{"s_start_mm", start}, {"s_end_mm", start+s.axial_length},
                         {"radius_start_mm", s.radius_start}, {"radius_end_mm", s.radius_end}}},
            {"print", {{"layers", layers}, {"layer_height_mm", height},
-                      {"bead_width_mm", width}, {"print_speed_mm_s", speed}}},
+                      {"bead_width_mm", width}, {"print_speed_mm_s", speed},
+                      {"layer_pattern", layer_pattern},
+                      {"anchor_ring_width_mm", anchor_ring_width}}},
            {"paths", std::move(paths)}};
   auto artifact = std::make_shared<Artifact>();
   artifact->mime_type = "application/vnd.cylpath+json";
