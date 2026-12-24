@@ -36,21 +36,6 @@
       }
     },
     {
-      "id": "viewer",
-      "type": "3d/Viewer3D",
-      "typeVersion": 1,
-      "position": {
-        "x": 2125.3846153846152,
-        "y": 1308.4615384615386
-      },
-      "parameters": {
-        "surface_inset": 0.6,
-        "surface_opacity": 0.75,
-        "mesh_1_spin": 0,
-        "mesh_2_spin": 3
-      }
-    },
-    {
       "id": "noise-a",
       "type": "gradient/SurfacePerlin",
       "typeVersion": 1,
@@ -118,6 +103,25 @@
       "parameters": {
         "file_name": "a",
         "background": false
+      }
+    },
+    {
+      "id": "c6ce1827-3348-433a-ab4f-1312888d7d39",
+      "type": "output/RotaryToolpath",
+      "typeVersion": 1,
+      "position": {
+        "x": 2116.205115685095,
+        "y": 62.499999999999844
+      },
+      "parameters": {
+        "file_name": "a_tool",
+        "s_start": 15,
+        "layers": 2,
+        "layer_height": 0.2,
+        "bead_width": 0.44,
+        "print_speed": 20,
+        "layer_pattern": "alternate_theta_axial",
+        "anchor_ring_width": 5
       }
     },
     {
@@ -191,6 +195,25 @@
       }
     },
     {
+      "id": "9b85aeb4-0935-4281-871c-c320f786d68a",
+      "type": "output/RotaryToolpath",
+      "typeVersion": 1,
+      "position": {
+        "x": 2114.358961838941,
+        "y": 388.3461538461537
+      },
+      "parameters": {
+        "file_name": "b_tool",
+        "s_start": 15,
+        "layers": 2,
+        "layer_height": 0.2,
+        "bead_width": 0.44,
+        "print_speed": 20,
+        "layer_pattern": "alternate_theta_axial",
+        "anchor_ring_width": 5
+      }
+    },
+    {
       "id": "combine",
       "type": "util/CombineSVGs",
       "typeVersion": 1,
@@ -254,37 +277,18 @@
       }
     },
     {
-      "id": "c6ce1827-3348-433a-ab4f-1312888d7d39",
-      "type": "output/RotaryToolpath",
+      "id": "viewer",
+      "type": "3d/Viewer3D",
       "typeVersion": 1,
       "position": {
-        "x": 2116.205115685095,
-        "y": 62.499999999999844
+        "x": 2125.3846153846152,
+        "y": 1308.4615384615386
       },
       "parameters": {
-        "file_name": "a_tool",
-        "s_start": 15,
-        "layers": 2,
-        "layer_height": 0.2,
-        "bead_width": 0.44,
-        "print_speed": 20
-      }
-    },
-    {
-      "id": "9b85aeb4-0935-4281-871c-c320f786d68a",
-      "type": "output/RotaryToolpath",
-      "typeVersion": 1,
-      "position": {
-        "x": 2114.358961838941,
-        "y": 388.3461538461537
-      },
-      "parameters": {
-        "file_name": "b_tool",
-        "s_start": 15,
-        "layers": 2,
-        "layer_height": 0.2,
-        "bead_width": 0.44,
-        "print_speed": 20
+        "surface_inset": 0.6,
+        "surface_opacity": 0.75,
+        "mesh_1_spin": 0,
+        "mesh_2_spin": 3
       }
     }
   ],
