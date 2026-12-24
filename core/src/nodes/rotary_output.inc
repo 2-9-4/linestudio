@@ -14,8 +14,13 @@ NodeResult execute_rotary_output(const NodeExecutionContext& context) {
   const double height = numeric_input(context, "layer_height", .2);
   const double width = numeric_input(context, "bead_width", .44);
   const double speed = numeric_input(context, "print_speed", 20);
+  const bool legacy_pattern = context.node.parameters.contains("layer_pattern") &&
+      !context.node.parameters.contains("first_layer") &&
+      !context.node.parameters.contains("other_layers");
   const auto layer_pattern = text_input(context, "layer_pattern", "all");
-  const double anchor_ring_width = numeric_input(context, "anchor_ring_width", 0);
+  const auto first_layer = text_input(context, "first_layer", "both");
+  const auto other_layers = text_input(context, "other_layers", "both");
+  const double anchor_ring_width = numeric_input(context, "anchor_ring_width", legacy_pattern ? 0 : 5);
   if (!std::isfinite(start + height + width + speed + anchor_ring_width +
                      s.width + s.height +
                      s.axial_length + s.radius_start + s.radius_end + s.phase_degrees) ||
@@ -24,8 +29,10 @@ NodeResult execute_rotary_output(const NodeExecutionContext& context) {
       layers < 1 || layers > 32 || height < .05 || height > 1 ||
       anchor_ring_width < 0 || anchor_ring_width > 30 ||
       anchor_ring_width * 2 > s.axial_length ||
-      (layer_pattern != "all" && layer_pattern != "alternate_theta_axial" &&
+      (legacy_pattern && layer_pattern != "all" && layer_pattern != "alternate_theta_axial" &&
        layer_pattern != "alternate_theta_full") ||
+      (first_layer != "both" && first_layer != "theta_rings" && first_layer != "axial_lines") ||
+      (other_layers != "alternate" && other_layers != "both") ||
       width < height || width > 3 || speed < .1 || speed > 100)
     return fail("Invalid surface extent, layer count, physical width, height or speed");
   if (geometry->shape && (std::abs(geometry->shape->width - s.width) > 1e-6 * s.width ||
@@ -98,9 +105,14 @@ NodeResult execute_rotary_output(const NodeExecutionContext& context) {
                         {"radius_start_mm", s.radius_start}, {"radius_end_mm", s.radius_end}}},
            {"print", {{"layers", layers}, {"layer_height_mm", height},
                       {"bead_width_mm", width}, {"print_speed_mm_s", speed},
-                      {"layer_pattern", layer_pattern},
                       {"anchor_ring_width_mm", anchor_ring_width}}},
            {"paths", std::move(paths)}};
+  if (legacy_pattern) {
+    job["print"]["layer_pattern"] = layer_pattern;
+  } else {
+    job["print"]["first_layer"] = first_layer;
+    job["print"]["other_layers"] = other_layers;
+  }
   auto artifact = std::make_shared<Artifact>();
   artifact->mime_type = "application/vnd.cylpath+json";
   artifact->file_name = text_input(context, "file_name", "grid") + ".cylpath.json";

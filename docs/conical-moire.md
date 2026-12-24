@@ -43,12 +43,12 @@ Surface Stroke Mesh wraps the deformed stroke network onto the surface.
 
 The example has A/B and combined SVG sinks and a viewer of both deformed grids.
 Each Rotary Toolpath Output keeps its existing geometry and print settings,
-and adds a layer pattern plus an axial anchor-ring width. The default pattern
-prints all paths on every layer; alternate_theta_axial prints theta loops on
-odd layers and axial lines on even layers; alternate_theta_full prints theta
-loops on odd layers and the full grid on even layers. Anchor width adds
-overlapping full-theta rings in bands at both axial ends on every layer.
-Set it to zero to disable the anchor bands.
+and provides First layer and Other layers selections. First layer can be
+both, theta rings, or axial lines. Other layers can alternate theta and axial
+paths or print both. When the first layer contains both, alternation starts
+with theta rings on layer 2. Anchor width adds overlapping full-theta rings
+in bands at both axial ends on every layer.
+New Rotary Toolpath nodes default to 5 mm bands. Set it to zero to disable the anchor bands.
 
 The dimensions and deformation settings are starting values, not a
 calibrated printer profile. Width compensation is initially disabled.

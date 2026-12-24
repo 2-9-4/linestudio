@@ -36,21 +36,6 @@
       }
     },
     {
-      "id": "viewer",
-      "type": "3d/Viewer3D",
-      "typeVersion": 1,
-      "position": {
-        "x": 2050,
-        "y": 1150
-      },
-      "parameters": {
-        "surface_inset": 0.6,
-        "surface_opacity": 0.75,
-        "mesh_1_spin": 0,
-        "mesh_2_spin": 3
-      }
-    },
-    {
       "id": "noise-a",
       "type": "gradient/SurfacePerlin",
       "typeVersion": 1,
@@ -118,6 +103,26 @@
       "parameters": {
         "file_name": "a",
         "background": false
+      }
+    },
+    {
+      "id": "c6ce1827-3348-433a-ab4f-1312888d7d39",
+      "type": "output/RotaryToolpath",
+      "typeVersion": 1,
+      "position": {
+        "x": 2116.205115685095,
+        "y": 62.499999999999844
+      },
+      "parameters": {
+        "file_name": "a_tool",
+        "s_start": 15,
+        "layers": 2,
+        "layer_height": 0.2,
+        "bead_width": 0.44,
+        "print_speed": 20,
+        "first_layer": "theta_rings",
+        "other_layers": "alternate",
+        "anchor_ring_width": 5
       }
     },
     {
@@ -191,26 +196,23 @@
       }
     },
     {
-      "id": "combine",
-      "type": "util/CombineSVGs",
+      "id": "9b85aeb4-0935-4281-871c-c320f786d68a",
+      "type": "output/RotaryToolpath",
       "typeVersion": 1,
       "position": {
-        "x": 1650,
-        "y": 850
-      },
-      "parameters": {}
-    },
-    {
-      "id": "combined-output",
-      "type": "svg/SVGOutput",
-      "typeVersion": 1,
-      "position": {
-        "x": 1950,
-        "y": 850
+        "x": 2114.358961838941,
+        "y": 388.3461538461537
       },
       "parameters": {
-        "file_name": "combined",
-        "background": false
+        "file_name": "b_tool",
+        "s_start": 15,
+        "layers": 2,
+        "layer_height": 0.2,
+        "bead_width": 0.44,
+        "print_speed": 20,
+        "first_layer": "theta_rings",
+        "other_layers": "alternate",
+        "anchor_ring_width": 5
       }
     },
     {
@@ -254,41 +256,41 @@
       }
     },
     {
-      "id": "c6ce1827-3348-433a-ab4f-1312888d7d39",
-      "type": "output/RotaryToolpath",
+      "id": "combine",
+      "type": "util/CombineSVGs",
       "typeVersion": 1,
       "position": {
-        "x": 2116.205115685095,
-        "y": 62.499999999999844
+        "x": 1650,
+        "y": 850
+      },
+      "parameters": {}
+    },
+    {
+      "id": "combined-output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 1950,
+        "y": 850
       },
       "parameters": {
-        "file_name": "a_tool",
-        "s_start": 15,
-        "layers": 2,
-        "layer_height": 0.2,
-        "bead_width": 0.44,
-        "print_speed": 20,
-        "layer_pattern": "alternate_theta_axial",
-        "anchor_ring_width": 5
+        "file_name": "combined",
+        "background": false
       }
     },
     {
-      "id": "9b85aeb4-0935-4281-871c-c320f786d68a",
-      "type": "output/RotaryToolpath",
+      "id": "viewer",
+      "type": "3d/Viewer3D",
       "typeVersion": 1,
       "position": {
-        "x": 2114.358961838941,
-        "y": 388.3461538461537
+        "x": 2050,
+        "y": 1150
       },
       "parameters": {
-        "file_name": "b_tool",
-        "s_start": 15,
-        "layers": 2,
-        "layer_height": 0.2,
-        "bead_width": 0.44,
-        "print_speed": 20,
-        "layer_pattern": "alternate_theta_axial",
-        "anchor_ring_width": 5
+        "surface_inset": 0.6,
+        "surface_opacity": 0.75,
+        "mesh_1_spin": 0,
+        "mesh_2_spin": 3
       }
     }
   ],
@@ -316,28 +318,6 @@
       }
     },
     {
-      "id": "e4",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "wrap-a",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "e5",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "width-a",
-        "port": "surface"
-      }
-    },
-    {
       "id": "e6",
       "from": {
         "node": "grid",
@@ -360,6 +340,17 @@
       }
     },
     {
+      "id": "e4",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "wrap-a",
+        "port": "surface"
+      }
+    },
+    {
       "id": "e8",
       "from": {
         "node": "crackle-a",
@@ -368,6 +359,17 @@
       "to": {
         "node": "wrap-a",
         "port": "geometry"
+      }
+    },
+    {
+      "id": "e5",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "width-a",
+        "port": "surface"
       }
     },
     {
@@ -415,6 +417,39 @@
       }
     },
     {
+      "id": "surface-preview-a-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "rotary-a-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "c6ce1827-3348-433a-ab4f-1312888d7d39",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "rotary-a-geometry",
+      "from": {
+        "node": "crackle-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "c6ce1827-3348-433a-ab4f-1312888d7d39",
+        "port": "geometry"
+      }
+    },
+    {
       "id": "e13",
       "from": {
         "node": "surface",
@@ -422,28 +457,6 @@
       },
       "to": {
         "node": "noise-b",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "e14",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "wrap-b",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "e15",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "width-b",
         "port": "surface"
       }
     },
@@ -470,6 +483,17 @@
       }
     },
     {
+      "id": "e14",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "wrap-b",
+        "port": "surface"
+      }
+    },
+    {
       "id": "e18",
       "from": {
         "node": "crackle-b",
@@ -478,6 +502,17 @@
       "to": {
         "node": "wrap-b",
         "port": "geometry"
+      }
+    },
+    {
+      "id": "e15",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "width-b",
+        "port": "surface"
       }
     },
     {
@@ -522,6 +557,83 @@
       "to": {
         "node": "b-output",
         "port": "height"
+      }
+    },
+    {
+      "id": "surface-preview-b-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "rotary-b-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "rotary-b-geometry",
+      "from": {
+        "node": "crackle-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "preview-surface-ribbon-a-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "ribbon-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-width-a-ribbon-a-geometry",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "ribbon-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "preview-surface-ribbon-b-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "ribbon-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-width-b-ribbon-b-geometry",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "ribbon-b",
+        "port": "geometry"
       }
     },
     {
@@ -580,72 +692,6 @@
       }
     },
     {
-      "id": "preview-surface-ribbon-a-surface",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "ribbon-a",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "preview-width-a-ribbon-a-geometry",
-      "from": {
-        "node": "width-a",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "ribbon-a",
-        "port": "geometry"
-      }
-    },
-    {
-      "id": "preview-surface-ribbon-b-surface",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "ribbon-b",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "preview-width-b-ribbon-b-geometry",
-      "from": {
-        "node": "width-b",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "ribbon-b",
-        "port": "geometry"
-      }
-    },
-    {
-      "id": "surface-preview-a-output",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "a-output",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "surface-preview-b-output",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "b-output",
-        "port": "surface"
-      }
-    },
-    {
       "id": "surface-preview-combined-output",
       "from": {
         "node": "surface",
@@ -687,50 +733,6 @@
       "to": {
         "node": "viewer",
         "port": "mesh_2"
-      }
-    },
-    {
-      "id": "rotary-a-surface",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "c6ce1827-3348-433a-ab4f-1312888d7d39",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "rotary-a-geometry",
-      "from": {
-        "node": "crackle-a",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "c6ce1827-3348-433a-ab4f-1312888d7d39",
-        "port": "geometry"
-      }
-    },
-    {
-      "id": "rotary-b-surface",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "rotary-b-geometry",
-      "from": {
-        "node": "crackle-b",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
-        "port": "geometry"
       }
     }
   ],

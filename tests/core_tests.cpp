@@ -311,12 +311,16 @@ void rotary_toolpath_test() {
   geometry->add_polyline({{359, 30}, {361, 30}}, false, {});
   geometry->add_polyline({{10, -5}, {10, 5}}, false, {});
   const auto result = shade::execute_node({
-      node("rotary", "output/RotaryToolpath", {{"layers", 4}}),
+      node("rotary", "output/RotaryToolpath", {{"layers", 4}, {"first_layer", "theta_rings"},
+          {"other_layers", "alternate"}, {"anchor_ring_width", 5}}),
       {{"surface", surface}, {"geometry", shade::GeometryPtr(geometry)}}, render, cancellation});
   require(result.diagnostics.empty(), "rotary export rejected valid paths");
   const auto artifact = std::get<shade::ArtifactPtr>(result.outputs.at("artifact"));
   const auto job = shade::Json::parse(artifact->bytes.begin(), artifact->bytes.end());
   require(job["schema"] == "cylpath-v1" && job["print"]["layers"] == 4, "rotary schema");
+  require(job["print"]["first_layer"] == "theta_rings" &&
+          job["print"]["other_layers"] == "alternate" &&
+          job["print"]["anchor_ring_width_mm"] == 5, "rotary layer settings");
   require(job["paths"][0][1][1] == 360 && job["paths"][1][1][1] == 361,
           "rotary export lost winding");
   require(job["paths"][2][0][0] == 15 && job["paths"][2][1][0] == 20,

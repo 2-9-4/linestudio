@@ -181,6 +181,13 @@ export default function App() {
     const next = cloneGraph(current);
     const target = next.nodes.find((node) => node.id === nodeId);
     if (!target) return;
+    if (target.type === 'output/RotaryToolpath' && 'layer_pattern' in target.parameters &&
+        (key === 'first_layer' || key === 'other_layers')) {
+      const legacy = target.parameters.layer_pattern;
+      target.parameters.first_layer = legacy === 'all' ? 'both' : 'theta_rings';
+      target.parameters.other_layers = legacy === 'alternate_theta_axial' ? 'alternate' : 'both';
+      delete target.parameters.layer_pattern;
+    }
     target.parameters[key] = value;
     setDocument(next);
     if (repeatGroupForNode(next, nodeId)) {

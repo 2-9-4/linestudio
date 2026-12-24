@@ -7756,6 +7756,18 @@
         "type": "Float64"
       },
       {
+        "key": "first_layer",
+        "label": "first layer",
+        "optional": true,
+        "type": "String"
+      },
+      {
+        "key": "other_layers",
+        "label": "other layers",
+        "optional": true,
+        "type": "String"
+      },
+      {
         "key": "anchor_ring_width",
         "label": "anchor ring width",
         "optional": true,
@@ -7825,18 +7837,29 @@
       },
       {
         "choices": [
-          "all",
-          "alternate_theta_axial",
-          "alternate_theta_full"
+          "both",
+          "theta_rings",
+          "axial_lines"
         ],
-        "default": "all",
-        "key": "layer_pattern",
+        "default": "both",
+        "key": "first_layer",
         "kind": "choice",
-        "label": "layer pattern",
+        "label": "first layer",
         "step": 1
       },
       {
-        "default": 0,
+        "choices": [
+          "alternate",
+          "both"
+        ],
+        "default": "both",
+        "key": "other_layers",
+        "kind": "choice",
+        "label": "other layers",
+        "step": 1
+      },
+      {
+        "default": 5,
         "key": "anchor_ring_width",
         "kind": "float",
         "label": "anchor ring width",

@@ -246,6 +246,12 @@ void CompiledGraph::compile(const NodeCatalog& catalog) {
                                    node.id));
     } else {
       for (const auto& [key, value] : node.parameters.items()) {
+        // Existing graphs may still use the original rotary layer pattern.
+        if (node.type == "output/RotaryToolpath" && key == "layer_pattern" &&
+            !node.parameters.contains("first_layer") && !node.parameters.contains("other_layers") &&
+            value.is_string() && (value == "all" || value == "alternate_theta_axial" ||
+                                 value == "alternate_theta_full"))
+          continue;
         const auto parameter = std::find_if(
             descriptor->parameters.begin(), descriptor->parameters.end(),
             [&](const ParameterDescriptor& item) { return item.key == key; });

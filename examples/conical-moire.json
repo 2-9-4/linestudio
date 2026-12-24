@@ -120,7 +120,8 @@
         "layer_height": 0.2,
         "bead_width": 0.44,
         "print_speed": 20,
-        "layer_pattern": "alternate_theta_axial",
+        "first_layer": "theta_rings",
+        "other_layers": "alternate",
         "anchor_ring_width": 5
       }
     },
@@ -209,31 +210,9 @@
         "layer_height": 0.2,
         "bead_width": 0.44,
         "print_speed": 20,
-        "layer_pattern": "alternate_theta_axial",
+        "first_layer": "theta_rings",
+        "other_layers": "alternate",
         "anchor_ring_width": 5
-      }
-    },
-    {
-      "id": "combine",
-      "type": "util/CombineSVGs",
-      "typeVersion": 1,
-      "position": {
-        "x": 1650,
-        "y": 850
-      },
-      "parameters": {}
-    },
-    {
-      "id": "combined-output",
-      "type": "svg/SVGOutput",
-      "typeVersion": 1,
-      "position": {
-        "x": 2072.7733051391415,
-        "y": 817.4703208605692
-      },
-      "parameters": {
-        "file_name": "combined",
-        "background": false
       }
     },
     {
@@ -277,6 +256,29 @@
       }
     },
     {
+      "id": "combine",
+      "type": "util/CombineSVGs",
+      "typeVersion": 1,
+      "position": {
+        "x": 1650,
+        "y": 850
+      },
+      "parameters": {}
+    },
+    {
+      "id": "combined-output",
+      "type": "svg/SVGOutput",
+      "typeVersion": 1,
+      "position": {
+        "x": 2072.7733051391415,
+        "y": 817.4703208605692
+      },
+      "parameters": {
+        "file_name": "combined",
+        "background": false
+      }
+    },
+    {
       "id": "viewer",
       "type": "3d/Viewer3D",
       "typeVersion": 1,
@@ -316,28 +318,6 @@
       }
     },
     {
-      "id": "e4",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "wrap-a",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "e5",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "width-a",
-        "port": "surface"
-      }
-    },
-    {
       "id": "e6",
       "from": {
         "node": "grid",
@@ -360,6 +340,17 @@
       }
     },
     {
+      "id": "e4",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "wrap-a",
+        "port": "surface"
+      }
+    },
+    {
       "id": "e8",
       "from": {
         "node": "crackle-a",
@@ -368,6 +359,17 @@
       "to": {
         "node": "wrap-a",
         "port": "geometry"
+      }
+    },
+    {
+      "id": "e5",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "width-a",
+        "port": "surface"
       }
     },
     {
@@ -415,6 +417,39 @@
       }
     },
     {
+      "id": "surface-preview-a-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "a-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "31adad8d-5459-4124-b762-92cf8035fd62",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "c6ce1827-3348-433a-ab4f-1312888d7d39",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "abee853e-5c26-4c0a-a413-43fe0325040c",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "c6ce1827-3348-433a-ab4f-1312888d7d39",
+        "port": "geometry"
+      }
+    },
+    {
       "id": "e13",
       "from": {
         "node": "surface",
@@ -422,28 +457,6 @@
       },
       "to": {
         "node": "noise-b",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "e14",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "wrap-b",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "e15",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "width-b",
         "port": "surface"
       }
     },
@@ -470,6 +483,17 @@
       }
     },
     {
+      "id": "e14",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "wrap-b",
+        "port": "surface"
+      }
+    },
+    {
       "id": "e18",
       "from": {
         "node": "crackle-b",
@@ -478,6 +502,17 @@
       "to": {
         "node": "wrap-b",
         "port": "geometry"
+      }
+    },
+    {
+      "id": "e15",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "width-b",
+        "port": "surface"
       }
     },
     {
@@ -522,6 +557,83 @@
       "to": {
         "node": "b-output",
         "port": "height"
+      }
+    },
+    {
+      "id": "surface-preview-b-output",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "b-output",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "f7262d2f-373d-4016-932f-08e58de403bf",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "e7b25d56-e218-4aa4-b64f-f0c06b27b1e2",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-surface-ribbon-a-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "ribbon-a",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-width-a-ribbon-a-geometry",
+      "from": {
+        "node": "width-a",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "ribbon-a",
+        "port": "geometry"
+      }
+    },
+    {
+      "id": "preview-surface-ribbon-b-surface",
+      "from": {
+        "node": "surface",
+        "port": "mesh"
+      },
+      "to": {
+        "node": "ribbon-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "preview-width-b-ribbon-b-geometry",
+      "from": {
+        "node": "width-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "ribbon-b",
+        "port": "geometry"
       }
     },
     {
@@ -580,72 +692,6 @@
       }
     },
     {
-      "id": "preview-surface-ribbon-a-surface",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "ribbon-a",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "preview-width-a-ribbon-a-geometry",
-      "from": {
-        "node": "width-a",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "ribbon-a",
-        "port": "geometry"
-      }
-    },
-    {
-      "id": "preview-surface-ribbon-b-surface",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "ribbon-b",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "preview-width-b-ribbon-b-geometry",
-      "from": {
-        "node": "width-b",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "ribbon-b",
-        "port": "geometry"
-      }
-    },
-    {
-      "id": "surface-preview-a-output",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "a-output",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "surface-preview-b-output",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "b-output",
-        "port": "surface"
-      }
-    },
-    {
       "id": "surface-preview-combined-output",
       "from": {
         "node": "surface",
@@ -687,50 +733,6 @@
       "to": {
         "node": "viewer",
         "port": "mesh_2"
-      }
-    },
-    {
-      "id": "31adad8d-5459-4124-b762-92cf8035fd62",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "c6ce1827-3348-433a-ab4f-1312888d7d39",
-        "port": "surface"
-      }
-    },
-    {
-      "id": "abee853e-5c26-4c0a-a413-43fe0325040c",
-      "from": {
-        "node": "width-a",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "c6ce1827-3348-433a-ab4f-1312888d7d39",
-        "port": "geometry"
-      }
-    },
-    {
-      "id": "f7262d2f-373d-4016-932f-08e58de403bf",
-      "from": {
-        "node": "width-b",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
-        "port": "geometry"
-      }
-    },
-    {
-      "id": "e7b25d56-e218-4aa4-b64f-f0c06b27b1e2",
-      "from": {
-        "node": "surface",
-        "port": "mesh"
-      },
-      "to": {
-        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
-        "port": "surface"
       }
     }
   ],

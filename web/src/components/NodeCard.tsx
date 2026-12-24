@@ -86,7 +86,9 @@ function ParameterEditor({
     return (
       <select {...common} value={String(value ?? '')}
         onChange={(event) => onChange(nodeId, parameter.key, event.target.value)}>
-        {parameter.choices?.map((choice) => <option value={choice} key={choice}>{choice}</option>)}
+        {parameter.choices?.map((choice) => <option value={choice} key={choice}>
+          {parameter.key === 'first_layer' ? choice.replaceAll('_', ' ') : choice}
+        </option>)}
       </select>
     );
   }
@@ -118,6 +120,11 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
         return data.connectedInputKeys.has(parameter.key);
       return true;
     });
+  const legacyPattern = data.descriptor.type === 'output/RotaryToolpath' &&
+    !('first_layer' in data.document.parameters) && !('other_layers' in data.document.parameters)
+    ? data.document.parameters.layer_pattern : undefined;
+  const legacyFirst = legacyPattern === 'all' ? 'both' : 'theta_rings';
+  const legacyOther = legacyPattern === 'alternate_theta_axial' ? 'alternate' : 'both';
   const parameterKeys = new Set(data.descriptor.parameters.map((parameter) => parameter.key));
   const dataInputs = data.descriptor.type === 'util/RepeatIndex' ? []
     : data.descriptor.inputs.filter((port) => !parameterKeys.has(port.key));
@@ -142,6 +149,12 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
 
       <div className="node-parameters">
         {inheritsSize && <div className="node-size-note">Size from input</div>}
+        {legacyPattern === 'alternate_theta_full' && <div className="node-size-note">
+          Legacy theta/full alternation is active. Change a layer setting to replace it.
+          <button type="button" onClick={() => data.onParameterChange(data.document.id, 'first_layer', 'theta_rings')}>
+            Use new settings
+          </button>
+        </div>}
         {visibleParameters.map((parameter) => {
           const port = data.descriptor.inputs.find((input) => input.key === parameter.key);
           const connected = port && data.connectedInputKeys.has(port.key);
@@ -154,7 +167,9 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
                 ? <small>{port.type}</small>
                 : <ParameterEditor nodeId={data.document.id} parameter={parameter}
                     nodeType={data.document.type}
-                    value={data.document.parameters[parameter.key] ?? parameter.default}
+                    value={data.document.parameters[parameter.key] ??
+                      (legacyPattern && parameter.key === 'first_layer' ? legacyFirst :
+                       legacyPattern && parameter.key === 'other_layers' ? legacyOther : parameter.default)}
                     onChange={data.onParameterChange} />}
             </label>
           );
