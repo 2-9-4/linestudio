@@ -42,6 +42,14 @@ Surface Stroke Mesh wraps the deformed stroke network onto the surface.
   A printer must interpret widths or convert strokes to outlines.
 
 The example has A/B and combined SVG sinks and a viewer of both deformed grids.
+Each Rotary Toolpath Output keeps its existing geometry and print settings,
+and adds a layer pattern plus an axial anchor-ring width. The default pattern
+prints all paths on every layer; alternate_theta_axial prints theta loops on
+odd layers and axial lines on even layers; alternate_theta_full prints theta
+loops on odd layers and the full grid on even layers. Anchor width adds
+overlapping full-theta rings in bands at both axial ends on every layer.
+Set it to zero to disable the anchor bands.
+
 The dimensions and deformation settings are starting values, not a
 calibrated printer profile. Width compensation is initially disabled.
 
