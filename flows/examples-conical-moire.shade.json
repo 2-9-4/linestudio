@@ -7,16 +7,16 @@
       "type": "3d/FrustumSurface",
       "typeVersion": 1,
       "position": {
-        "x": -12.705810229780298,
-        "y": -3.8117430689341063
+        "x": 0,
+        "y": 0
       },
       "parameters": {
-        "radius_start": 59,
-        "radius_end": 42.377,
-        "axial_length": 190,
+        "radius_start": 60,
+        "radius_end": 53.0158461,
+        "axial_length": 200,
         "domain_width": 0,
-        "domain_height": 190,
-        "columns": 190,
+        "domain_height": 200,
+        "columns": 200,
         "rows": 100,
         "grid_pattern": "grid",
         "color": "#d5d8db"
@@ -33,6 +33,21 @@
       "parameters": {
         "stroke_width": 0.44,
         "pattern": "surface"
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "3d/Viewer3D",
+      "typeVersion": 1,
+      "position": {
+        "x": 2050,
+        "y": 1150
+      },
+      "parameters": {
+        "surface_inset": 0.6,
+        "surface_opacity": 0.75,
+        "mesh_1_spin": 0,
+        "mesh_2_spin": 3
       }
     },
     {
@@ -83,7 +98,7 @@
       "type": "deform/SurfaceStrokeWidth",
       "typeVersion": 1,
       "position": {
-        "x": 1301.5384615384614,
+        "x": 1300,
         "y": -50
       },
       "parameters": {
@@ -97,31 +112,12 @@
       "type": "svg/SVGOutput",
       "typeVersion": 1,
       "position": {
-        "x": 1783.076923076923,
-        "y": -82.3076923076923
+        "x": 1700,
+        "y": -50
       },
       "parameters": {
         "file_name": "a",
         "background": false
-      }
-    },
-    {
-      "id": "c6ce1827-3348-433a-ab4f-1312888d7d39",
-      "type": "output/RotaryToolpath",
-      "typeVersion": 1,
-      "position": {
-        "x": 2116.205115685095,
-        "y": 62.499999999999844
-      },
-      "parameters": {
-        "file_name": "a_tool",
-        "s_start": 15,
-        "layers": 2,
-        "layer_height": 0.2,
-        "bead_width": 0.44,
-        "print_speed": 20,
-        "layer_pattern": "alternate_theta_axial",
-        "anchor_ring_width": 5
       }
     },
     {
@@ -195,25 +191,6 @@
       }
     },
     {
-      "id": "9b85aeb4-0935-4281-871c-c320f786d68a",
-      "type": "output/RotaryToolpath",
-      "typeVersion": 1,
-      "position": {
-        "x": 2114.358961838941,
-        "y": 388.3461538461537
-      },
-      "parameters": {
-        "file_name": "b_tool",
-        "s_start": 15,
-        "layers": 2,
-        "layer_height": 0.2,
-        "bead_width": 0.44,
-        "print_speed": 20,
-        "layer_pattern": "alternate_theta_axial",
-        "anchor_ring_width": 5
-      }
-    },
-    {
       "id": "combine",
       "type": "util/CombineSVGs",
       "typeVersion": 1,
@@ -228,8 +205,8 @@
       "type": "svg/SVGOutput",
       "typeVersion": 1,
       "position": {
-        "x": 2072.7733051391415,
-        "y": 817.4703208605692
+        "x": 1950,
+        "y": 850
       },
       "parameters": {
         "file_name": "combined",
@@ -241,8 +218,8 @@
       "type": "3d/SurfaceStrokeMesh",
       "typeVersion": 1,
       "position": {
-        "x": 1489.5065551163127,
-        "y": 1035.3091771628376
+        "x": 1500,
+        "y": 1050
       },
       "parameters": {
         "radial_offset": 0,
@@ -277,18 +254,41 @@
       }
     },
     {
-      "id": "viewer",
-      "type": "3d/Viewer3D",
+      "id": "c6ce1827-3348-433a-ab4f-1312888d7d39",
+      "type": "output/RotaryToolpath",
       "typeVersion": 1,
       "position": {
-        "x": 2125.3846153846152,
-        "y": 1308.4615384615386
+        "x": 2116.205115685095,
+        "y": 62.499999999999844
       },
       "parameters": {
-        "surface_inset": 0.6,
-        "surface_opacity": 0.75,
-        "mesh_1_spin": 0,
-        "mesh_2_spin": 3
+        "file_name": "a_tool",
+        "s_start": 15,
+        "layers": 2,
+        "layer_height": 0.2,
+        "bead_width": 0.44,
+        "print_speed": 20,
+        "layer_pattern": "alternate_theta_axial",
+        "anchor_ring_width": 5
+      }
+    },
+    {
+      "id": "9b85aeb4-0935-4281-871c-c320f786d68a",
+      "type": "output/RotaryToolpath",
+      "typeVersion": 1,
+      "position": {
+        "x": 2114.358961838941,
+        "y": 388.3461538461537
+      },
+      "parameters": {
+        "file_name": "b_tool",
+        "s_start": 15,
+        "layers": 2,
+        "layer_height": 0.2,
+        "bead_width": 0.44,
+        "print_speed": 20,
+        "layer_pattern": "alternate_theta_axial",
+        "anchor_ring_width": 5
       }
     }
   ],
@@ -690,7 +690,7 @@
       }
     },
     {
-      "id": "31adad8d-5459-4124-b762-92cf8035fd62",
+      "id": "rotary-a-surface",
       "from": {
         "node": "surface",
         "port": "mesh"
@@ -701,9 +701,9 @@
       }
     },
     {
-      "id": "abee853e-5c26-4c0a-a413-43fe0325040c",
+      "id": "rotary-a-geometry",
       "from": {
-        "node": "width-a",
+        "node": "crackle-a",
         "port": "geometry"
       },
       "to": {
@@ -712,18 +712,7 @@
       }
     },
     {
-      "id": "f7262d2f-373d-4016-932f-08e58de403bf",
-      "from": {
-        "node": "width-b",
-        "port": "geometry"
-      },
-      "to": {
-        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
-        "port": "geometry"
-      }
-    },
-    {
-      "id": "e7b25d56-e218-4aa4-b64f-f0c06b27b1e2",
+      "id": "rotary-b-surface",
       "from": {
         "node": "surface",
         "port": "mesh"
@@ -731,14 +720,25 @@
       "to": {
         "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
         "port": "surface"
+      }
+    },
+    {
+      "id": "rotary-b-geometry",
+      "from": {
+        "node": "crackle-b",
+        "port": "geometry"
+      },
+      "to": {
+        "node": "9b85aeb4-0935-4281-871c-c320f786d68a",
+        "port": "geometry"
       }
     }
   ],
   "ui": {
     "viewport": {
-      "x": -1858.380838245189,
-      "y": 29.734348700777105,
-      "zoom": 1.153894738450346
+      "x": 0,
+      "y": 0,
+      "zoom": 0.65
     },
     "selectedOutput": "viewer",
     "pinnedPreviews": []
