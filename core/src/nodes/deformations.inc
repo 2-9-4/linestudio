@@ -759,6 +759,9 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
     const auto seed = static_cast<std::uint32_t>(integer_input(context, "seed", 42));
     const auto amplitude_field = field_input(context, "amplitude_field");
     const auto noise_field = field_input(context, "noise_field");
+    const bool fade_edges = bool_input(context, "fade_at_axial_edges", false);
+    if (fade_edges && (!source->shape || source->shape->height <= 0))
+      return {{}, {node_error(context.node, "crackle.shape", "Edge fading needs a chart with a height")}};
     auto result = std::make_shared<Geometry2D>();
     for (std::size_t path = 0; path < source->path_count(); ++path) {
       if (context.cancelled()) break;
@@ -781,7 +784,12 @@ NodeResult execute_geometry_transform(const NodeExecutionContext& context) {
           if (context.cancelled()) break;
           const double t = static_cast<double>(sample) / static_cast<double>(segments);
           const double x = a[0] + dx * t, y = a[1] + dy * t;
-          const double local_amplitude = amplitude * (amplitude_field
+          // Limit displacement to the distance from either axial edge.
+          // This keeps a spiral connected when Surface Wrap clips the chart.
+          const double edge_scale = fade_edges && std::abs(amplitude) > kEpsilon
+              ? std::clamp(std::min(y, source->shape->height - y) / std::abs(amplitude), 0.0, 1.0)
+              : 1.0;
+          const double local_amplitude = amplitude * edge_scale * (amplitude_field
               ? clamp01(amplitude_field->sample(x, y, context.render.time_seconds))
               : 1.0);
           double noise = 0.0;

@@ -32,7 +32,8 @@
       },
       "parameters": {
         "stroke_width": 0.44,
-        "pattern": "surface"
+        "pattern": "surface",
+        "theta_path": "spiral"
       }
     },
     {
@@ -63,7 +64,8 @@
       "parameters": {
         "frequency": 90,
         "amplitude": 15,
-        "seed": 42
+        "seed": 42,
+        "fade_at_axial_edges": true
       }
     },
     {
@@ -122,7 +124,8 @@
         "print_speed": 20,
         "first_layer": "theta_rings",
         "other_layers": "alternate",
-        "anchor_ring_width": 5
+        "anchor_ring_width": 5,
+        "join_connected_paths": true
       }
     },
     {
@@ -153,7 +156,8 @@
       "parameters": {
         "frequency": 90,
         "amplitude": 15,
-        "seed": 42
+        "seed": 42,
+        "fade_at_axial_edges": true
       }
     },
     {
@@ -212,7 +216,8 @@
         "print_speed": 20,
         "first_layer": "theta_rings",
         "other_layers": "alternate",
-        "anchor_ring_width": 5
+        "anchor_ring_width": 5,
+        "join_connected_paths": true
       }
     },
     {

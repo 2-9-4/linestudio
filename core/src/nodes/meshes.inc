@@ -89,9 +89,19 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
     geometry->shape = CanvasShape{s.width, s.height};
     const auto style = basic_style(context);
     const double dx = s.width / nx, dy = s.height / ny;
-    if (mode != "vertical")
-      for (int j = 0; j <= ny && !context.cancelled(); ++j)
-        geometry->add_polyline({{0.0, j * dy}, {s.width, j * dy}}, false, style);
+    if (mode != "vertical") {
+      const auto theta_path = text_input(context, "theta_path", "rings");
+      if (theta_path == "spiral") {
+        // One unwrapped turn per axial row interval. Surface Wrap can split
+        // the chart at its seam, and Rotary Toolpath can join those pieces.
+        geometry->add_polyline({{0.0, 0.0}, {ny * s.width, s.height}}, false, style);
+      } else if (theta_path == "rings") {
+        for (int j = 0; j <= ny && !context.cancelled(); ++j)
+          geometry->add_polyline({{0.0, j * dy}, {s.width, j * dy}}, false, style);
+      } else {
+        return {{}, {node_error(context.node, "surface.theta_path", "Unknown theta path")}};
+      }
+    }
     if (mode != "horizontal" && mode != "staggered_triangles")
       for (int i = 0; i < nx && !context.cancelled(); ++i)
         geometry->add_polyline({{i * dx, 0.0}, {i * dx, s.height}}, false, style);

@@ -252,6 +252,12 @@ void surface_moire_test() {
   const auto grid = std::get<shade::GeometryPtr>(shade::execute_node({
       node("grid", "3d/SurfaceGrid"), surface_input, render, cancellation}).outputs.at("geometry"));
   require(grid->path_count() == 6 + 12, "grid repeats seam meridian");
+  const auto spiral = std::get<shade::GeometryPtr>(shade::execute_node({
+      node("spiral", "3d/SurfaceGrid", {{"pattern", "horizontal"}, {"theta_path", "spiral"}}),
+      surface_input, render, cancellation}).outputs.at("geometry"));
+  const auto spiral_points = spiral->path_points(0);
+  require(spiral->path_count() == 1 && spiral_points.front()[0] == 0 && spiral_points.front()[1] == 0 &&
+          spiral_points.back()[0] == 2000 && spiral_points.back()[1] == 200, "spiral must make one turn per row");
   const auto triangles = std::get<shade::GeometryPtr>(shade::execute_node({
       node("triangles", "3d/SurfaceGrid", {{"pattern", "triangles"}}),
       surface_input, render, cancellation}).outputs.at("geometry"));
@@ -325,6 +331,18 @@ void rotary_toolpath_test() {
           "rotary export lost winding");
   require(job["paths"][2][0][0] == 15 && job["paths"][2][1][0] == 20,
           "rotary axial clipping/offset incorrect");
+  auto pieces = std::make_shared<shade::Geometry2D>();
+  pieces->add_polyline({{0, 20}, {360, 30}}, false, {});
+  pieces->add_polyline({{0, 30}, {360, 40}}, false, {});
+  pieces->add_polyline({{0, 40}, {360, 50}}, false, {});
+  const auto joined = shade::execute_node({
+      node("rotary", "output/RotaryToolpath", {{"join_connected_paths", true}}),
+      {{"surface", surface}, {"geometry", shade::GeometryPtr(pieces)}}, render, cancellation});
+  require(joined.diagnostics.empty(), "joined rotary export failed");
+  const auto joined_artifact = std::get<shade::ArtifactPtr>(joined.outputs.at("artifact"));
+  const auto joined_job = shade::Json::parse(joined_artifact->bytes.begin(), joined_artifact->bytes.end());
+  require(joined_job["paths"].size() == 1 && joined_job["paths"][0].back()[1] == 1080,
+          "seam pieces must retain continuous winding");
 }
 
 void all_nodes_dispatch_test() {

@@ -53,43 +53,43 @@
         "key": "x1",
         "kind": "float",
         "label": "x1",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 100,
         "key": "y1",
         "kind": "float",
         "label": "y1",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 300,
         "key": "x2",
         "kind": "float",
         "label": "x2",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 100,
         "key": "y2",
         "kind": "float",
         "label": "y2",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -164,14 +164,14 @@
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 100,
@@ -179,43 +179,43 @@
         "kind": "float",
         "label": "radius",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": true,
         "key": "fill_enabled",
         "kind": "boolean",
         "label": "fill enabled",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "fill",
         "kind": "color",
         "label": "fill",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": true,
         "key": "stroke_enabled",
         "kind": "boolean",
         "label": "stroke enabled",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -296,66 +296,66 @@
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 200,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 200,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": true,
         "key": "fill_enabled",
         "kind": "boolean",
         "label": "fill enabled",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "fill",
         "kind": "color",
         "label": "fill",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": true,
         "key": "stroke_enabled",
         "kind": "boolean",
         "label": "stroke enabled",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -424,56 +424,56 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 12,
         "key": "cols",
         "kind": "integer",
         "label": "cols",
-        "maximum": 200.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 200,
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 10,
         "key": "rows",
         "kind": "integer",
         "label": "rows",
-        "maximum": 200.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 200,
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -542,56 +542,56 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 12,
         "key": "cols",
         "kind": "integer",
         "label": "cols",
-        "maximum": 200.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 200,
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 10,
         "key": "rows",
         "kind": "integer",
         "label": "rows",
-        "maximum": 200.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 200,
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -660,46 +660,46 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 40,
         "key": "size",
         "kind": "float",
         "label": "size",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "choices": [
@@ -710,7 +710,7 @@
         "key": "shape",
         "kind": "choice",
         "label": "shape",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -797,23 +797,23 @@
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "starts",
         "kind": "integer",
         "label": "starts",
-        "maximum": 8.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 8,
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 5,
@@ -821,31 +821,31 @@
         "kind": "float",
         "label": "turns",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "r_start",
         "kind": "float",
         "label": "r start",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 300,
         "key": "r_end",
         "kind": "float",
         "label": "r end",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 60,
         "key": "resolution",
         "kind": "integer",
         "label": "resolution",
-        "minimum": 2.0,
-        "step": 1.0
+        "minimum": 2,
+        "step": 1
       },
       {
         "default": 1,
@@ -853,22 +853,22 @@
         "kind": "float",
         "label": "angular res",
         "minimum": 0.01,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -991,14 +991,14 @@
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 180,
@@ -1006,7 +1006,7 @@
         "kind": "float",
         "label": "fixed radius",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 60,
@@ -1014,15 +1014,15 @@
         "kind": "float",
         "label": "rolling radius",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 120,
         "key": "pen_offset",
         "kind": "float",
         "label": "pen offset",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "choices": [
@@ -1033,14 +1033,14 @@
         "key": "curve",
         "kind": "choice",
         "label": "curve",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 3,
         "key": "turns",
         "kind": "float",
         "label": "turns",
-        "maximum": 200.0,
+        "maximum": 200,
         "minimum": 0.1,
         "step": 0.1
       },
@@ -1049,38 +1049,38 @@
         "key": "snap_to_full_pattern",
         "kind": "boolean",
         "label": "snap to full pattern",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 240,
         "key": "samples_per_turn",
         "kind": "integer",
         "label": "samples per turn",
-        "maximum": 2000.0,
-        "minimum": 8.0,
-        "step": 1.0
+        "maximum": 2000,
+        "minimum": 8,
+        "step": 1
       },
       {
         "default": 0,
         "key": "phase_degrees",
         "kind": "float",
         "label": "phase degrees",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "rotation",
         "kind": "float",
         "label": "rotation",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "scale_x",
         "kind": "float",
         "label": "scale x",
-        "maximum": 20.0,
-        "minimum": -20.0,
+        "maximum": 20,
+        "minimum": -20,
         "step": 0.01
       },
       {
@@ -1088,8 +1088,8 @@
         "key": "scale_y",
         "kind": "float",
         "label": "scale y",
-        "maximum": 20.0,
-        "minimum": -20.0,
+        "maximum": 20,
+        "minimum": -20,
         "step": 0.01
       },
       {
@@ -1097,22 +1097,22 @@
         "key": "close_path",
         "kind": "boolean",
         "label": "close path",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -1181,23 +1181,23 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 12,
@@ -1205,30 +1205,30 @@
         "kind": "float",
         "label": "spacing",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 20,
         "key": "margin",
         "kind": "float",
         "label": "margin",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -1321,68 +1321,68 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 100,
         "key": "base_size",
         "kind": "float",
         "label": "base size",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 2,
         "key": "max_level",
         "kind": "integer",
         "label": "max level",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 450,
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       },
       {
         "choices": [
@@ -1393,7 +1393,7 @@
         "key": "pattern",
         "kind": "choice",
         "label": "pattern",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -1474,60 +1474,60 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 12,
         "key": "spacing",
         "kind": "float",
         "label": "spacing",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 5,
         "key": "max_radius",
         "kind": "float",
         "label": "max radius",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "color",
         "kind": "color",
         "label": "color",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": true,
         "key": "fill",
         "kind": "boolean",
         "label": "fill",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": false,
         "key": "crop_overlaps",
         "kind": "boolean",
         "label": "crop overlaps",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -1620,31 +1620,31 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 30,
         "key": "margin",
         "kind": "float",
         "label": "margin",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 2,
@@ -1652,7 +1652,7 @@
         "kind": "float",
         "label": "min radius",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 30,
@@ -1660,37 +1660,37 @@
         "kind": "float",
         "label": "max radius",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 2000,
         "key": "attempts",
         "kind": "integer",
         "label": "attempts",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 42,
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -1783,39 +1783,39 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 20,
         "key": "margin",
         "kind": "float",
         "label": "margin",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 100,
         "key": "cells",
         "kind": "integer",
         "label": "cells",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 20,
@@ -1831,29 +1831,29 @@
         "kind": "float",
         "label": "max dist",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 42,
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -1940,47 +1940,47 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 100,
         "key": "count",
         "kind": "integer",
         "label": "count",
-        "maximum": 10000.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 10000,
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 42,
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 0,
         "key": "minimum",
         "kind": "float",
         "label": "minimum",
-        "maximum": 1.0,
-        "minimum": 0.0,
+        "maximum": 1,
+        "minimum": 0,
         "step": 0.01
       },
       {
@@ -1988,8 +1988,8 @@
         "key": "maximum",
         "kind": "float",
         "label": "maximum",
-        "maximum": 1.0,
-        "minimum": 0.0,
+        "maximum": 1,
+        "minimum": 0,
         "step": 0.01
       }
     ],
@@ -2105,21 +2105,21 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": false,
         "key": "stochastic",
         "kind": "boolean",
         "label": "stochastic",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 42,
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0.05,
@@ -2133,33 +2133,33 @@
         "key": "uphill_penalty",
         "kind": "float",
         "label": "uphill penalty",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 10000,
         "key": "max_steps",
         "kind": "integer",
         "label": "max steps",
-        "maximum": 100000.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 100000,
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 1000,
         "key": "max_length",
         "kind": "float",
         "label": "max length",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 1,
         "key": "progress",
         "kind": "float",
         "label": "progress",
-        "maximum": 1.0,
-        "minimum": 0.0,
+        "maximum": 1,
+        "minimum": 0,
         "step": 0.01
       },
       {
@@ -2168,15 +2168,15 @@
         "kind": "float",
         "label": "step size",
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 2,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -2233,14 +2233,14 @@
         "key": "png_data",
         "kind": "string",
         "label": "png data",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "scale",
         "kind": "float",
         "label": "scale",
-        "maximum": 20.0,
+        "maximum": 20,
         "minimum": 0.01,
         "step": 0.01
       }
@@ -2281,14 +2281,14 @@
         "key": "top",
         "kind": "float",
         "label": "top",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 700,
         "key": "bottom",
         "kind": "float",
         "label": "bottom",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -2333,14 +2333,14 @@
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 300,
@@ -2348,7 +2348,7 @@
         "kind": "float",
         "label": "radius",
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -2567,7 +2567,7 @@
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 120,
@@ -2575,28 +2575,28 @@
         "kind": "float",
         "label": "noise scale",
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 3,
         "key": "octaves",
         "kind": "integer",
         "label": "octaves",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0.5,
         "key": "persistence",
         "kind": "float",
         "label": "persistence",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 2,
         "key": "lacunarity",
         "kind": "float",
         "label": "lacunarity",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -2665,7 +2665,7 @@
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 120,
@@ -2673,7 +2673,7 @@
         "kind": "float",
         "label": "noise scale",
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
@@ -2681,29 +2681,29 @@
         "kind": "float",
         "label": "time scale",
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 3,
         "key": "octaves",
         "kind": "integer",
         "label": "octaves",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 0.5,
         "key": "persistence",
         "kind": "float",
         "label": "persistence",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 2,
         "key": "lacunarity",
         "kind": "float",
         "label": "lacunarity",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
@@ -2785,7 +2785,7 @@
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 100,
@@ -2793,7 +2793,7 @@
         "kind": "float",
         "label": "scale",
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 3,
@@ -2801,47 +2801,47 @@
         "kind": "float",
         "label": "stretch",
         "minimum": 0.01,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 80,
         "key": "rise_speed",
         "kind": "float",
         "label": "rise speed",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 0,
         "key": "time",
         "kind": "float",
         "label": "time",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 5,
         "key": "octaves",
         "kind": "integer",
         "label": "octaves",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 0.45,
         "key": "persistence",
         "kind": "float",
         "label": "persistence",
-        "maximum": 1.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 1,
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 2.2,
         "key": "lacunarity",
         "kind": "float",
         "label": "lacunarity",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -2880,7 +2880,7 @@
         "key": "gamma",
         "kind": "float",
         "label": "gamma",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -2926,14 +2926,14 @@
         "kind": "float",
         "label": "base",
         "minimum": 1.0001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "amplitude",
         "kind": "float",
         "label": "amplitude",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -2979,14 +2979,14 @@
         "kind": "float",
         "label": "frequency",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "phase",
         "kind": "float",
         "label": "phase",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -3031,14 +3031,14 @@
         "key": "offset_x",
         "kind": "float",
         "label": "offset x",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "offset_y",
         "kind": "float",
         "label": "offset y",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -3077,8 +3077,8 @@
         "key": "levels",
         "kind": "integer",
         "label": "levels",
-        "minimum": 2.0,
-        "step": 1.0
+        "minimum": 2,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -3159,58 +3159,58 @@
         "key": "output_min",
         "kind": "float",
         "label": "output min",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "output_max",
         "kind": "float",
         "label": "output max",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "input_min",
         "kind": "float",
         "label": "input min",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "input_max",
         "kind": "float",
         "label": "input max",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "sample_x",
         "kind": "float",
         "label": "sample x",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "sample_y",
         "kind": "float",
         "label": "sample y",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1000,
         "key": "sample_width",
         "kind": "float",
         "label": "sample width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 1000,
         "key": "sample_height",
         "kind": "float",
         "label": "sample height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -3292,14 +3292,14 @@
         "key": "operation",
         "kind": "choice",
         "label": "operation",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "value",
         "kind": "float",
         "label": "value",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -3338,9 +3338,9 @@
         "key": "radius",
         "kind": "float",
         "label": "radius",
-        "maximum": 100.0,
+        "maximum": 100,
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -3385,18 +3385,18 @@
         "key": "radius",
         "kind": "float",
         "label": "radius",
-        "maximum": 100.0,
+        "maximum": 100,
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "amount",
         "kind": "float",
         "label": "amount",
-        "maximum": 4.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 4,
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -3441,18 +3441,18 @@
         "key": "radius",
         "kind": "float",
         "label": "radius",
-        "maximum": 100.0,
+        "maximum": 100,
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "gain",
         "kind": "float",
         "label": "gain",
-        "maximum": 8.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 8,
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -3497,18 +3497,18 @@
         "key": "radius",
         "kind": "float",
         "label": "radius",
-        "maximum": 100.0,
+        "maximum": 100,
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "gain",
         "kind": "float",
         "label": "gain",
-        "maximum": 8.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 8,
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -3553,18 +3553,18 @@
         "key": "radius",
         "kind": "float",
         "label": "radius",
-        "maximum": 100.0,
+        "maximum": 100,
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "contrast",
         "kind": "float",
         "label": "contrast",
-        "maximum": 4.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 4,
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -3621,33 +3621,33 @@
         "key": "threshold",
         "kind": "float",
         "label": "threshold",
-        "maximum": 1.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 1,
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 256,
         "key": "resolution",
         "kind": "integer",
         "label": "resolution",
-        "maximum": 1024.0,
-        "minimum": 16.0,
-        "step": 1.0
+        "maximum": 1024,
+        "minimum": 16,
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -3691,23 +3691,23 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 300,
         "key": "width",
         "kind": "integer",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 200,
         "key": "height",
         "kind": "integer",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -3758,21 +3758,21 @@
         "key": "angle",
         "kind": "float",
         "label": "angle",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 450,
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -3829,14 +3829,14 @@
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 300,
@@ -3844,14 +3844,14 @@
         "kind": "float",
         "label": "radius",
         "minimum": 0.001,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0.5,
         "key": "strength",
         "kind": "float",
         "label": "strength",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -3896,17 +3896,17 @@
         "key": "iterations",
         "kind": "integer",
         "label": "iterations",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 0.5,
         "key": "tension",
         "kind": "float",
         "label": "tension",
-        "maximum": 1.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 1,
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -3975,30 +3975,30 @@
         "key": "cx",
         "kind": "float",
         "label": "cx",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 350,
         "key": "cy",
         "kind": "float",
         "label": "cy",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "float",
         "label": "width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "float",
         "label": "height",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "choices": [
@@ -4009,7 +4009,7 @@
         "key": "shape",
         "kind": "choice",
         "label": "shape",
-        "step": 1.0
+        "step": 1
       },
       {
         "choices": [
@@ -4020,7 +4020,7 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4075,7 +4075,7 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
-        "step": 1.0
+        "step": 1
       },
       {
         "choices": [
@@ -4086,7 +4086,7 @@
         "key": "operation",
         "kind": "choice",
         "label": "operation",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4159,37 +4159,37 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": false,
         "key": "clamp",
         "kind": "boolean",
         "label": "clamp",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": false,
         "key": "round",
         "kind": "boolean",
         "label": "round",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 8,
         "key": "resolution",
         "kind": "integer",
         "label": "resolution",
-        "maximum": 32.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 32,
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": -5,
         "key": "distance",
         "kind": "float",
         "label": "distance",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4244,24 +4244,24 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 8,
         "key": "resolution",
         "kind": "integer",
         "label": "resolution",
-        "maximum": 32.0,
-        "minimum": 2.0,
-        "step": 1.0
+        "maximum": 32,
+        "minimum": 2,
+        "step": 1
       },
       {
         "default": 10,
         "key": "radius",
         "kind": "float",
         "label": "radius",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4318,16 +4318,16 @@
         "key": "max_radius",
         "kind": "float",
         "label": "max radius",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 6,
         "key": "resolution",
         "kind": "integer",
         "label": "resolution",
-        "minimum": 2.0,
-        "step": 1.0
+        "minimum": 2,
+        "step": 1
       },
       {
         "choices": [
@@ -4340,7 +4340,7 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4539,6 +4539,12 @@
         "label": "seed",
         "optional": true,
         "type": "Int32"
+      },
+      {
+        "key": "fade_at_axial_edges",
+        "label": "fade at axial edges",
+        "optional": true,
+        "type": "Bool"
       }
     ],
     "outputs": [
@@ -4555,24 +4561,31 @@
         "key": "frequency",
         "kind": "float",
         "label": "frequency",
-        "maximum": 1000.0,
+        "maximum": 1000,
         "minimum": 0.01,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 8,
         "key": "amplitude",
         "kind": "float",
         "label": "amplitude",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 42,
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
+      },
+      {
+        "default": false,
+        "key": "fade_at_axial_edges",
+        "kind": "boolean",
+        "label": "fade at axial edges",
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4641,7 +4654,7 @@
         "key": "density",
         "kind": "float",
         "label": "density",
-        "maximum": 200.0,
+        "maximum": 200,
         "minimum": 0.1,
         "step": 0.1
       },
@@ -4650,14 +4663,14 @@
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0.5,
@@ -4665,7 +4678,7 @@
         "kind": "float",
         "label": "stroke width",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4734,7 +4747,7 @@
         "key": "angle",
         "kind": "float",
         "label": "angle",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 8,
@@ -4742,22 +4755,22 @@
         "kind": "float",
         "label": "spacing",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4802,15 +4815,15 @@
         "key": "margin",
         "kind": "float",
         "label": "margin",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 0,
         "key": "angle",
         "kind": "float",
         "label": "angle",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4873,29 +4886,29 @@
         "key": "height",
         "kind": "float",
         "label": "height",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 45,
         "key": "angle",
         "kind": "float",
         "label": "angle",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#000000",
         "key": "stroke",
         "kind": "color",
         "label": "stroke",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "stroke_width",
         "kind": "float",
         "label": "stroke width",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4934,7 +4947,7 @@
         "key": "color",
         "kind": "color",
         "label": "color",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -4991,16 +5004,16 @@
         "key": "colors",
         "kind": "integer",
         "label": "colors",
-        "maximum": 30.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 30,
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 44,
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "choices": [
@@ -5011,7 +5024,7 @@
         "key": "mode",
         "kind": "choice",
         "label": "mode",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -5068,23 +5081,23 @@
         "key": "color_a",
         "kind": "color",
         "label": "color a",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "#ffffff",
         "key": "color_b",
         "kind": "color",
         "label": "color b",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "opacity",
         "kind": "float",
         "label": "opacity",
-        "maximum": 1.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 1,
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -5123,9 +5136,9 @@
         "key": "colors",
         "kind": "integer",
         "label": "colors",
-        "maximum": 30.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 30,
+        "minimum": 1,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -5233,8 +5246,8 @@
         "key": "minimum",
         "kind": "float",
         "label": "minimum",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -5267,9 +5280,9 @@
         "key": "minimum",
         "kind": "float",
         "label": "minimum",
-        "maximum": 1.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 1,
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -5302,8 +5315,8 @@
         "key": "size",
         "kind": "float",
         "label": "size",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -5360,9 +5373,9 @@
         "key": "count",
         "kind": "integer",
         "label": "count",
-        "maximum": 4.0,
-        "minimum": 2.0,
-        "step": 1.0
+        "maximum": 4,
+        "minimum": 2,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -5737,6 +5750,12 @@
         "type": "String"
       },
       {
+        "key": "theta_path",
+        "label": "theta path",
+        "optional": true,
+        "type": "String"
+      },
+      {
         "key": "stroke",
         "label": "stroke",
         "optional": true,
@@ -5789,6 +5808,17 @@
         "key": "pattern",
         "kind": "choice",
         "label": "pattern",
+        "step": 1
+      },
+      {
+        "choices": [
+          "rings",
+          "spiral"
+        ],
+        "default": "rings",
+        "key": "theta_path",
+        "kind": "choice",
+        "label": "theta path",
         "step": 1
       },
       {
@@ -6016,23 +6046,23 @@
         "key": "max_height",
         "kind": "float",
         "label": "max height",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 2,
         "key": "base_height",
         "kind": "float",
         "label": "base height",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": "#808080",
         "key": "color",
         "kind": "color",
         "label": "color",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -6083,21 +6113,21 @@
         "key": "x",
         "kind": "float",
         "label": "x",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "y",
         "kind": "float",
         "label": "y",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "z",
         "kind": "float",
         "label": "z",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,
@@ -6190,7 +6220,7 @@
         "key": "operation",
         "kind": "choice",
         "label": "operation",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -6451,7 +6481,7 @@
         "key": "value",
         "kind": "float",
         "label": "value",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -6506,21 +6536,21 @@
         "key": "operation",
         "kind": "choice",
         "label": "operation",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "a",
         "kind": "float",
         "label": "a",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "b",
         "kind": "float",
         "label": "b",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -6559,14 +6589,14 @@
         "key": "a",
         "kind": "float",
         "label": "a",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "b",
         "kind": "float",
         "label": "b",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -6617,8 +6647,8 @@
         "key": "fps",
         "kind": "float",
         "label": "fps",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 1,
@@ -6626,7 +6656,7 @@
         "kind": "float",
         "label": "duration",
         "minimum": 0.01,
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -6671,22 +6701,22 @@
         "key": "base",
         "kind": "integer",
         "label": "base",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "step",
         "kind": "integer",
         "label": "step",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "count",
         "kind": "integer",
         "label": "count",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -6731,18 +6761,18 @@
         "key": "index",
         "kind": "integer",
         "label": "index",
-        "maximum": 63.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 63,
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 1,
         "key": "count",
         "kind": "integer",
         "label": "count",
-        "maximum": 64.0,
-        "minimum": 1.0,
-        "step": 1.0
+        "maximum": 64,
+        "minimum": 1,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -6793,28 +6823,28 @@
         "key": "seed",
         "kind": "integer",
         "label": "seed",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "index",
         "kind": "float",
         "label": "index",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 0,
         "key": "minimum",
         "kind": "float",
         "label": "minimum",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 1,
         "key": "maximum",
         "kind": "float",
         "label": "maximum",
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": false,
@@ -6927,9 +6957,9 @@
         "key": "which",
         "kind": "integer",
         "label": "which",
-        "maximum": 1.0,
-        "minimum": 0.0,
-        "step": 1.0
+        "maximum": 1,
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": false,
@@ -7476,8 +7506,8 @@
         "key": "minimum",
         "kind": "float",
         "label": "minimum",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -7522,8 +7552,8 @@
         "key": "buckets",
         "kind": "integer",
         "label": "buckets",
-        "minimum": 2.0,
-        "step": 1.0
+        "minimum": 2,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -7568,16 +7598,16 @@
         "key": "minimum",
         "kind": "integer",
         "label": "minimum",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       },
       {
         "default": 4,
         "key": "maximum",
         "kind": "integer",
         "label": "maximum",
-        "minimum": 0.0,
-        "step": 1.0
+        "minimum": 0,
+        "step": 1
       }
     ],
     "shardable": true,
@@ -7772,6 +7802,12 @@
         "label": "anchor ring width",
         "optional": true,
         "type": "Float64"
+      },
+      {
+        "key": "join_connected_paths",
+        "label": "join connected paths",
+        "optional": true,
+        "type": "Bool"
       }
     ],
     "outputs": [
@@ -7866,6 +7902,13 @@
         "maximum": 30,
         "minimum": 0,
         "step": 0.1
+      },
+      {
+        "default": false,
+        "key": "join_connected_paths",
+        "kind": "boolean",
+        "label": "join connected paths",
+        "step": 1
       }
     ],
     "shardable": false,
@@ -7928,30 +7971,30 @@
         "key": "override_size",
         "kind": "boolean",
         "label": "override size",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": "gradient",
         "key": "file_name",
         "kind": "string",
         "label": "file name",
-        "step": 1.0
+        "step": 1
       },
       {
         "default": 900,
         "key": "width",
         "kind": "integer",
         "label": "width",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 700,
         "key": "height",
         "kind": "integer",
         "label": "height",
-        "minimum": 1.0,
-        "step": 1.0
+        "minimum": 1,
+        "step": 1
       },
       {
         "default": 1,
@@ -7959,7 +8002,7 @@
         "kind": "float",
         "label": "scale",
         "minimum": 0.1,
-        "step": 1.0
+        "step": 1
       }
     ],
     "shardable": true,

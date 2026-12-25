@@ -329,7 +329,7 @@ NodeCatalog::NodeCatalog() {
   nodes_.push_back(n("deform/LineCrackle", "Line Crackle",
       {p("frequency", PK::Float, "12", 0.01, 1000.0),
        p("amplitude", PK::Float, "8", 0.0),
-       p("seed", PK::Integer, "42")},
+       p("seed", PK::Integer, "42"), p("fade_at_axial_edges", PK::Boolean, "false")},
       {port("geometry", VT::Geometry2D), port("amplitude_field", VT::ScalarField2D, true),
        port("noise_field", VT::ScalarField2D, true)},
       {port("geometry", VT::Geometry2D)}, false, true));
@@ -421,6 +421,7 @@ NodeCatalog::NodeCatalog() {
       {p("columns", PK::Integer, "0", 0, 500),
        p("rows", PK::Integer, "0", 0, 500),
        p("pattern", PK::Choice, "\"surface\"", {}, {}, 1, {"surface", "grid", "horizontal", "vertical", "triangles", "staggered_triangles"}),
+       p("theta_path", PK::Choice, "\"rings\"", {}, {}, 1, {"rings", "spiral"}),
        p("stroke", PK::Color, "\"#000000\""),
        p("stroke_width", PK::Float, "0.44", 0, {}, 0.01)},
       {port("surface", VT::Mesh3D)},
@@ -543,7 +544,8 @@ NodeCatalog::NodeCatalog() {
          {"both", "theta_rings", "axial_lines"}),
        p("other_layers", PK::Choice, "\"both\"", {}, {}, 1.0,
          {"alternate", "both"}),
-       p("anchor_ring_width", PK::Float, "5", 0.0, 30.0, 0.1)},
+       p("anchor_ring_width", PK::Float, "5", 0.0, 30.0, 0.1),
+       p("join_connected_paths", PK::Boolean, "false")},
       {port("geometry", VT::Geometry2D), port("surface", VT::Mesh3D)},
       {port("artifact", VT::Artifact)}, true));
   nodes_.push_back(n("output/GradientPNG", "Gradient PNG Output",

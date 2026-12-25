@@ -39,6 +39,8 @@ NodeResult execute_rotary_output(const NodeExecutionContext& context) {
                           std::abs(geometry->shape->height - s.height) > 1e-6 * s.height))
     return fail("Stroke chart dimensions do not match surface");
   Json paths = Json::array();
+  const bool join_connected = bool_input(context, "join_connected_paths", false);
+  std::optional<Point> previous_raw_end;
   std::size_t point_count = 0;
   const auto same = [](const Point& a, const Point& b) {
     return std::hypot(a[0]-b[0], a[1]-b[1]) <= 1e-8;
@@ -71,7 +73,28 @@ NodeResult execute_rotary_output(const NodeExecutionContext& context) {
           path.push_back({start + std::clamp(p[1]/s.height, 0.0, 1.0)*s.axial_length,
                           360.0*p[0]/s.width + s.phase_degrees});
         point_count += run.size();
-        paths.push_back(std::move(path));
+        // Surface Wrap splits at chart boundaries. Rejoin consecutive pieces
+        // only when they meet at opposite seam edges at the same axial station.
+        // Keep the angle unwrapped so a spiral remains one extrusion path.
+        const auto on_edge = [&](double x, double edge) {
+          return std::abs(x - edge) <= 1e-8 * std::max(1.0, s.width);
+        };
+        const bool connected = join_connected && previous_raw_end && !paths.empty() &&
+            std::abs((*previous_raw_end)[1] - run.front()[1]) <= 1e-8 &&
+            (same(*previous_raw_end, run.front()) ||
+             (on_edge((*previous_raw_end)[0], s.width) && on_edge(run.front()[0], 0.0)) ||
+             (on_edge((*previous_raw_end)[0], 0.0) && on_edge(run.front()[0], s.width)));
+        if (connected) {
+          auto& tail = paths.back();
+          const double shift = tail.back()[1].get<double>() - path.front()[1].get<double>();
+          for (std::size_t k = 1; k < path.size(); ++k) {
+            path[k][1] = path[k][1].get<double>() + shift;
+            tail.push_back(std::move(path[k]));
+          }
+        } else {
+          paths.push_back(std::move(path));
+        }
+        previous_raw_end = run.back();
       }
       run.clear();
     };
@@ -100,6 +123,10 @@ NodeResult execute_rotary_output(const NodeExecutionContext& context) {
   }
   if (context.cancelled()) return {};
   if (paths.empty()) return fail("No printable stroke paths inside the axial chart");
+  for (const auto& path : paths)
+    for (const auto& point : path)
+      if (std::abs(point[1].get<double>()) > 360360.0)
+        return fail("Unwrapped rotary path exceeds the supported 1001-turn angle range");
   Json job{{"schema", "cylpath-v1"},
            {"surface", {{"s_start_mm", start}, {"s_end_mm", start+s.axial_length},
                         {"radius_start_mm", s.radius_start}, {"radius_end_mm", s.radius_end}}},

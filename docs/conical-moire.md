@@ -50,6 +50,23 @@ with theta rings on layer 2. Anchor width adds overlapping full-theta rings
 in bands at both axial ends on every layer.
 New Rotary Toolpath nodes default to 5 mm bands. Set it to zero to disable the anchor bands.
 
+Surface Grid's **Theta path** selects separate rings or one continuous spiral.
+The spiral makes one turn per row interval over the full axial chart, so its
+nominal axial pitch is the chart height divided by Rows. Grid and vertical
+paths are otherwise unchanged. Select horizontal or grid to include theta
+paths. The example uses the spiral and enables **Join connected paths** on
+Rotary Toolpath Output. Surface Wrap still splits at the display seam, and
+the exporter rejoins matching endpoints with unwrapped angles. Subsequent
+deformation can change the local spacing. The example fades Line Crackle's
+displacement at the axial edges to keep the spiral from being clipped into
+separate pieces near the ends. The layer selections still apply
+to the spiral as a theta path.
+
+A long spiral needs enough declared A travel for its entire winding span.
+The rotary compiler rejects a path that cannot fit the A limits. No automatic
+axis rebase is performed. The spiral is clipped to the cuff boundaries when
+anchor bands are enabled.
+
 The dimensions and deformation settings are starting values, not a
 calibrated printer profile. Width compensation is initially disabled.
 
