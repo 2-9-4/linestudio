@@ -1,5 +1,5 @@
 import { catalogByType, typesCompatible } from './catalog';
-import type { GraphDocument, ValueType } from './types';
+import type { GraphDocument, GraphNodeDocument, ValueType } from './types';
 
 export interface ConnectionCandidate {
   source: string | null;
@@ -101,4 +101,18 @@ export function connectionAllowed(document: GraphDocument, connection: Connectio
   if (targetBinding !== 'Generic') targetType = targetBinding;
   if (!typesCompatible(sourceType, targetType)) return false;
   return !hasPath(candidateDocument, target, source);
+}
+
+/** Preserve the geometry of graphs saved before frustums used a taper angle. */
+export function migrateFrustum(node: GraphNodeDocument): void {
+  if (node.type !== '3d/FrustumSurface' || node.typeVersion >= 2) return;
+  const { parameters: p } = node;
+  const start = typeof p.radius_start === 'number' ? p.radius_start : 60;
+  const end = typeof p.radius_end === 'number' ? p.radius_end : 53.0158461;
+  const length = typeof p.axial_length === 'number' ? p.axial_length : 200;
+  p.base_radius ??= start;
+  p.taper_degrees ??= Math.atan2(start - end, length) * 180 / Math.PI;
+  delete p.radius_start;
+  delete p.radius_end;
+  node.typeVersion = 2;
 }

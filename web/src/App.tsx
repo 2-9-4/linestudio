@@ -21,7 +21,7 @@ import { Preview } from './components/Preview';
 import { viewerLayers } from './meshViewer';
 import { defaultGraph } from './defaultGraph';
 import { downloadGraph, downloadRuntimeArchive, downloadRuntimeValue } from './export';
-import { connectionAllowed, expandSelectionByConnections } from './graph';
+import { connectionAllowed, expandSelectionByConnections, migrateFrustum } from './graph';
 import { createRepeatGroup, expandRepeatGroups, extendRepeatGroup, MAX_REPEAT_COUNT, repeatGroupForNode } from './repeat';
 import { RuntimeClient } from './runtime/client';
 import type {
@@ -61,6 +61,7 @@ function graphFromFile(file: File): Promise<GraphDocument> {
       throw new Error('This is not a Shade graph schemaVersion 1 document');
     const document = value as GraphDocument;
     for (const node of document.nodes) {
+      migrateFrustum(node);
       if (node.type === 'gradient/Offset' && 'offset' in node.parameters) {
         node.parameters.offset_x = node.parameters.offset;
         node.parameters.offset_y = 0;

@@ -21,7 +21,9 @@ describe('generated node catalog', () => {
     expect(catalogByType.get('svg/SVGOutput')?.inputs).toContainEqual({
       key: 'surface', label: 'surface', type: 'Mesh3D', optional: true,
     });
-    expect(defaultParameters('3d/FrustumSurface')).toMatchObject({ grid_pattern: 'grid' });
+    expect(defaultParameters('3d/FrustumSurface')).toMatchObject({ base_radius: 60, taper_degrees: 2, axial_length: 200, grid_pattern: 'grid' });
+    expect(defaultParameters('3d/FrustumSurface')).not.toHaveProperty('radius_end');
+    expect(catalogByType.get('3d/FrustumSurface')?.version).toBe(2);
     expect(defaultParameters('3d/SurfaceGrid')).toMatchObject({ pattern: 'surface' });
     expect(defaultParameters('3d/Viewer3D')).toMatchObject({ surface_inset: 0, mesh_1_spin: 0, mesh_2_opacity: 1 });
     expect(defaultParameters('3d/SurfaceStrokeMesh')).toMatchObject({ surface_axial_offset: 0 });

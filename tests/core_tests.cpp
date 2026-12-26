@@ -76,6 +76,44 @@ shade::GraphDocument example_graph() {
   return graph;
 }
 
+void frustum_taper_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto run = [&](shade::GraphNode n) {
+    return shade::execute_node({n, {}, render, cancellation});
+  };
+  for (double base : {59.0, 57.0}) {
+    for (double taper : {5.0, 0.0, -5.0}) {
+      auto n = node("surface", "3d/FrustumSurface",
+          {{"base_radius", base}, {"taper_degrees", taper}, {"axial_length", 120.0}});
+      n.type_version = 2;
+      const auto result = run(n);
+      const auto& s = *std::get<shade::MeshPtr>(result.outputs.at("mesh"))->surface;
+      const double expected = base - 120.0 * std::tan(taper * std::acos(-1.0) / 180.0);
+      require(std::abs(s.radius_end - expected) < 1e-10 && s.radius_start == base &&
+              s.axial_length == 120.0, "frustum taper/axial dimensions incorrect");
+      require(std::abs(s.width - 2 * std::acos(-1.0) * base) < 1e-10 &&
+              std::abs(s.height - std::hypot(120.0, expected - base)) < 1e-10,
+              "frustum automatic chart dimensions incorrect");
+    }
+  }
+  for (double taper : {90.0, -90.0, 45.0}) {
+    const auto result = run(node("invalid", "3d/FrustumSurface",
+        {{"base_radius", 59.0}, {"taper_degrees", taper}, {"axial_length", 120.0}}));
+    require(result.outputs.empty() && !result.diagnostics.empty(), "invalid taper accepted");
+  }
+  shade::GraphDocument old;
+  old.nodes = {node("surface", "3d/FrustumSurface",
+      {{"radius_start", 60.0}, {"radius_end", 50.0}, {"axial_length", 200.0}})};
+  const auto migrated = shade::GraphDocument::from_json(old.to_json()).nodes.front();
+  require(migrated.type_version == 2 && !migrated.parameters.contains("radius_end") &&
+          !migrated.parameters.contains("radius_start"), "legacy frustum not migrated");
+  const auto result = run(migrated);
+  const auto& surface = *std::get<shade::MeshPtr>(result.outputs.at("mesh"))->surface;
+  require(std::abs(surface.radius_end - 50.0) < 1e-10, "legacy frustum geometry changed");
+}
+
 void multi_layer_viewer_test() {
   std::atomic<std::uint64_t> cancellation{0};
   shade::RenderContext render;
@@ -1193,6 +1231,7 @@ void seeded_stability_test() {
 
 int main() try {
   catalog_test();
+  frustum_taper_test();
   surface_moire_test();
   surface_stroke_mesh_test();
   multi_layer_viewer_test();

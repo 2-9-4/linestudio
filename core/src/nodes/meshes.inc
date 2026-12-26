@@ -29,10 +29,26 @@ NodeResult execute_mesh(const NodeExecutionContext& context) {
   const auto& type = context.node.type;
   if (type == "3d/FrustumSurface" || type == "3d/CylinderSurface") {
     SurfaceDomain s;
-    s.radius_start = numeric_input(context, "radius_start", 60.0);
-    s.radius_end = type == "3d/CylinderSurface" ? s.radius_start :
-        numeric_input(context, "radius_end", 53.0158461);
     s.axial_length = numeric_input(context, "axial_length", 200.0);
+    if (type == "3d/CylinderSurface") {
+      s.radius_start = s.radius_end = numeric_input(context, "radius_start", 60.0);
+    } else {
+      s.radius_start = numeric_input(context, "base_radius",
+          numeric_input(context, "radius_start", 60.0));
+      // Direct callers may still supply the legacy radius pair.
+      if (!context.node.parameters.contains("taper_degrees") &&
+          !context.node.parameters.contains("base_radius") &&
+          (context.node.parameters.contains("radius_start") ||
+           context.node.parameters.contains("radius_end"))) {
+        s.radius_end = numeric_input(context, "radius_end", 53.0158461);
+      } else {
+        const double taper = numeric_input(context, "taper_degrees", 2.0);
+        if (!std::isfinite(taper) || std::abs(taper) >= 90.0)
+          return {{}, {node_error(context.node, "surface.taper", "Taper must be between -90 and 90 degrees")}};
+        s.radius_end = s.radius_start - s.axial_length *
+            std::tan(taper * std::numbers::pi / 180.0);
+      }
+    }
     s.width = numeric_input(context, "domain_width", 0.0);
     s.height = numeric_input(context, "domain_height", 0.0);
     s.phase_degrees = numeric_input(context, "phase_degrees", 0.0);

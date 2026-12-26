@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { connectionAllowed, expandSelectionByConnections } from './graph';
+import { connectionAllowed, expandSelectionByConnections, migrateFrustum } from './graph';
 import type { GraphDocument, GraphNodeDocument } from './types';
 
 const node = (id: string, type: string): GraphNodeDocument => ({
@@ -70,5 +70,24 @@ describe('selection expansion', () => {
       .toEqual(new Set(['a', 'b', 'c', 'branch']));
     expect(expandSelectionByConnections(document, new Set(['a'])))
       .toEqual(new Set(['a', 'b']));
+  });
+});
+
+describe('frustum migration', () => {
+  it('converts legacy radii into a signed taper and keeps axial length', () => {
+    for (const end of [50, 60, 70]) {
+      const n = node('surface', '3d/FrustumSurface');
+      n.parameters = { radius_start: 60, radius_end: end, axial_length: 120, columns: 24 };
+      migrateFrustum(n);
+      expect(n.typeVersion).toBe(2);
+      expect(n.parameters.base_radius).toBe(60);
+      expect(n.parameters.radius_end).toBeUndefined();
+      expect(n.parameters.radius_start).toBeUndefined();
+      expect(n.parameters.columns).toBe(24);
+      expect(60 - 120 * Math.tan(Number(n.parameters.taper_degrees) * Math.PI / 180)).toBeCloseTo(end, 10);
+      const previous = { ...n.parameters };
+      migrateFrustum(n);
+      expect(n.parameters).toEqual(previous);
+    }
   });
 });

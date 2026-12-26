@@ -5,14 +5,14 @@
     {
       "id": "surface",
       "type": "3d/FrustumSurface",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": {
         "x": 0,
         "y": 0
       },
       "parameters": {
-        "radius_start": 60,
-        "radius_end": 42.5022672948152,
+        "base_radius": 60,
+        "taper_degrees": 5,
         "axial_length": 200,
         "domain_width": 0,
         "domain_height": 200,

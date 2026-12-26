@@ -21,8 +21,13 @@ Surface Stroke Mesh wraps the deformed stroke network onto the surface.
 
 - Frustum Surface / Cylinder Surface: physical dimensions, chart dimensions,
   tessellation, angular phase. Mesh, width and height outputs drive other
-  nodes and SVG outputs. Defaults: 60 mm to about 53.016 mm over 200 mm
-  axial length (2-degree half angle).
+  nodes and SVG outputs. Frustum inputs are base_radius, taper_degrees and
+  axial_length (mm). Positive taper narrows toward the end, negative widens,
+  and zero makes a cylinder. The end radius is base_radius minus axial_length
+  times tan(taper_degrees). Defaults: 60 mm, 2 degrees, 200 mm. Older graphs
+  with two literal radii are converted to an equivalent taper when opened.
+  Existing wires to the old radius input ports must be reconnected manually
+  to the new base-radius and taper inputs.
 - Surface Grid / Wireframe: horizontal, vertical, grid, or grid plus
   triangle diagonals. Zero columns/rows follows mesh resolution.
   No duplicate seam meridian; triangles are wireframe edges, not filled faces.
@@ -41,7 +46,13 @@ Surface Stroke Mesh wraps the deformed stroke network onto the surface.
   Segmented stroke widths are approximate and not variable extrusion commands.
   A printer must interpret widths or convert strokes to outlines.
 
-The example has A/B and combined SVG sinks and a viewer of both deformed grids.
+The example has independent A/B frustums (59 and 57 mm base radii, both
+5 degrees taper and 120 mm axial length), grids, deformation chains, rotary
+toolpaths and SVG sinks. B's chart width is wired to A's automatic width
+(59 mm base circumference), and both charts have a 120 mm height so the
+combined SVG overlays matching angular/axial coordinates. The rotary output
+still uses each surface's own physical radii. Keep chart heights matched
+for the combined overlay.
 Each Rotary Toolpath Output keeps its existing geometry and print settings,
 and provides First layer and Other layers selections. First layer can be
 both, theta rings, or axial lines. Other layers can alternate theta and axial
@@ -97,8 +108,7 @@ It generates double-sided triangle ribbons, with bounded miter joins and butt
 ends, subdivided by physical length and angle. Chart width mode maps the SVG
 stroke width through the surface metric; physical width mode instead treats the
 width as a target physical width. Avoid compensating twice. The example uses
-chart mode, a 0.8 mm radial separation, and no opaque substrate so the overlapping
-front/back grids are visible. Rotation (degrees), radial offset (mm), axial offset
+chart mode and independent surfaces with 2 mm radial separation. Rotation (degrees), radial offset (mm), axial offset
 (mm), color override and width scale are independent per layer. Set width scale
 to zero to hide a layer. Use Combine3D and Viewer3D. The viewer supports orbit,
 zoom, pan, fit and optional auto-rotate. The ribbons are preview surfaces, not
@@ -137,10 +147,10 @@ front/side/top/3/4 presets and explicit zoom buttons. Dragging stops auto-spin.
 
 ## Independent live 3D layers
 
-Connect the original frustum directly to Viewer3D's surface input and the
+Connect the inner frustum directly to Viewer3D's surface input and the
 ribbons separately to mesh_1 and mesh_2. The legacy mesh input remains valid.
-The example uses a 0.6 mm substrate inset, 75% substrate opacity, 2 mm
-surface_axial_offset on B, 0.4 mm extra radial separation on B, and B spins
+The example uses a 0.6 mm substrate inset, 75% substrate opacity, no ribbon
+offsets (the independent surfaces provide the separation), and B spins
 at +3 degrees/second. A is stationary. The preview colors are charcoal and
 blue; SVG export colors and geometry remain unchanged.
 

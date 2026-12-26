@@ -393,8 +393,8 @@ NodeCatalog::NodeCatalog() {
 
   // 3D pipeline.
   nodes_.push_back(n("3d/FrustumSurface", "Frustum Surface",
-      {p("radius_start", PK::Float, "60", 0.001),
-       p("radius_end", PK::Float, "53.0158461", 0.001),
+      {p("base_radius", PK::Float, "60", 0.001, {}, 0.1),
+       p("taper_degrees", PK::Float, "2", -89.999, 89.999, 0.1),
        p("axial_length", PK::Float, "200", 0.001),
        p("domain_width", PK::Float, "0", 0),
        p("domain_height", PK::Float, "0", 0),
@@ -405,6 +405,7 @@ NodeCatalog::NodeCatalog() {
        p("color", PK::Color, "\"#808080\"")},
       {},
       {port("mesh", VT::Mesh3D), port("domain_width", VT::Float64), port("domain_height", VT::Float64)}));
+  nodes_.back().version = 2;
   nodes_.push_back(n("3d/CylinderSurface", "Cylinder Surface",
       {p("radius_start", PK::Float, "60", 0.001),
        p("axial_length", PK::Float, "200", 0.001),

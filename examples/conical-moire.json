@@ -3,32 +3,32 @@
   "graphId": "conical-moire",
   "nodes": [
     {
-      "id": "surface",
+      "id": "surface-a",
       "type": "3d/FrustumSurface",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": {
-        "x": -113.08171104504484,
-        "y": -88.94067160846225
+        "x": -80,
+        "y": -400
       },
       "parameters": {
-        "radius_start": 59,
-        "radius_end": 42.377,
-        "axial_length": 190,
-        "domain_width": 0,
-        "domain_height": 190,
+        "base_radius": 59,
+        "taper_degrees": 5,
+        "axial_length": 120,
         "columns": 200,
         "rows": 100,
         "grid_pattern": "grid",
-        "color": "#d5d8db"
+        "color": "#d5d8db",
+        "domain_width": 0,
+        "domain_height": 120
       }
     },
     {
-      "id": "grid",
+      "id": "grid-a",
       "type": "3d/SurfaceGrid",
       "typeVersion": 1,
       "position": {
-        "x": 338.89406716084625,
-        "y": -380.04660444761606
+        "x": 250,
+        "y": -400
       },
       "parameters": {
         "stroke_width": 0.44,
@@ -126,6 +126,40 @@
         "other_layers": "alternate",
         "anchor_ring_width": 2,
         "join_connected_paths": true
+      }
+    },
+    {
+      "id": "surface-b",
+      "type": "3d/FrustumSurface",
+      "typeVersion": 2,
+      "position": {
+        "x": -80,
+        "y": 580
+      },
+      "parameters": {
+        "base_radius": 57,
+        "taper_degrees": 5,
+        "axial_length": 120,
+        "columns": 200,
+        "rows": 100,
+        "grid_pattern": "grid",
+        "color": "#d5d8db",
+        "domain_width": 0,
+        "domain_height": 120
+      }
+    },
+    {
+      "id": "grid-b",
+      "type": "3d/SurfaceGrid",
+      "typeVersion": 1,
+      "position": {
+        "x": 250,
+        "y": 850
+      },
+      "parameters": {
+        "stroke_width": 0.44,
+        "pattern": "surface",
+        "theta_path": "spiral"
       }
     },
     {
@@ -249,7 +283,7 @@
         "y": 1500
       },
       "parameters": {
-        "radial_offset": 0.4,
+        "radial_offset": 0,
         "rotation_degrees": 0,
         "axial_offset": 0,
         "width_mode": "chart",
@@ -257,7 +291,7 @@
         "max_segment_length": 2,
         "override_color": true,
         "color": "#285d9d",
-        "surface_axial_offset": 2
+        "surface_axial_offset": 0
       }
     },
     {
@@ -303,18 +337,18 @@
     {
       "id": "e2",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "mesh"
       },
       "to": {
-        "node": "grid",
+        "node": "grid-a",
         "port": "surface"
       }
     },
     {
       "id": "e3",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "mesh"
       },
       "to": {
@@ -325,7 +359,7 @@
     {
       "id": "e6",
       "from": {
-        "node": "grid",
+        "node": "grid-a",
         "port": "geometry"
       },
       "to": {
@@ -347,7 +381,7 @@
     {
       "id": "e4",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "mesh"
       },
       "to": {
@@ -369,7 +403,7 @@
     {
       "id": "e5",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "mesh"
       },
       "to": {
@@ -402,7 +436,7 @@
     {
       "id": "e11",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "domain_width"
       },
       "to": {
@@ -413,7 +447,7 @@
     {
       "id": "e12",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "domain_height"
       },
       "to": {
@@ -424,7 +458,7 @@
     {
       "id": "surface-preview-a-output",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "mesh"
       },
       "to": {
@@ -435,7 +469,7 @@
     {
       "id": "31adad8d-5459-4124-b762-92cf8035fd62",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "mesh"
       },
       "to": {
@@ -457,7 +491,7 @@
     {
       "id": "e13",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "mesh"
       },
       "to": {
@@ -468,7 +502,7 @@
     {
       "id": "e16",
       "from": {
-        "node": "grid",
+        "node": "grid-b",
         "port": "geometry"
       },
       "to": {
@@ -490,7 +524,7 @@
     {
       "id": "e14",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "mesh"
       },
       "to": {
@@ -512,7 +546,7 @@
     {
       "id": "e15",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "mesh"
       },
       "to": {
@@ -545,7 +579,7 @@
     {
       "id": "e21",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "domain_width"
       },
       "to": {
@@ -556,7 +590,7 @@
     {
       "id": "e22",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "domain_height"
       },
       "to": {
@@ -567,7 +601,7 @@
     {
       "id": "surface-preview-b-output",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "mesh"
       },
       "to": {
@@ -589,7 +623,7 @@
     {
       "id": "e7b25d56-e218-4aa4-b64f-f0c06b27b1e2",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "mesh"
       },
       "to": {
@@ -600,7 +634,7 @@
     {
       "id": "preview-surface-ribbon-a-surface",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "mesh"
       },
       "to": {
@@ -622,7 +656,7 @@
     {
       "id": "preview-surface-ribbon-b-surface",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "mesh"
       },
       "to": {
@@ -677,7 +711,7 @@
     {
       "id": "e26",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "domain_width"
       },
       "to": {
@@ -688,7 +722,7 @@
     {
       "id": "e27",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "domain_height"
       },
       "to": {
@@ -699,7 +733,7 @@
     {
       "id": "surface-preview-combined-output",
       "from": {
-        "node": "surface",
+        "node": "surface-a",
         "port": "mesh"
       },
       "to": {
@@ -710,7 +744,7 @@
     {
       "id": "viewer-surface",
       "from": {
-        "node": "surface",
+        "node": "surface-b",
         "port": "mesh"
       },
       "to": {
@@ -737,7 +771,29 @@
       },
       "to": {
         "node": "viewer",
+        "port": "mesh_2"
+      }
+    },
+    {
+      "id": "surface-b-grid-b",
+      "from": {
+        "node": "surface-b",
         "port": "mesh"
+      },
+      "to": {
+        "node": "grid-b",
+        "port": "surface"
+      }
+    },
+    {
+      "id": "shared-chart-width",
+      "from": {
+        "node": "surface-a",
+        "port": "domain_width"
+      },
+      "to": {
+        "node": "surface-b",
+        "port": "domain_width"
       }
     }
   ],

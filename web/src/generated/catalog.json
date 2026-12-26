@@ -5388,14 +5388,14 @@
     "category": "3d",
     "inputs": [
       {
-        "key": "radius_start",
-        "label": "radius start",
+        "key": "base_radius",
+        "label": "base radius",
         "optional": true,
         "type": "Float64"
       },
       {
-        "key": "radius_end",
-        "label": "radius end",
+        "key": "taper_degrees",
+        "label": "taper degrees",
         "optional": true,
         "type": "Float64"
       },
@@ -5471,19 +5471,20 @@
     "parameters": [
       {
         "default": 60,
-        "key": "radius_start",
+        "key": "base_radius",
         "kind": "float",
-        "label": "radius start",
+        "label": "base radius",
         "minimum": 0.001,
-        "step": 1
+        "step": 0.1
       },
       {
-        "default": 53.0158461,
-        "key": "radius_end",
+        "default": 2,
+        "key": "taper_degrees",
         "kind": "float",
-        "label": "radius end",
-        "minimum": 0.001,
-        "step": 1
+        "label": "taper degrees",
+        "maximum": 89.999,
+        "minimum": -89.999,
+        "step": 0.1
       },
       {
         "default": 200,
@@ -5558,7 +5559,7 @@
     "sink": false,
     "title": "Frustum Surface",
     "type": "3d/FrustumSurface",
-    "version": 1
+    "version": 2
   },
   {
     "category": "3d",

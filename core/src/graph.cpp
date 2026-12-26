@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <deque>
+#include <numbers>
 #include <stdexcept>
 #include <unordered_map>
 #include <unordered_set>
@@ -46,6 +47,21 @@ GraphDocument GraphDocument::from_json(const Json& json) {
       node.parameters["offset_x"] = node.parameters["offset"];
       node.parameters["offset_y"] = 0.0;
       node.parameters.erase("offset");
+    }
+    if (node.type == "3d/FrustumSurface" && node.type_version < 2) {
+      const auto number = [&](const char* key, double fallback) {
+        const auto it = node.parameters.find(key);
+        return it != node.parameters.end() && it->is_number() ? it->get<double>() : fallback;
+      };
+      const auto start = number("radius_start", 60.0);
+      const auto end = number("radius_end", 53.0158461);
+      const auto length = number("axial_length", 200.0);
+      if (!node.parameters.contains("base_radius")) node.parameters["base_radius"] = start;
+      if (!node.parameters.contains("taper_degrees"))
+        node.parameters["taper_degrees"] = std::atan2(start - end, length) * 180.0 / std::numbers::pi;
+      node.parameters.erase("radius_start");
+      node.parameters.erase("radius_end");
+      node.type_version = 2;
     }
     if (node.type == "gradient/PNG") {
       if (!node.parameters.contains("scale")) {
