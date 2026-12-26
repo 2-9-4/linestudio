@@ -7,8 +7,8 @@
       "type": "3d/FrustumSurface",
       "typeVersion": 1,
       "position": {
-        "x": -12.705810229780298,
-        "y": -3.8117430689341063
+        "x": -113.08171104504484,
+        "y": -88.94067160846225
       },
       "parameters": {
         "radius_start": 59,
@@ -16,7 +16,7 @@
         "axial_length": 190,
         "domain_width": 0,
         "domain_height": 190,
-        "columns": 190,
+        "columns": 200,
         "rows": 100,
         "grid_pattern": "grid",
         "color": "#d5d8db"
@@ -27,8 +27,8 @@
       "type": "3d/SurfaceGrid",
       "typeVersion": 1,
       "position": {
-        "x": 330,
-        "y": -300
+        "x": 338.89406716084625,
+        "y": -380.04660444761606
       },
       "parameters": {
         "stroke_width": 0.44,
@@ -118,13 +118,13 @@
       "parameters": {
         "file_name": "a_tool",
         "s_start": 15,
-        "layers": 2,
+        "layers": 4,
         "layer_height": 0.2,
         "bead_width": 0.44,
         "print_speed": 20,
         "first_layer": "theta_rings",
         "other_layers": "alternate",
-        "anchor_ring_width": 5,
+        "anchor_ring_width": 2,
         "join_connected_paths": true
       }
     },
@@ -178,7 +178,7 @@
       "typeVersion": 1,
       "position": {
         "x": 1300,
-        "y": 380
+        "y": 428.28207887316523
       },
       "parameters": {
         "mode": "constant_physical",
@@ -204,19 +204,19 @@
       "type": "output/RotaryToolpath",
       "typeVersion": 1,
       "position": {
-        "x": 2114.358961838941,
-        "y": 388.3461538461537
+        "x": 2107.917387285612,
+        "y": 501.4315737823665
       },
       "parameters": {
         "file_name": "b_tool",
         "s_start": 15,
-        "layers": 2,
+        "layers": 4,
         "layer_height": 0.2,
         "bead_width": 0.44,
         "print_speed": 20,
         "first_layer": "theta_rings",
         "other_layers": "alternate",
-        "anchor_ring_width": 5,
+        "anchor_ring_width": 2,
         "join_connected_paths": true
       }
     },
@@ -275,8 +275,8 @@
       "type": "svg/SVGOutput",
       "typeVersion": 1,
       "position": {
-        "x": 2072.7733051391415,
-        "y": 817.4703208605692
+        "x": 2153.6508523087114,
+        "y": 934.8501238323344
       },
       "parameters": {
         "file_name": "combined",
@@ -288,8 +288,8 @@
       "type": "3d/Viewer3D",
       "typeVersion": 1,
       "position": {
-        "x": 2125.3846153846152,
-        "y": 1308.4615384615386
+        "x": 2595.4995938864868,
+        "y": 1483.801719632507
       },
       "parameters": {
         "surface_inset": 0.6,
@@ -730,22 +730,22 @@
       }
     },
     {
-      "id": "viewer-mesh_2",
+      "id": "a032ad8e-f8d1-4260-a8f4-ae26cc78eb26",
       "from": {
         "node": "ribbon-b",
         "port": "mesh"
       },
       "to": {
         "node": "viewer",
-        "port": "mesh_2"
+        "port": "mesh"
       }
     }
   ],
   "ui": {
     "viewport": {
-      "x": -1858.380838245189,
-      "y": 29.734348700777105,
-      "zoom": 1.153894738450346
+      "x": -1287.8174922894837,
+      "y": -98.85039239714172,
+      "zoom": 0.9529758921729848
     },
     "selectedOutput": "viewer",
     "pinnedPreviews": []
