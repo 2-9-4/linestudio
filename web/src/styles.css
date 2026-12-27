@@ -128,3 +128,42 @@ button { color: inherit; }
 .mesh-layer-controls { position: static; max-height: min(220px, 35vh); }
 .mesh-layer-controls > summary { cursor: pointer; font-weight: 600; padding-bottom: 5px; }
 .mesh-error { position: absolute; bottom: 35px; left: 8px; color: #fff; background: #a22; padding: 5px; }
+
+/* Editor annotations and non-executing canvas groups. */
+.node-card-header { min-height: 35px; height: auto; padding-block: 5px; gap: 6px; }
+.node-title { min-width: 0; flex: 1; }
+.node-title > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-type-subtitle { display: block; color: #a5adbb; font-size: 9px; font-weight: 500; }
+.node-header-actions { display: flex; align-items: center; gap: 5px; }
+.node-annotation-button, .group-actions button, .group-toggle {
+  cursor: pointer; background: #252c39; border: 1px solid #49556b; border-radius: 4px;
+  padding: 3px 6px; color: #cbd9ee; font-size: 10px;
+}
+.node-annotation-button:hover, .group-actions button:hover:not(:disabled), .group-toggle:hover { background: #3b4b62; }
+.node-comment { padding: 6px 9px; background: #252b37; color: #bdc8d8; border-bottom: 1px solid #343d4e;
+  font-size: 10px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.visual-group-card { border: 1px solid #546987; border-radius: 11px; color: #dce8f7; background: #24334940; }
+.visual-group-card.expanded { pointer-events: none; }
+.visual-group-card.collapsed { width: 330px; background: #202c3e; box-shadow: 0 6px 22px #0007; }
+.visual-group-header { pointer-events: auto; cursor: grab; padding: 7px 12px; border-radius: 10px 10px 0 0; background: #2c3d56d9; min-height: 54px; }
+.visual-group-header:active { cursor: grabbing; }
+.visual-group-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.visual-group-title-row strong { font-size: 13px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.group-count { font-size: 10px; color: #a7b9d1; margin-left: auto; flex-shrink: 0; }
+.group-toggle { font-size: 13px; width: 24px; padding: 1px 3px; flex-shrink: 0; }
+.group-comment { font-size: 10px; line-height: 14px; color: #b8c9dc; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.group-actions { display: flex; gap: 5px; margin-top: 4px; }
+.group-actions button:disabled { opacity: .4; cursor: default; }
+.group-boundary-ports .node-port-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-boundary-ports { padding-block: 3px; }
+.annotation-backdrop { position: fixed; inset: 0; z-index: 100; background: #0009; display: grid; place-items: center; padding: 20px; }
+.annotation-dialog { width: min(440px,100%); padding: 22px; border-radius: 10px; border: 1px solid #4a5870; background: #1d2330; box-shadow: 0 12px 60px #0009; }
+.annotation-dialog h2 { font-size: 17px; margin: 0 0 16px; }
+.annotation-dialog label { display: grid; gap: 5px; margin-bottom: 12px; color: #acc2d8; font-size: 12px; }
+.annotation-dialog input, .annotation-dialog textarea { width: 100%; padding: 8px; border: 1px solid #4b5870; border-radius: 5px;
+  background: #111721; color: #e7e9ee; font: inherit; font-size: 13px; }
+.annotation-dialog textarea { resize: vertical; }
+.annotation-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.annotation-actions button { padding: 7px 15px; cursor: pointer; border: 1px solid #536179; border-radius: 5px; background: #303a4a; }
+.annotation-actions button[type=submit] { background: #315a85; border-color: #628eb9; }

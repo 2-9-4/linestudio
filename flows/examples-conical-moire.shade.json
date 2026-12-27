@@ -7,8 +7,8 @@
       "type": "3d/FrustumSurface",
       "typeVersion": 2,
       "position": {
-        "x": -80,
-        "y": -400
+        "x": 0,
+        "y": 0
       },
       "parameters": {
         "base_radius": 59,
@@ -20,21 +20,25 @@
         "color": "#d5d8db",
         "domain_width": 0,
         "domain_height": 120
-      }
+      },
+      "label": "Outer frustum",
+      "comment": "59 mm base \u00b7 5\u00b0 taper \u00b7 120 mm long."
     },
     {
       "id": "grid-a",
       "type": "3d/SurfaceGrid",
       "typeVersion": 1,
       "position": {
-        "x": 250,
-        "y": -400
+        "x": 350,
+        "y": 0
       },
       "parameters": {
         "stroke_width": 0.44,
         "pattern": "surface",
         "theta_path": "spiral"
-      }
+      },
+      "label": "Outer grid",
+      "comment": "Spiral theta path and axial meridians."
     },
     {
       "id": "noise-a",
@@ -42,7 +46,7 @@
       "typeVersion": 1,
       "position": {
         "x": 350,
-        "y": -50
+        "y": 300
       },
       "parameters": {
         "seed": 42,
@@ -51,7 +55,9 @@
         "persistence": 0.5,
         "lacunarity": 2,
         "phase_x": 0
-      }
+      },
+      "label": "Outer periodic noise",
+      "comment": "Samples 3D noise continuously across the theta seam."
     },
     {
       "id": "crackle-a",
@@ -59,61 +65,69 @@
       "typeVersion": 1,
       "position": {
         "x": 700,
-        "y": -50
+        "y": 0
       },
       "parameters": {
         "frequency": 90,
         "amplitude": 15,
         "seed": 42,
         "fade_at_axial_edges": true
-      }
+      },
+      "label": "Outer deformation",
+      "comment": "Distort the grid without displacing its axial ends."
     },
     {
       "id": "wrap-a",
       "type": "deform/SurfaceWrap",
       "typeVersion": 1,
       "position": {
-        "x": 1000,
-        "y": -50
+        "x": 1050,
+        "y": 0
       },
       "parameters": {
         "clip_y": true
-      }
+      },
+      "label": "Outer seam wrap",
+      "comment": "Wrap X and clip to the axial span."
     },
     {
       "id": "width-a",
       "type": "deform/SurfaceStrokeWidth",
       "typeVersion": 1,
       "position": {
-        "x": 1300,
-        "y": -50
+        "x": 1400,
+        "y": 0
       },
       "parameters": {
         "mode": "constant_physical",
         "strength": 0,
         "segment_length": 2
-      }
+      },
+      "label": "Outer stroke width",
+      "comment": "Optional physical-width compensation."
     },
     {
       "id": "a-output",
       "type": "svg/SVGOutput",
       "typeVersion": 1,
       "position": {
-        "x": 1700,
-        "y": -50
+        "x": 1750,
+        "y": 0
       },
       "parameters": {
         "file_name": "a",
         "background": false
-      }
+      },
+      "label": "Outer SVG",
+      "comment": "Individual unwrapped chart preview."
     },
     {
       "id": "c6ce1827-3348-433a-ab4f-1312888d7d39",
       "type": "output/RotaryToolpath",
       "typeVersion": 1,
       "position": {
-        "x": 2116.205115685095,
-        "y": 62.499999999999844
+        "x": 2100,
+        "y": 0
       },
       "parameters": {
         "file_name": "a_tool",
@@ -126,15 +140,17 @@
         "other_layers": "alternate",
         "anchor_ring_width": 5,
         "join_connected_paths": true
-      }
+      },
+      "label": "Print outer shell",
+      "comment": "Rotary toolpath with layer orientation and anchor rings."
     },
     {
       "id": "surface-b",
       "type": "3d/FrustumSurface",
       "typeVersion": 2,
       "position": {
-        "x": -80,
-        "y": 580
+        "x": 0,
+        "y": 990
       },
       "parameters": {
         "base_radius": 57,
@@ -146,21 +162,25 @@
         "color": "#d5d8db",
         "domain_width": 0,
         "domain_height": 120
-      }
+      },
+      "label": "Inner frustum",
+      "comment": "57 mm base \u00b7 5\u00b0 taper \u00b7 120 mm long."
     },
     {
       "id": "grid-b",
       "type": "3d/SurfaceGrid",
       "typeVersion": 1,
       "position": {
-        "x": 250,
-        "y": 850
+        "x": 350,
+        "y": 990
       },
       "parameters": {
         "stroke_width": 0.44,
         "pattern": "surface",
         "theta_path": "spiral"
-      }
+      },
+      "label": "Inner grid",
+      "comment": "Spiral theta path and axial meridians."
     },
     {
       "id": "noise-b",
@@ -168,7 +188,7 @@
       "typeVersion": 1,
       "position": {
         "x": 350,
-        "y": 380
+        "y": 1290
       },
       "parameters": {
         "seed": 200,
@@ -177,7 +197,9 @@
         "persistence": 0.5,
         "lacunarity": 2,
         "phase_x": 5
-      }
+      },
+      "label": "Inner periodic noise",
+      "comment": "Samples 3D noise continuously across the theta seam."
     },
     {
       "id": "crackle-b",
@@ -185,61 +207,69 @@
       "typeVersion": 1,
       "position": {
         "x": 700,
-        "y": 380
+        "y": 990
       },
       "parameters": {
         "frequency": 90,
         "amplitude": 15,
         "seed": 42,
         "fade_at_axial_edges": true
-      }
+      },
+      "label": "Inner deformation",
+      "comment": "Distort the grid without displacing its axial ends."
     },
     {
       "id": "wrap-b",
       "type": "deform/SurfaceWrap",
       "typeVersion": 1,
       "position": {
-        "x": 1000,
-        "y": 380
+        "x": 1050,
+        "y": 990
       },
       "parameters": {
         "clip_y": true
-      }
+      },
+      "label": "Inner seam wrap",
+      "comment": "Wrap X and clip to the axial span."
     },
     {
       "id": "width-b",
       "type": "deform/SurfaceStrokeWidth",
       "typeVersion": 1,
       "position": {
-        "x": 1300,
-        "y": 380
+        "x": 1400,
+        "y": 990
       },
       "parameters": {
         "mode": "constant_physical",
         "strength": 0,
         "segment_length": 2
-      }
+      },
+      "label": "Inner stroke width",
+      "comment": "Optional physical-width compensation."
     },
     {
       "id": "b-output",
       "type": "svg/SVGOutput",
       "typeVersion": 1,
       "position": {
-        "x": 1700,
-        "y": 380
+        "x": 1750,
+        "y": 990
       },
       "parameters": {
         "file_name": "b",
         "background": false
-      }
+      },
+      "label": "Inner SVG",
+      "comment": "Individual unwrapped chart preview."
     },
     {
       "id": "9b85aeb4-0935-4281-871c-c320f786d68a",
       "type": "output/RotaryToolpath",
       "typeVersion": 1,
       "position": {
-        "x": 2114.358961838941,
-        "y": 388.3461538461537
+        "x": 2100,
+        "y": 990
       },
       "parameters": {
         "file_name": "b_tool",
@@ -252,15 +282,17 @@
         "other_layers": "alternate",
         "anchor_ring_width": 5,
         "join_connected_paths": true
-      }
+      },
+      "label": "Print inner shell",
+      "comment": "Rotary toolpath with layer orientation and anchor rings."
     },
     {
       "id": "ribbon-a",
       "type": "3d/SurfaceStrokeMesh",
       "typeVersion": 1,
       "position": {
-        "x": 1500,
-        "y": 1050
+        "x": 1750,
+        "y": 400
       },
       "parameters": {
         "radial_offset": 0,
@@ -272,15 +304,17 @@
         "override_color": true,
         "color": "#252832",
         "surface_axial_offset": 0
-      }
+      },
+      "label": "Outer 3D ribbons",
+      "comment": "Map the deformed grid to its physical frustum."
     },
     {
       "id": "ribbon-b",
       "type": "3d/SurfaceStrokeMesh",
       "typeVersion": 1,
       "position": {
-        "x": 1500,
-        "y": 1500
+        "x": 1750,
+        "y": 1390
       },
       "parameters": {
         "radial_offset": 0,
@@ -292,45 +326,53 @@
         "override_color": true,
         "color": "#285d9d",
         "surface_axial_offset": 0
-      }
+      },
+      "label": "Inner 3D ribbons",
+      "comment": "Map the deformed grid to its physical frustum."
     },
     {
       "id": "combine",
       "type": "util/CombineSVGs",
       "typeVersion": 1,
       "position": {
-        "x": 1650,
-        "y": 850
+        "x": 2500,
+        "y": 0
       },
-      "parameters": {}
+      "parameters": {},
+      "label": "Overlay both charts",
+      "comment": "Shared angular chart width keeps the two patterns aligned."
     },
     {
       "id": "combined-output",
       "type": "svg/SVGOutput",
       "typeVersion": 1,
       "position": {
-        "x": 1950,
-        "y": 850
+        "x": 2500,
+        "y": 280
       },
       "parameters": {
         "file_name": "combined",
         "background": false
-      }
+      },
+      "label": "Combined SVG",
+      "comment": "Compare the two unwrapped moir\u00e9 patterns."
     },
     {
       "id": "viewer",
       "type": "3d/Viewer3D",
       "typeVersion": 1,
       "position": {
-        "x": 2050,
-        "y": 1150
+        "x": 2500,
+        "y": 720
       },
       "parameters": {
         "surface_inset": 0.6,
         "surface_opacity": 0.75,
         "mesh_1_spin": 0,
         "mesh_2_spin": 3
-      }
+      },
+      "label": "Nested shell viewer",
+      "comment": "Outer shell stationary; inner shell rotates independently."
     }
   ],
   "edges": [
@@ -805,5 +847,52 @@
     },
     "selectedOutput": "viewer",
     "pinnedPreviews": []
-  }
+  },
+  "visualGroups": [
+    {
+      "id": "moire-a",
+      "label": "Outer shell (59 mm)",
+      "comment": "Independent surface, deformation, SVG and rotary print path.",
+      "nodeIds": [
+        "surface-a",
+        "grid-a",
+        "noise-a",
+        "crackle-a",
+        "wrap-a",
+        "width-a",
+        "a-output",
+        "c6ce1827-3348-433a-ab4f-1312888d7d39",
+        "ribbon-a"
+      ],
+      "collapsed": false
+    },
+    {
+      "id": "moire-b",
+      "label": "Inner shell (57 mm)",
+      "comment": "Independent surface, deformation, SVG and rotary print path.",
+      "nodeIds": [
+        "surface-b",
+        "grid-b",
+        "noise-b",
+        "crackle-b",
+        "wrap-b",
+        "width-b",
+        "b-output",
+        "9b85aeb4-0935-4281-871c-c320f786d68a",
+        "ribbon-b"
+      ],
+      "collapsed": false
+    },
+    {
+      "id": "moire-preview",
+      "label": "Combined preview",
+      "comment": "Compare the two patterns in 2D and on nested physical shells.",
+      "nodeIds": [
+        "combine",
+        "combined-output",
+        "viewer"
+      ],
+      "collapsed": false
+    }
+  ]
 }

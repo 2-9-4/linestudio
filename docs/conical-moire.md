@@ -172,3 +172,23 @@ surfaces. Generic meshes without axis metadata rotate about world Z.
 The viewer retains separate mesh exports, with port-qualified STL filenames;
 preview-only rotation/opacity/color overrides are not baked into STL. The
 substrate inset, as a node parameter, is reflected in the substrate STL.
+
+## Organizing the editor graph
+
+- Use the pencil button on any node to set a custom label and a multiline
+  comment. The original node type remains visible. Clearing the label restores
+  the default title.
+- Ctrl/Cmd-click nodes (or Shift-drag a selection box), then choose **Group
+  Selection**. A visual group is a movable frame, unrelated to Repeat Selection.
+  Drag its header to move its members together; Edit changes the group label
+  and comment. Add selection adds ungrouped selected nodes; Ungroup Selection
+  removes selected members, while Ungroup on a frame removes the entire frame
+  without deleting nodes or connections.
+- Use the arrow on the frame to collapse/expand it. Collapsed groups display
+  their existing external wires as named boundary ports; expand before changing
+  those wires. Collapsing does not change the selected output or render graph.
+- Labels, comments, memberships, frame positions (derived from member positions)
+  and collapsed states are saved with the flow and support undo/redo. Each node
+  belongs to at most one visual group. Repeat groups are independent.
+- The conical examples use separate shell/print groups and annotated preview
+  nodes. The browser saves this editor metadata; native evaluation ignores it.

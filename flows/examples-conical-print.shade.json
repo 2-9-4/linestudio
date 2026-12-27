@@ -20,28 +20,32 @@
         "rows": 18,
         "grid_pattern": "grid",
         "color": "#d5d8db"
-      }
+      },
+      "label": "Print frustum",
+      "comment": "Physical surface used by both jobs."
     },
     {
       "id": "grid",
       "type": "3d/SurfaceGrid",
       "typeVersion": 1,
       "position": {
-        "x": 330,
-        "y": -300
+        "x": 0,
+        "y": 560
       },
       "parameters": {
         "stroke_width": 0.44,
         "pattern": "surface"
-      }
+      },
+      "label": "Shared surface grid",
+      "comment": "Base grid for both periodic deformations."
     },
     {
       "id": "noise-a",
       "type": "gradient/SurfacePerlin",
       "typeVersion": 1,
       "position": {
-        "x": 350,
-        "y": -50
+        "x": 400,
+        "y": 0
       },
       "parameters": {
         "seed": 42,
@@ -50,29 +54,33 @@
         "persistence": 0.5,
         "lacunarity": 2,
         "phase_x": 0
-      }
+      },
+      "label": "Pattern A noise",
+      "comment": "Periodic 3D surface field."
     },
     {
       "id": "crackle-a",
       "type": "deform/LineCrackle",
       "typeVersion": 1,
       "position": {
-        "x": 700,
-        "y": -50
+        "x": 750,
+        "y": 0
       },
       "parameters": {
         "frequency": 40,
         "amplitude": 2,
         "seed": 42
-      }
+      },
+      "label": "Pattern A deformation",
+      "comment": "Deform the shared grid using this field."
     },
     {
       "id": "noise-b",
       "type": "gradient/SurfacePerlin",
       "typeVersion": 1,
       "position": {
-        "x": 350,
-        "y": 380
+        "x": 400,
+        "y": 840
       },
       "parameters": {
         "seed": 200,
@@ -81,29 +89,33 @@
         "persistence": 0.5,
         "lacunarity": 2,
         "phase_x": 5
-      }
+      },
+      "label": "Pattern B noise",
+      "comment": "Periodic 3D surface field."
     },
     {
       "id": "crackle-b",
       "type": "deform/LineCrackle",
       "typeVersion": 1,
       "position": {
-        "x": 700,
-        "y": 380
+        "x": 750,
+        "y": 840
       },
       "parameters": {
         "frequency": 40,
         "amplitude": 2,
         "seed": 42
-      }
+      },
+      "label": "Pattern B deformation",
+      "comment": "Deform the shared grid using this field."
     },
     {
       "id": "print-a",
       "type": "output/RotaryToolpath",
       "typeVersion": 1,
       "position": {
-        "x": 1150,
-        "y": -50
+        "x": 1100,
+        "y": 0
       },
       "parameters": {
         "file_name": "grid-a",
@@ -112,15 +124,17 @@
         "layer_height": 0.2,
         "bead_width": 0.44,
         "print_speed": 20
-      }
+      },
+      "label": "Print pattern A",
+      "comment": "Multilayer rotary toolpath."
     },
     {
       "id": "print-b",
       "type": "output/RotaryToolpath",
       "typeVersion": 1,
       "position": {
-        "x": 1150,
-        "y": 420
+        "x": 1100,
+        "y": 840
       },
       "parameters": {
         "file_name": "grid-b",
@@ -129,7 +143,9 @@
         "layer_height": 0.2,
         "bead_width": 0.44,
         "print_speed": 20
-      }
+      },
+      "label": "Print pattern B",
+      "comment": "Multilayer rotary toolpath."
     }
   ],
   "edges": [
@@ -263,5 +279,39 @@
     },
     "selectedOutput": "print-a",
     "pinnedPreviews": []
-  }
+  },
+  "visualGroups": [
+    {
+      "id": "print-surface",
+      "label": "Surface and grid",
+      "comment": "Shared cone geometry and unwrapped grid.",
+      "nodeIds": [
+        "surface",
+        "grid"
+      ],
+      "collapsed": false
+    },
+    {
+      "id": "print-a",
+      "label": "Pattern A",
+      "comment": "Independent deformation and print export.",
+      "nodeIds": [
+        "noise-a",
+        "crackle-a",
+        "print-a"
+      ],
+      "collapsed": false
+    },
+    {
+      "id": "print-b",
+      "label": "Pattern B",
+      "comment": "Independent deformation and print export.",
+      "nodeIds": [
+        "noise-b",
+        "crackle-b",
+        "print-b"
+      ],
+      "collapsed": false
+    }
+  ]
 }

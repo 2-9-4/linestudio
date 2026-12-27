@@ -10,13 +10,16 @@ import {
   type EdgeChange,
   type IsValidConnection,
   type NodeChange,
-  type NodeMouseHandler,
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { catalog, catalogByType, defaultParameters, typeColors } from './catalog';
 import { NodeCard, type EditorNode } from './components/NodeCard';
+import { VisualGroupCard, type VisualGroupNode } from './components/VisualGroupCard';
+import { addVisualMembers, createVisualGroup, groupBounds, groupNodeId, moveVisualGroup,
+  normalizeVisualGroups, projectVisualGroups, removeVisualMembers, sameExecutionGraph,
+  ungroupedSelection } from './visualGroups';
 import { Preview } from './components/Preview';
 import { viewerLayers } from './meshViewer';
 import { defaultGraph } from './defaultGraph';
@@ -32,9 +35,12 @@ import type {
   GraphNodeDocument,
   NodeTiming,
   RuntimeValue,
+  VisualGroupDocument,
 } from './types';
 
-const nodeTypes = { shade: NodeCard };
+type CanvasNode = EditorNode | VisualGroupNode;
+const nodeTypes = { shade: NodeCard, visualGroup: VisualGroupCard };
+type AnnotationDraft = { kind: 'node' | 'group'; id: string; label: string; comment: string };
 
 function cloneGraph(document: GraphDocument): GraphDocument {
   return structuredClone(document);
@@ -62,6 +68,8 @@ function graphFromFile(file: File): Promise<GraphDocument> {
     const document = value as GraphDocument;
     for (const node of document.nodes) {
       migrateFrustum(node);
+      if (typeof node.label !== 'string') delete node.label;
+      if (typeof node.comment !== 'string') delete node.comment;
       if (node.type === 'gradient/Offset' && 'offset' in node.parameters) {
         node.parameters.offset_x = node.parameters.offset;
         node.parameters.offset_y = 0;
@@ -83,13 +91,14 @@ function graphFromFile(file: File): Promise<GraphDocument> {
         delete node.parameters.height;
       }
     }
+    document.visualGroups = normalizeVisualGroups(document);
     return document;
   });
 }
 
 export default function App() {
   const runtime = useRef<RuntimeClient | null>(null);
-  const flowInstance = useRef<ReactFlowInstance<EditorNode> | null>(null);
+  const flowInstance = useRef<ReactFlowInstance<CanvasNode> | null>(null);
   const graphPanel = useRef<HTMLElement>(null);
   const documentRef = useRef<GraphDocument>(cloneGraph(defaultGraph));
   const revision = useRef(0);
@@ -97,7 +106,7 @@ export default function App() {
   const future = useRef<GraphDocument[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
   const paletteSearch = useRef<HTMLInputElement>(null);
-  const copiedSubgraph = useRef<{ nodes: GraphNodeDocument[]; edges: GraphEdgeDocument[] } | undefined>(undefined);
+  const copiedSubgraph = useRef<{ nodes: GraphNodeDocument[]; edges: GraphEdgeDocument[]; visualGroups: VisualGroupDocument[] } | undefined>(undefined);
   const dragStartDocument = useRef<GraphDocument | undefined>(undefined);
   const reconnectSuccessful = useRef(true);
 
@@ -110,6 +119,7 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(true);
   const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());
   const [selectedEdgeIds, setSelectedEdgeIds] = useState<Set<string>>(new Set());
+  const [annotation, setAnnotation] = useState<AnnotationDraft>();
   const [nodeMeasurements, setNodeMeasurements] = useState(new Map<string, {
     type: string;
     width: number;
@@ -138,6 +148,80 @@ export default function App() {
     if (history.current.length > 100) history.current.shift();
     future.current = [];
   }, []);
+
+  const commitVisual = useCallback((next: GraphDocument) => {
+    if (next === documentRef.current) return;
+    remember(documentRef.current);
+    setDocument(next);
+  }, [remember, setDocument]);
+
+  const editAnnotation = useCallback((kind: AnnotationDraft['kind'], id: string) => {
+    const current = documentRef.current;
+    const target = kind === 'node' ? current.nodes.find((node) => node.id === id)
+      : current.visualGroups?.find((group) => group.id === id);
+    if (target) setAnnotation({ kind, id, label: target.label ?? '', comment: target.comment ?? '' });
+  }, []);
+  const editNodeAnnotation = useCallback((id: string) => editAnnotation('node', id), [editAnnotation]);
+  const editGroupAnnotation = useCallback((id: string) => editAnnotation('group', id), [editAnnotation]);
+
+  const saveAnnotation = useCallback(() => {
+    if (!annotation) return;
+    const next = cloneGraph(documentRef.current);
+    const target = annotation.kind === 'node' ? next.nodes.find((node) => node.id === annotation.id)
+      : next.visualGroups?.find((group) => group.id === annotation.id);
+    if (target) {
+      const label = annotation.label.trim();
+      const comment = annotation.comment.trim();
+      if (annotation.kind === 'group') target.label = label || 'Group';
+      else if (label) target.label = label;
+      else delete target.label;
+      if (comment) target.comment = comment;
+      else delete target.comment;
+      commitVisual(next);
+    }
+    setAnnotation(undefined);
+  }, [annotation, commitVisual]);
+
+  const groupSelection = useCallback(() => {
+    const id = crypto.randomUUID();
+    const next = createVisualGroup(documentRef.current, selectedNodeIds, id);
+    if (next === documentRef.current) return;
+    commitVisual(next);
+    editGroupAnnotation(id);
+  }, [selectedNodeIds, commitVisual, editGroupAnnotation]);
+
+  const toggleGroup = useCallback((id: string) => {
+    const current = documentRef.current;
+    const group = current.visualGroups?.find((candidate) => candidate.id === id);
+    if (!group) return;
+    commitVisual({ ...current, visualGroups: current.visualGroups?.map((candidate) =>
+      candidate.id === id ? { ...candidate, collapsed: !candidate.collapsed } : candidate) });
+    if (!group.collapsed) {
+      setSelectedNodeIds((previous) => new Set([...previous].filter((node) => !group.nodeIds.includes(node))));
+      setSelectedEdgeIds(new Set());
+    }
+  }, [commitVisual]);
+
+  const ungroup = useCallback((id: string) => {
+    const current = documentRef.current;
+    commitVisual({ ...current, visualGroups: current.visualGroups?.filter((group) => group.id !== id) });
+  }, [commitVisual]);
+
+  const addGroupSelection = useCallback((id: string) => {
+    commitVisual(addVisualMembers(documentRef.current, id, selectedNodeIds));
+    setSelectedNodeIds(new Set());
+  }, [commitVisual, selectedNodeIds]);
+
+  const selectGroup = useCallback((id: string) => {
+    const group = documentRef.current.visualGroups?.find((candidate) => candidate.id === id);
+    if (!group || group.collapsed) return;
+    setSelectedNodeIds(new Set(group.nodeIds));
+    setSelectedEdgeIds(new Set());
+  }, []);
+
+  const removeGroupSelection = useCallback(() => {
+    commitVisual(removeVisualMembers(documentRef.current, selectedNodeIds));
+  }, [commitVisual, selectedNodeIds]);
 
   const fitGraph = useCallback((duration = 250) => {
     // Loading a document remounts React Flow via its graphId key. Wait through
@@ -250,36 +334,60 @@ export default function App() {
     return result;
   }, [diagnostics]);
 
-  const flowNodes = useMemo<EditorNode[]>(() => document.nodes.flatMap((graphNode) => {
-    const descriptor = catalogByType.get(graphNode.type);
-    if (!descriptor) return [];
-    const measurement = nodeMeasurements.get(graphNode.id);
-    const connectedInputKeys = new Set(document.edges
-      .filter((edge) => edge.to.node === graphNode.id)
-      .map((edge) => edge.to.port));
-    return [{
-      id: graphNode.id,
-      type: 'shade' as const,
-      position: graphNode.position,
-      measured: measurement?.type === graphNode.type
-        ? { width: measurement.width, height: measurement.height }
-        : undefined,
-      selected: selectedNodeIds.has(graphNode.id),
-      data: {
-        document: graphNode,
-        descriptor,
-        diagnostics: diagnosticsByNode.get(graphNode.id) ?? [],
-        timing: timings.get(graphNode.id) as NodeTiming | undefined,
-        running: runningNodes.has(graphNode.id),
-        repeating: Boolean(repeatGroupForNode(document, graphNode.id)),
-        connectedInputKeys,
-        onParameterChange: changeParameter,
-      },
-    }];
-  }), [changeParameter, diagnosticsByNode, document, document.edges, document.nodes, nodeMeasurements, runningNodes, selectedNodeIds, timings]);
+  const groupProjection = useMemo(() => projectVisualGroups(document), [document]);
+  const availableSelection = ungroupedSelection(document, selectedNodeIds);
+  const canAddGroup = availableSelection.length > 0;
+  const flowNodes = useMemo<CanvasNode[]>(() => {
+    const groups: VisualGroupNode[] = (document.visualGroups ?? []).map((group) => {
+      const bounds = groupBounds(group, document.nodes, nodeMeasurements);
+      return {
+        id: groupNodeId(group.id), type: 'visualGroup', position: { x: bounds.x, y: bounds.y },
+        dragHandle: '.visual-group-header', selectable: false, deletable: false, focusable: false, connectable: false,
+        zIndex: group.collapsed ? 1 : -1,
+        style: { pointerEvents: group.collapsed ? 'auto' : 'none' },
+        data: { group, bounds, ports: groupProjection.ports.get(group.id) ?? [],
+          canAdd: canAddGroup, warnings: group.nodeIds.filter((id) => diagnosticsByNode.has(id)).length,
+          onToggle: toggleGroup, onEdit: editGroupAnnotation, onUngroup: ungroup,
+          onAdd: addGroupSelection, onSelect: selectGroup },
+      };
+    });
+    const members: EditorNode[] = document.nodes.flatMap((graphNode) => {
+      const descriptor = catalogByType.get(graphNode.type);
+      if (!descriptor) return [];
+      const measurement = nodeMeasurements.get(graphNode.id);
+      const connectedInputKeys = new Set(document.edges
+        .filter((edge) => edge.to.node === graphNode.id)
+        .map((edge) => edge.to.port));
+      return [{
+        id: graphNode.id,
+        type: 'shade' as const,
+        position: graphNode.position,
+        measured: measurement?.type === graphNode.type
+          ? { width: measurement.width, height: measurement.height }
+          : undefined,
+        hidden: groupProjection.hidden.has(graphNode.id),
+        selected: selectedNodeIds.has(graphNode.id) && !groupProjection.hidden.has(graphNode.id),
+        data: {
+          document: graphNode,
+          descriptor,
+          diagnostics: diagnosticsByNode.get(graphNode.id) ?? [],
+          timing: timings.get(graphNode.id) as NodeTiming | undefined,
+          running: runningNodes.has(graphNode.id),
+          repeating: Boolean(repeatGroupForNode(document, graphNode.id)),
+          connectedInputKeys,
+          onParameterChange: changeParameter,
+          onEditAnnotation: editNodeAnnotation,
+        },
+      }];
+    });
+    return [...groups, ...members];
+  }, [changeParameter, diagnosticsByNode, document, nodeMeasurements, runningNodes, selectedNodeIds, timings,
+    groupProjection, canAddGroup, toggleGroup, editGroupAnnotation, ungroup, addGroupSelection, selectGroup, editNodeAnnotation]);
 
-  const flowEdges = useMemo(() => document.edges.map((edge) =>
-    flowEdge(edge, selectedEdgeIds.has(edge.id))), [document.edges, selectedEdgeIds]);
+  const flowEdges = useMemo(() => groupProjection.edges.map(({ edge, projected }) => ({
+    ...flowEdge(edge, !projected && selectedEdgeIds.has(edge.id)),
+    ...(projected ? { selectable: false, deletable: false, reconnectable: false, data: { projected: true } } : {}),
+  })), [groupProjection, selectedEdgeIds]);
 
   const connectionValid = useCallback<IsValidConnection>(({ source, sourceHandle, target, targetHandle }) => {
     return connectionAllowed(documentRef.current, {
@@ -308,7 +416,10 @@ export default function App() {
   }, [acceptEvaluation, remember, setDocument]);
 
   const expandSelection = useCallback(() => {
-    setSelectedNodeIds((current) => expandSelectionByConnections(documentRef.current, current));
+    setSelectedNodeIds((current) => {
+      const hidden = projectVisualGroups(documentRef.current).hidden;
+      return new Set([...expandSelectionByConnections(documentRef.current, current)].filter((id) => !hidden.has(id)));
+    });
     setSelectedEdgeIds(new Set());
   }, []);
 
@@ -345,6 +456,7 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (annotation) return;
       const target = event.target as HTMLElement | null;
       const editing = target?.matches('input, textarea, select, [contenteditable="true"]');
       if ((event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f')) && !editing) {
@@ -365,6 +477,7 @@ export default function App() {
           nodes: cloneGraph(current).nodes.filter((node) => selectedNodeIds.has(node.id)),
           edges: cloneGraph(current).edges.filter((edge) =>
             selectedNodeIds.has(edge.from.node) && selectedNodeIds.has(edge.to.node)),
+          visualGroups: (current.visualGroups ?? []).filter((group) => group.nodeIds.every((id) => selectedNodeIds.has(id))),
         };
       } else if (event.key.toLowerCase() === 'v' && copiedSubgraph.current) {
         event.preventDefault();
@@ -381,30 +494,22 @@ export default function App() {
             from: { ...copied.from, node: ids.get(copied.from.node)! },
             to: { ...copied.to, node: ids.get(copied.to.node)! } });
         }
+        next.visualGroups = [...(next.visualGroups ?? []), ...copiedSubgraph.current.visualGroups.map((group) => ({
+          ...group, id: crypto.randomUUID(), nodeIds: group.nodeIds.map((id) => ids.get(id)!),
+        }))];
         setSelectedNodeIds(new Set(ids.values()));
         commitStructural(next);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [commitStructural, expandSelection, selectedNodeIds]);
+  }, [annotation, commitStructural, expandSelection, selectedNodeIds]);
 
   const onMoveEnd = useCallback((_event: MouseEvent | TouchEvent | null, viewport: Viewport) => {
     const next = cloneGraph(documentRef.current);
     next.ui.viewport = viewport;
     setDocument(next);
   }, [setDocument]);
-
-  const onNodeClick = useCallback<NodeMouseHandler<EditorNode>>((event, node) => {
-    setSelectedNodeIds((current) => {
-      if (!event.metaKey && !event.ctrlKey) return new Set([node.id]);
-      const next = new Set(current);
-      if (next.has(node.id)) next.delete(node.id);
-      else next.add(node.id);
-      return next;
-    });
-    setSelectedEdgeIds(new Set());
-  }, []);
 
   const onNodeDragStart = useCallback(() => {
     dragStartDocument.current = cloneGraph(documentRef.current);
@@ -455,14 +560,28 @@ export default function App() {
 
   const removeEdges = useCallback((edgeIds: Set<string>) => {
     if (!edgeIds.size) return;
-    const next = cloneGraph(documentRef.current);
-    next.edges = next.edges.filter((edge) => !edgeIds.has(edge.id));
+    const current = documentRef.current;
+    const protectedEdges = new Set(projectVisualGroups(current).edges.filter((item) => item.projected).map((item) => item.edge.id));
+    const next = cloneGraph(current);
+    next.edges = next.edges.filter((edge) => !edgeIds.has(edge.id) || protectedEdges.has(edge.id));
     setSelectedEdgeIds(new Set());
-    commitStructural(next);
+    if (next.edges.length !== current.edges.length) commitStructural(next);
   }, [commitStructural]);
 
-  const onNodesChange = useCallback((changes: NodeChange<EditorNode>[]) => {
-    const next = cloneGraph(documentRef.current);
+  const onNodesChange = useCallback((changes: NodeChange<CanvasNode>[]) => {
+    let next = cloneGraph(documentRef.current);
+    const selections = changes.filter((change) => change.type === 'select');
+    if (selections.length) {
+      setSelectedNodeIds((current) => {
+        const selected = new Set(current);
+        for (const change of selections) {
+          if (change.type !== 'select' || !documentRef.current.nodes.some((n) => n.id === change.id)) continue;
+          if (change.selected) selected.add(change.id);
+          else selected.delete(change.id);
+        }
+        return selected;
+      });
+    }
     let structural = false;
     let documentChanged = false;
     const dimensions = changes.filter((change) => change.type === 'dimensions' && change.dimensions);
@@ -483,14 +602,27 @@ export default function App() {
         return changed ? measured : current;
       });
     }
+    // React Flow can emit both a frame move and selected member moves in one
+    // batch. Apply the frame translation once, ignoring duplicate member moves.
+    const movedMembers = new Set<string>();
+    for (const change of changes) {
+      if (change.type !== 'position' || !change.position) continue;
+      const group = next.visualGroups?.find((candidate) => groupNodeId(candidate.id) === change.id);
+      if (!group) continue;
+      next = moveVisualGroup(next, group, change.position, nodeMeasurements);
+      group.nodeIds.forEach((id) => movedMembers.add(id));
+      documentChanged = true;
+    }
     for (const change of changes) {
       if (change.type === 'position' && change.position) {
         const target = next.nodes.find((node) => node.id === change.id);
-        if (target) {
+        if (target && !movedMembers.has(target.id)) {
           target.position = change.position;
           documentChanged = true;
         }
       } else if (change.type === 'remove') {
+        if (!next.nodes.some((node) => node.id === change.id)) continue;
+        next = removeVisualMembers(next, new Set([change.id]));
         next.nodes = next.nodes.filter((node) => node.id !== change.id);
         next.edges = next.edges.filter((edge) => edge.from.node !== change.id && edge.to.node !== change.id);
         if (next.repeatGroups?.length) {
@@ -502,9 +634,12 @@ export default function App() {
         structural = true;
       }
     }
-    if (structural) commitStructural(next);
-    else if (documentChanged) setDocument(next);
-  }, [commitStructural, setDocument]);
+    if (structural) {
+      const existing = new Set(next.nodes.map((node) => node.id));
+      setSelectedNodeIds((current) => new Set([...current].filter((id) => existing.has(id))));
+      commitStructural(next);
+    } else if (documentChanged) setDocument(next);
+  }, [commitStructural, setDocument, nodeMeasurements]);
 
   const onEdgesChange = useCallback((changes: EdgeChange[]) => {
     const selected = changes.filter((change) => change.type === 'select');
@@ -569,17 +704,23 @@ export default function App() {
   const undo = useCallback(() => {
     const previous = history.current.pop();
     if (!previous) return;
-    future.current.push(cloneGraph(documentRef.current));
+    const current = documentRef.current;
+    future.current.push(cloneGraph(current));
     setDocument(previous);
-    void runFullGraph(previous);
+    setSelectedNodeIds(new Set());
+    setSelectedEdgeIds(new Set());
+    if (!sameExecutionGraph(current, previous)) void runFullGraph(previous);
   }, [runFullGraph, setDocument]);
 
   const redo = useCallback(() => {
     const next = future.current.pop();
     if (!next) return;
-    history.current.push(cloneGraph(documentRef.current));
+    const current = documentRef.current;
+    history.current.push(cloneGraph(current));
     setDocument(next);
-    void runFullGraph(next);
+    setSelectedNodeIds(new Set());
+    setSelectedEdgeIds(new Set());
+    if (!sameExecutionGraph(current, next)) void runFullGraph(next);
   }, [runFullGraph, setDocument]);
 
   const outputNodes = document.nodes.filter((node) => catalogByType.get(node.type)?.sink);
@@ -782,6 +923,11 @@ export default function App() {
         <button onClick={expandSelection} title="Select every node directly connected to the current selection (E)">
           Expand Selection (E)
         </button>
+        <button onClick={groupSelection} disabled={availableSelection.length < 2}
+          title="Create a visual group from two or more ungrouped selected nodes">Group Selection</button>
+        <button onClick={removeGroupSelection}
+          disabled={!document.visualGroups?.some((group) => group.nodeIds.some((id) => selectedNodeIds.has(id)))}
+          title="Remove selected nodes from their visual groups">Ungroup Selection</button>
         {!repeatGroup
           ? <button onClick={() => changeRepeatMembership('create')} disabled={!selectedNodeIds.size}
               title="Repeat selected nodes and combine their geometry outputs">
@@ -849,6 +995,9 @@ export default function App() {
           void graphFromFile(file).then((next) => {
             remember(documentRef.current);
             setDocument(next);
+            setSelectedNodeIds(new Set());
+            setSelectedEdgeIds(new Set());
+            setNodeMeasurements(new Map());
             fitGraph();
             void runFullGraph(next);
           }).catch((error: unknown) => setRuntimeError(error instanceof Error ? error.message : String(error)));
@@ -875,7 +1024,7 @@ export default function App() {
         </aside>}
 
         <section className="graph-panel" ref={graphPanel}>
-          <ReactFlow<EditorNode>
+          <ReactFlow<CanvasNode>
             key={document.graphId}
             nodes={flowNodes}
             edges={flowEdges}
@@ -892,12 +1041,11 @@ export default function App() {
             }}
             onEdgeDoubleClick={(event, edge) => {
               event.preventDefault();
-              removeEdges(new Set([edge.id]));
+              if (!edge.data?.projected) removeEdges(new Set([edge.id]));
             }}
             onMoveEnd={onMoveEnd}
             onNodeDragStart={onNodeDragStart}
             onNodeDragStop={onNodeDragStop}
-            onNodeClick={onNodeClick}
             isValidConnection={connectionValid}
             connectionLineType={ConnectionLineType.Bezier}
             multiSelectionKeyCode={['Meta', 'Control']}
@@ -911,6 +1059,7 @@ export default function App() {
           >
             <Background color="#303440" gap={24} size={1} />
             <MiniMap nodeColor={(node) => {
+              if (node.type === 'visualGroup') return '#485f80';
               const data = node.data as EditorNode['data'];
               return typeColors[data.descriptor.outputs[0]?.type ?? 'None'];
             }} />
@@ -924,6 +1073,25 @@ export default function App() {
           width={previewWidth} />
       </div>
 
+      {annotation && <div className="annotation-backdrop" onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setAnnotation(undefined);
+      }}>
+        <form className="annotation-dialog" role="dialog" aria-modal="true"
+          aria-label={annotation.kind === 'group' ? 'Edit group' : 'Edit node annotation'}
+          onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); setAnnotation(undefined); } }}
+          onSubmit={(event) => { event.preventDefault(); saveAnnotation(); }}>
+          <h2>{annotation.kind === 'group' ? 'Edit group' : 'Edit node annotation'}</h2>
+          <label>Label<input autoFocus value={annotation.label} maxLength={100} placeholder={annotation.kind === 'node' ? 'Default node name' : 'Group'}
+            onChange={(event) => setAnnotation({ ...annotation, label: event.target.value })} /></label>
+          <label>Comment<textarea rows={4} value={annotation.comment} maxLength={2000}
+            placeholder="Describe what this does…"
+            onChange={(event) => setAnnotation({ ...annotation, comment: event.target.value })} /></label>
+          <div className="annotation-actions">
+            <button type="button" onClick={() => setAnnotation(undefined)}>Cancel</button>
+            <button type="submit">Save</button>
+          </div>
+        </form>
+      </div>}
       {(runtimeError || diagnostics.length > 0) && <footer className="diagnostic-bar">
         {runtimeError || diagnostics.map((diagnostic) => diagnostic.message).join(' · ')}
       </footer>}

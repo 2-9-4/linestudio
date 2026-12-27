@@ -42,6 +42,8 @@ export interface GraphNodeDocument {
   typeVersion: number;
   position: { x: number; y: number };
   parameters: Record<string, unknown>;
+  label?: string;
+  comment?: string;
 }
 
 export interface GraphEdgeDocument {
@@ -56,11 +58,21 @@ export interface GraphDocument {
   nodes: GraphNodeDocument[];
   edges: GraphEdgeDocument[];
   repeatGroups?: RepeatGroupDocument[];
+  visualGroups?: VisualGroupDocument[];
   ui: {
     viewport: { x: number; y: number; zoom: number };
     selectedOutput: string;
     pinnedPreviews: string[];
   };
+}
+
+/** Editor-only grouping; never changes the execution graph. */
+export interface VisualGroupDocument {
+  id: string;
+  label: string;
+  comment?: string;
+  nodeIds: string[];
+  collapsed: boolean;
 }
 
 /** A canvas selection evaluated once per repeat index. */

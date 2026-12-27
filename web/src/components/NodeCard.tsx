@@ -12,6 +12,7 @@ export interface EditorNodeData extends Record<string, unknown> {
   repeating: boolean;
   connectedInputKeys: ReadonlySet<string>;
   onParameterChange: (nodeId: string, key: string, value: unknown) => void;
+  onEditAnnotation: (nodeId: string) => void;
 }
 
 export type EditorNode = Node<EditorNodeData, 'shade'>;
@@ -133,11 +134,22 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
   return (
     <article className={`node-card ${selected ? 'selected' : ''} ${error ? 'error' : warning ? 'warning' : ''}`}>
       <header className="node-card-header">
-          <span>{data.descriptor.title}{data.repeating && <small className="repeat-badge">× repeat</small>}</span>
-        <span className={`node-state ${data.running ? 'running' : ''}`}>
-          {data.running ? 'running' : data.timing ? `${data.timing.milliseconds.toFixed(1)} ms` : 'idle'}
-        </span>
+        <div className="node-title">
+          <span title={data.document.label || data.descriptor.title}>{data.document.label || data.descriptor.title}</span>
+          {data.document.label && <small className="node-type-subtitle">{data.descriptor.title}</small>}
+          {data.repeating && <small className="repeat-badge">× repeat</small>}
+        </div>
+        <div className="node-header-actions">
+          <span className={`node-state ${data.running ? 'running' : ''}`}>
+            {data.running ? 'running' : data.timing ? `${data.timing.milliseconds.toFixed(1)} ms` : 'idle'}
+          </span>
+          <button type="button" className="nodrag node-annotation-button" title="Edit label and comment"
+            aria-label={`Edit annotation for ${data.document.label || data.descriptor.title}`}
+            onClick={(event) => { event.stopPropagation(); data.onEditAnnotation(data.document.id); }}>✎</button>
+        </div>
       </header>
+
+      {data.document.comment && <div className="node-comment" title={data.document.comment}>{data.document.comment}</div>}
 
       {dataInputs.map((port) => (
         <div className="node-port-row input-row" key={`input-${port.key}`}>
