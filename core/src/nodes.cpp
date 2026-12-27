@@ -1,4 +1,5 @@
 #include "shade/nodes.hpp"
+#include "shade/field_math.hpp"
 
 #ifdef SHADE_HAS_CGAL
 #include "shade/delaunay.hpp"
@@ -817,6 +818,7 @@ std::int32_t append_field(ScalarField2D& target, const ScalarField2D& source) {
   for (auto instruction : source.instructions) {
     if (instruction.lhs >= 0) instruction.lhs += offset;
     if (instruction.rhs >= 0) instruction.rhs += offset;
+    if (instruction.third >= 0) instruction.third += offset;
     if (instruction.raster >= 0) instruction.raster += raster_offset;
     target.instructions.push_back(instruction);
   }
@@ -830,26 +832,6 @@ FieldPtr unary_field(const ScalarField2D& source, FieldOpcode opcode,
   result->instructions.push_back({opcode, args, root, -1});
   result->root = static_cast<std::int32_t>(result->instructions.size() - 1);
   return result;
-}
-
-FieldPtr binary_field(const ScalarField2D& a, const ScalarField2D& b,
-                      FieldOpcode opcode) {
-  auto result = std::make_shared<ScalarField2D>();
-  result->shape = a.shape ? a.shape : b.shape;
-  const auto lhs = append_field(*result, a);
-  const auto rhs = append_field(*result, b);
-  result->instructions.push_back({opcode, {}, lhs, rhs});
-  result->root = static_cast<std::int32_t>(result->instructions.size() - 1);
-  return result;
-}
-
-FieldOpcode math_opcode(const std::string& operation) {
-  if (operation == "add") return FieldOpcode::Add;
-  if (operation == "subtract") return FieldOpcode::Subtract;
-  if (operation == "divide") return FieldOpcode::Divide;
-  if (operation == "min") return FieldOpcode::Min;
-  if (operation == "max") return FieldOpcode::Max;
-  return FieldOpcode::Multiply;
 }
 
 std::uint32_t seeded_hash(std::uint32_t value) {

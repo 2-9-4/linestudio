@@ -1,4 +1,5 @@
 #include "shade/catalog.hpp"
+#include "shade/field_math.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -244,12 +245,24 @@ NodeCatalog::NodeCatalog() {
   }
   nodes_.push_back(n("gradient/Invert", "Invert", {},
       {port("input", VT::ScalarField2D)}, {port("field", VT::ScalarField2D)}));
+  std::vector<std::string> math_choices;
+  for (const auto& spec : kFieldMathOperations) math_choices.emplace_back(spec.name);
   nodes_.push_back(n("gradient/Math", "Gradient Math",
-      {p("operation", PK::Choice, "\"add\"", {}, {}, 1.0,
-         {"add", "subtract", "scale", "add scalar"}),
-       p("value", PK::Float, "1")},
-      {port("a", VT::ScalarField2D), port("b", VT::ScalarField2D, true)},
+      {p("operation", PK::Choice, "\"add\"", {}, {}, 1.0, std::move(math_choices)),
+       p("value_a", PK::Float, "0", {}, {}, 0.1),
+       p("value", PK::Float, "1", {}, {}, 0.1),
+       p("value_c", PK::Float, "0", {}, {}, 0.1),
+       p("clamp_output", PK::Boolean, "false")},
+      {port("a", VT::ScalarField2D, true), port("b", VT::ScalarField2D, true),
+       port("c", VT::ScalarField2D, true)},
       {port("field", VT::ScalarField2D)}));
+  nodes_.back().version = 2;
+  nodes_.back().parameters[1].label = "A scalar";
+  nodes_.back().parameters[2].label = "B scalar";
+  nodes_.back().parameters[3].label = "C scalar";
+  nodes_.back().inputs[0].label = "A field";
+  nodes_.back().inputs[1].label = "B field";
+  nodes_.back().inputs[2].label = "C field";
   nodes_.push_back(n("gradient/Blur", "Gaussian Blur",
       {p("radius", PK::Float, "2", 0.001, 100.0)},
       {port("input", VT::ScalarField2D)}, {port("output", VT::ScalarField2D)}));

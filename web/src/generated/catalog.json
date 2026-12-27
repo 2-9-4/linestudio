@@ -3249,13 +3249,19 @@
     "inputs": [
       {
         "key": "a",
-        "label": "a",
-        "optional": false,
+        "label": "A field",
+        "optional": true,
         "type": "ScalarField2D"
       },
       {
         "key": "b",
-        "label": "b",
+        "label": "B field",
+        "optional": true,
+        "type": "ScalarField2D"
+      },
+      {
+        "key": "c",
+        "label": "C field",
         "optional": true,
         "type": "ScalarField2D"
       },
@@ -3266,10 +3272,28 @@
         "type": "String"
       },
       {
+        "key": "value_a",
+        "label": "value a",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
         "key": "value",
         "label": "value",
         "optional": true,
         "type": "Float64"
+      },
+      {
+        "key": "value_c",
+        "label": "value c",
+        "optional": true,
+        "type": "Float64"
+      },
+      {
+        "key": "clamp_output",
+        "label": "clamp output",
+        "optional": true,
+        "type": "Bool"
       }
     ],
     "outputs": [
@@ -3285,6 +3309,66 @@
         "choices": [
           "add",
           "subtract",
+          "multiply",
+          "divide",
+          "multiply_add",
+          "power",
+          "logarithm",
+          "modulo",
+          "floored_modulo",
+          "absolute",
+          "negate",
+          "sign",
+          "square",
+          "square_root",
+          "inverse_square_root",
+          "cube_root",
+          "reciprocal",
+          "exp",
+          "exp2",
+          "ln",
+          "log2",
+          "log10",
+          "min",
+          "max",
+          "smooth_min",
+          "smooth_max",
+          "hypot",
+          "sin",
+          "cos",
+          "tan",
+          "asin",
+          "acos",
+          "atan",
+          "atan2",
+          "sinh",
+          "cosh",
+          "tanh",
+          "asinh",
+          "acosh",
+          "atanh",
+          "radians",
+          "degrees",
+          "floor",
+          "ceil",
+          "round",
+          "truncate",
+          "fraction",
+          "snap",
+          "wrap",
+          "ping_pong",
+          "less_than",
+          "less_equal",
+          "greater_than",
+          "greater_equal",
+          "equal",
+          "not_equal",
+          "compare",
+          "step",
+          "smoothstep",
+          "clamp",
+          "saturate",
+          "lerp",
           "scale",
           "add scalar"
         ],
@@ -3295,10 +3379,31 @@
         "step": 1
       },
       {
+        "default": 0,
+        "key": "value_a",
+        "kind": "float",
+        "label": "A scalar",
+        "step": 0.1
+      },
+      {
         "default": 1,
         "key": "value",
         "kind": "float",
-        "label": "value",
+        "label": "B scalar",
+        "step": 0.1
+      },
+      {
+        "default": 0,
+        "key": "value_c",
+        "kind": "float",
+        "label": "C scalar",
+        "step": 0.1
+      },
+      {
+        "default": false,
+        "key": "clamp_output",
+        "kind": "boolean",
+        "label": "clamp output",
         "step": 1
       }
     ],
@@ -3306,7 +3411,7 @@
     "sink": false,
     "title": "Gradient Math",
     "type": "gradient/Math",
-    "version": 1
+    "version": 2
   },
   {
     "category": "gradient",

@@ -1,4 +1,5 @@
 #include "shade/value.hpp"
+#include "shade/field_math.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -418,6 +419,10 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
         case FieldOpcode::Divide: return std::abs(rhs) < 1e-12 ? 0.0 : lhs / rhs;
         case FieldOpcode::Min: return std::min(lhs, rhs);
         case FieldOpcode::Max: return std::max(lhs, rhs);
+        case FieldOpcode::Math: {
+          const auto third = instruction.third >= 0 ? self(self, instruction.third, sample_x, sample_y) : 0.0;
+          return evaluate_field_math(static_cast<FieldMathOperation>(a[0]), lhs, rhs, third, a[1] != 0.0);
+        }
         case FieldOpcode::Offset: return self(self, instruction.lhs, sample_x - a[0], sample_y - a[1]);
         case FieldOpcode::Quantize: { const auto levels = std::max(2.0, std::round(a[0])); return std::round(clamp01(lhs) * (levels - 1.0)) / (levels - 1.0); }
         case FieldOpcode::Remap: return std::abs(a[1] - a[0]) < 1e-12 ? a[2] : a[2] + ((lhs - a[0]) / (a[1] - a[0])) * (a[3] - a[2]);
@@ -544,6 +549,11 @@ double ScalarField2D::sample(double x, double y, double /*z*/) const {
       case FieldOpcode::Divide: values[index] = std::abs(rhs) < 1e-12 ? 0.0 : lhs / rhs; break;
       case FieldOpcode::Min: values[index] = std::min(lhs, rhs); break;
       case FieldOpcode::Max: values[index] = std::max(lhs, rhs); break;
+      case FieldOpcode::Math: {
+        const auto third = instruction.third >= 0 ? values[static_cast<std::size_t>(instruction.third)] : 0.0;
+        values[index] = evaluate_field_math(static_cast<FieldMathOperation>(a[0]), lhs, rhs, third, a[1] != 0.0);
+        break;
+      }
       case FieldOpcode::Offset: values[index] = lhs; break;
       case FieldOpcode::Quantize: {
         const auto levels = std::max(2.0, std::round(a[0]));

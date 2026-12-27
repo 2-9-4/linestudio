@@ -1,4 +1,5 @@
 #include "shade/export.hpp"
+#include "shade/field_math.hpp"
 #include "shade/runtime.hpp"
 
 #include <algorithm>
@@ -74,6 +75,121 @@ shade::GraphDocument example_graph() {
   };
   graph.selected_output = "output";
   return graph;
+}
+
+void gradient_math_test() {
+  std::atomic<std::uint64_t> cancellation{0};
+  shade::RenderContext render;
+  render.revision = 1;
+  const auto run = [&](shade::Json parameters, shade::InputMap inputs = {}, unsigned version = 2) {
+    auto n = node("math", "gradient/Math", std::move(parameters));
+    n.type_version = version;
+    return shade::execute_node({n, inputs, render, cancellation});
+  };
+  const auto field = [](const shade::NodeResult& result) {
+    require(result.diagnostics.empty(), "Gradient Math returned a diagnostic");
+    return std::get<shade::FieldPtr>(result.outputs.at("field"));
+  };
+  const double pi = std::acos(-1.0);
+  struct Case { const char* operation; double a, b, c, expected; };
+  const std::vector<Case> cases{
+    {"add", 2, 3, 0, 5}, {"subtract", 2, 3, 0, -1},
+    {"multiply", -2, 3, 0, -6}, {"divide", 3, 2, 0, 1.5},
+    {"multiply_add", 2, 3, 4, 10}, {"power", 2, 3, 0, 8},
+    {"logarithm", 8, 2, 0, 3}, {"modulo", -5.5, 2, 0, -1.5},
+    {"floored_modulo", -5.5, 2, 0, .5},
+    {"absolute", -2, 0, 0, 2}, {"negate", 3, 0, 0, -3},
+    {"sign", -4, 0, 0, -1}, {"square", -4, 0, 0, 16},
+    {"square_root", 9, 0, 0, 3}, {"inverse_square_root", 4, 0, 0, .5},
+    {"cube_root", -8, 0, 0, -2}, {"reciprocal", 4, 0, 0, .25},
+    {"exp", 1, 0, 0, std::exp(1.)}, {"exp2", 3, 0, 0, 8},
+    {"ln", std::exp(2.), 0, 0, 2}, {"log2", 16, 0, 0, 4},
+    {"log10", 1000, 0, 0, 3}, {"min", -3, 4, 0, -3}, {"max", -3, 4, 0, 4},
+    {"smooth_min", 2, 2, 4, 1}, {"smooth_max", 2, 2, 4, 3},
+    {"hypot", 3, 4, 0, 5},
+    {"sin", -pi / 2, 0, 0, -1}, {"cos", pi, 0, 0, -1},
+    {"tan", pi / 4, 0, 0, 1}, {"asin", .5, 0, 0, pi / 6},
+    {"acos", .5, 0, 0, pi / 3}, {"atan", 1, 0, 0, pi / 4},
+    {"atan2", 1, -1, 0, 3 * pi / 4},
+    {"sinh", 1, 0, 0, std::sinh(1.)}, {"cosh", 1, 0, 0, std::cosh(1.)},
+    {"tanh", 1, 0, 0, std::tanh(1.)}, {"asinh", std::sinh(1.), 0, 0, 1},
+    {"acosh", std::cosh(1.), 0, 0, 1}, {"atanh", std::tanh(1.), 0, 0, 1},
+    {"degrees", pi, 0, 0, 180}, {"radians", 180, 0, 0, pi},
+    {"floor", -1.6, 0, 0, -2}, {"ceil", -1.6, 0, 0, -1},
+    {"round", -1.5, 0, 0, -2}, {"truncate", -1.6, 0, 0, -1},
+    {"fraction", -1.25, 0, 0, .75}, {"snap", -1.25, .5, 0, -1.5},
+    {"wrap", -3, 1, 4, 3}, {"ping_pong", -3, 2, 0, 1},
+    {"less_than", 2, 3, 0, 1}, {"less_equal", 3, 3, 0, 1},
+    {"greater_than", 2, 3, 0, 0}, {"greater_equal", 3, 3, 0, 1},
+    {"equal", 3, 3, 0, 1}, {"not_equal", 3, 3, 0, 0}, {"compare", .4, .5, .2, 1},
+    {"step", .25, .5, 0, 0}, {"smoothstep", .25, 0, 1, .15625},
+    {"clamp", 5, 3, 1, 3}, {"saturate", -3, 0, 0, 0}, {"lerp", 2, 6, .25, 3},
+    {"scale", 2, 3, 0, 6}, {"add scalar", 2, 3, 0, 5},
+  };
+  shade::NodeCatalog catalog;
+  const auto* descriptor = catalog.find("gradient/Math");
+  require(descriptor && descriptor->version == 2, "Gradient Math catalog version");
+  const auto& choices = descriptor->parameters.front().choices;
+  require(choices.size() == cases.size(), "missing Gradient Math operation test");
+  auto linear = std::make_shared<shade::ScalarField2D>();
+  linear->instructions.push_back({shade::FieldOpcode::LinearY, {0, 100}, -1, -1});
+  linear->root = 0;
+  linear->shape = shade::CanvasShape{100, 100};
+  const auto offset = shade::execute_node({node("offset", "gradient/Offset", {{"offset_y", 10}}),
+      {{"input", shade::FieldPtr(linear)}}, render, cancellation});
+  const auto shifted = std::get<shade::FieldPtr>(offset.outputs.at("output"));
+  require(std::abs(shifted->sample(0, 50) - .4) < 1e-12, "offset test fixture");
+  // Every operation exercises both the linear and recursive expression
+  // evaluators; a shifted constant forces the latter without changing values.
+  for (const auto& t : cases) {
+    require(std::find(choices.begin(), choices.end(), t.operation) != choices.end(),
+            std::string("unlisted operation ") + t.operation);
+    auto inputs = shade::InputMap{{"a", constant_field(t.a)}, {"b", constant_field(t.b)},
+        {"c", constant_field(t.c)}};
+    const shade::Json parameters{{"operation", t.operation}, {"value_a", t.a},
+        {"value", t.b}, {"value_c", t.c}};
+    const auto scalar = field(run(parameters));
+    const auto connected = field(run(parameters, inputs));
+    const auto constant_offset = shade::execute_node({node("offset", "gradient/Offset", {{"offset_y", 10}}),
+        {{"input", constant_field(t.a)}}, render, cancellation});
+    inputs["a"] = std::get<shade::FieldPtr>(constant_offset.outputs.at("output"));
+    const auto recursive = field(run(parameters, inputs));
+    for (const auto& f : {scalar, connected, recursive})
+      require(std::abs(f->sample(7, 50) - t.expected) < 1e-10,
+              std::string("Gradient Math incorrect: ") + t.operation);
+  }
+  // A/B/C all vary in space, and the third operand is rebased when the
+  // compiled field is appended as another expression's operand.
+  const auto ternary = field(run({{"operation", "multiply_add"}},
+      {{"a", shade::FieldPtr(linear)}, {"b", constant_field(2)}, {"c", shifted}}));
+  const auto nested = field(run({{"operation", "subtract"}},
+      {{"a", constant_field(3)}, {"b", ternary}}));
+  require(nested->shape.has_value() && std::abs(nested->sample(0, 50) - 1.6) < 1e-12,
+          "nested field or third operand lost during compilation");
+  const auto repeated = field(run({{"operation", "multiply_add"}},
+      {{"a", shade::FieldPtr(linear)}, {"b", shade::FieldPtr(linear)}, {"c", shade::FieldPtr(linear)}}));
+  require(repeated->instructions.size() == 2 && std::abs(repeated->sample(0, 50) - .75) < 1e-12,
+          "repeated input field should be shared");
+  require(std::abs(field(run({{"operation", "multiply"}}, {{"a", shade::FieldPtr(linear)},
+      {"value", 4.0}}))->sample(0, 50) - 2.0) < 1e-12, "wired scalar fallback ignored");
+  require(field(run({{"operation", "scale"}, {"value", 3.0}, {"clamp_output", true}},
+      {{"a", constant_field(.6)}, {"b", constant_field(0)}}))->sample(0, 0) == 1.0,
+      "old scale alias or output clipping changed");
+  require(field(run({{"operation", "subtract"}}, {{"a", constant_field(.2)},
+      {"b", constant_field(.8)}}, 1))->sample(0, 0) == 0.0, "legacy clipping changed");
+  for (const auto& t : std::vector<Case>{
+      {"divide", 1, 0, 0, 0}, {"modulo", 1, 0, 0, 0}, {"square_root", -1, 0, 0, 0},
+      {"power", -1, .5, 0, 0}, {"logarithm", 2, 1, 0, 0}, {"ln", 0, 0, 0, 0},
+      {"asin", 2, 0, 0, 0}, {"exp", 1000, 0, 0, 0}, {"reciprocal", 0, 0, 0, 0}}) {
+    const auto f = field(run({{"operation", t.operation}, {"value_a", t.a}, {"value", t.b}}));
+    require(f->sample(0, 0) == 0.0, std::string("invalid math must produce finite zero: ") + t.operation);
+  }
+  require(!run({{"operation", "not_a_math_operation"}}).diagnostics.empty(), "unknown math operation accepted");
+  shade::GraphDocument old;
+  old.nodes = {node("math", "gradient/Math", {{"operation", "add"}, {"value", .5}})};
+  const auto migrated = shade::GraphDocument::from_json(old.to_json()).nodes.front();
+  require(migrated.type_version == 2 && migrated.parameters.at("clamp_output") == true,
+          "old Gradient Math should migrate with clipping enabled");
 }
 
 void frustum_taper_test() {
@@ -1231,6 +1347,7 @@ void seeded_stability_test() {
 
 int main() try {
   catalog_test();
+  gradient_math_test();
   frustum_taper_test();
   surface_moire_test();
   surface_stroke_mesh_test();

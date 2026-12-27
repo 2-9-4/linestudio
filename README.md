@@ -52,7 +52,7 @@ build/native-release/shade render flows/default.shade.json --out renders \
 - Live SVG outputs return packed render packets to Canvas2D. SVG text, PNG bytes, STL bytes, and ZIP archives are created only by export operations.
 - Structural edits use `applyEdits`; unchanged upstream results survive rewiring, undo/redo, and sink changes.
 
-The graph schema and compatibility rules are documented in [docs/graph-schema.md](docs/graph-schema.md). Porting decisions and intentional fixes are in [docs/porting-notes.md](docs/porting-notes.md).
+The graph schema and compatibility rules are documented in [docs/graph-schema.md](docs/graph-schema.md). Porting decisions and intentional fixes are in [docs/porting-notes.md](docs/porting-notes.md). The [Gradient Math operation reference](docs/gradient-math.md) documents its field/scalar operands and mathematical behavior.
 
 ## Layout
 

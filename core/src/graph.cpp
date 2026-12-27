@@ -63,6 +63,10 @@ GraphDocument GraphDocument::from_json(const Json& json) {
       node.parameters.erase("radius_end");
       node.type_version = 2;
     }
+    if (node.type == "gradient/Math" && node.type_version < 2) {
+      if (!node.parameters.contains("clamp_output")) node.parameters["clamp_output"] = true;
+      node.type_version = 2;
+    }
     if (node.type == "gradient/PNG") {
       if (!node.parameters.contains("scale")) {
         const auto data = node.parameters.value("png_data", std::string{});

@@ -116,3 +116,10 @@ export function migrateFrustum(node: GraphNodeDocument): void {
   delete p.radius_end;
   node.typeVersion = 2;
 }
+
+/** Version 1 Gradient Math always clipped its output to the unit interval. */
+export function migrateGradientMath(node: GraphNodeDocument): void {
+  if (node.type !== 'gradient/Math' || node.typeVersion >= 2) return;
+  node.parameters.clamp_output ??= true;
+  node.typeVersion = 2;
+}

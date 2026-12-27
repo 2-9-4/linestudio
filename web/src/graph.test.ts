@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { connectionAllowed, expandSelectionByConnections, migrateFrustum } from './graph';
+import { connectionAllowed, expandSelectionByConnections, migrateFrustum, migrateGradientMath } from './graph';
 import type { GraphDocument, GraphNodeDocument } from './types';
 
 const node = (id: string, type: string): GraphNodeDocument => ({
@@ -89,5 +89,18 @@ describe('frustum migration', () => {
       migrateFrustum(n);
       expect(n.parameters).toEqual(previous);
     }
+  });
+});
+
+describe('Gradient Math migration', () => {
+  it('preserves unit-interval clipping in old nodes without changing new nodes', () => {
+    const old = node('math', 'gradient/Math');
+    old.parameters = { operation: 'scale', value: 2 };
+    migrateGradientMath(old);
+    expect(old.typeVersion).toBe(2);
+    expect(old.parameters).toEqual({ operation: 'scale', value: 2, clamp_output: true });
+    old.parameters.clamp_output = false;
+    migrateGradientMath(old);
+    expect(old.parameters.clamp_output).toBe(false);
   });
 });

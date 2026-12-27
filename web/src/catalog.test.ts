@@ -24,6 +24,11 @@ describe('generated node catalog', () => {
     expect(defaultParameters('3d/FrustumSurface')).toMatchObject({ base_radius: 60, taper_degrees: 2, axial_length: 200, grid_pattern: 'grid' });
     expect(defaultParameters('3d/FrustumSurface')).not.toHaveProperty('radius_end');
     expect(catalogByType.get('3d/FrustumSurface')?.version).toBe(2);
+    expect(defaultParameters('gradient/Math')).toMatchObject({ operation: 'add', value_a: 0, value: 1, value_c: 0, clamp_output: false });
+    const math = catalogByType.get('gradient/Math');
+    expect(math?.version).toBe(2);
+    expect(math?.parameters[0].choices).toEqual(expect.arrayContaining(['multiply', 'divide', 'power', 'sin', 'lerp', 'compare', 'wrap', 'scale', 'add scalar']));
+    expect(math?.inputs.filter((port) => port.type === 'ScalarField2D').map((port) => port.key)).toEqual(['a', 'b', 'c']);
     expect(defaultParameters('3d/SurfaceGrid')).toMatchObject({ pattern: 'surface' });
     expect(defaultParameters('3d/Viewer3D')).toMatchObject({ surface_inset: 0, mesh_1_spin: 0, mesh_2_opacity: 1 });
     expect(defaultParameters('3d/SurfaceStrokeMesh')).toMatchObject({ surface_axial_offset: 0 });

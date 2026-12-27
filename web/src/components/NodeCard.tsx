@@ -88,7 +88,7 @@ function ParameterEditor({
       <select {...common} value={String(value ?? '')}
         onChange={(event) => onChange(nodeId, parameter.key, event.target.value)}>
         {parameter.choices?.map((choice) => <option value={choice} key={choice}>
-          {parameter.key === 'first_layer' ? choice.replaceAll('_', ' ') : choice}
+          {parameter.key === 'first_layer' || (nodeType === 'gradient/Math' && parameter.key === 'operation') ? choice.replaceAll('_', ' ') : choice}
         </option>)}
       </select>
     );
@@ -106,6 +106,25 @@ function ParameterEditor({
   return <input {...common} type="text" value={String(value ?? '')}
     onChange={(event) => onChange(nodeId, parameter.key, event.target.value)} />;
 }
+
+// Operand conventions for operations whose argument order is not obvious.
+const gradientMathHints: Record<string, string> = {
+  multiply_add: 'A × B + C',
+  logarithm: 'Log of A in base B.',
+  atan2: 'Angle of (x=B, y=A), in radians.',
+  smooth_min: 'Smooth minimum of A and B; C is smoothing radius.',
+  smooth_max: 'Smooth maximum of A and B; C is smoothing radius.',
+  compare: '1 if A and B differ by at most |C|, otherwise 0.',
+  step: '1 when A ≥ B, otherwise 0.',
+  smoothstep: 'Ease A between edges B and C.',
+  clamp: 'Bound A between B and C.',
+  lerp: 'Interpolate A toward B with factor C.',
+  wrap: 'Repeat A between bounds B and C.',
+  ping_pong: 'Reflect A between 0 and |B|.',
+  snap: 'Round A down to a multiple of |B|.',
+  scale: 'A × B scalar (ignores B field).',
+  'add scalar': 'A + B scalar (ignores B field).',
+};
 
 function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
   const supportsSizeOverride = data.descriptor.parameters.some((parameter) => parameter.key === 'override_size');
@@ -161,6 +180,11 @@ function NodeCardComponent({ data, selected }: NodeProps<EditorNode>) {
 
       <div className="node-parameters">
         {inheritsSize && <div className="node-size-note">Size from input</div>}
+        {data.document.type === 'gradient/Math' && <div className="node-size-note">
+          Scalars are used when their field input is unconnected. Trig uses radians.
+          {!data.connectedInputKeys.has('operation') && gradientMathHints[String(data.document.parameters.operation)] &&
+            <div>{gradientMathHints[String(data.document.parameters.operation)]}</div>}
+        </div>}
         {legacyPattern === 'alternate_theta_full' && <div className="node-size-note">
           Legacy theta/full alternation is active. Change a layer setting to replace it.
           <button type="button" onClick={() => data.onParameterChange(data.document.id, 'first_layer', 'theta_rings')}>

@@ -107,6 +107,7 @@ enum class FieldOpcode : std::uint8_t {
   Neighborhood,
   SurfacePerlin,
   SurfaceRadius,
+  Math,
 };
 
 struct FieldInstruction {
@@ -116,6 +117,7 @@ struct FieldInstruction {
   std::int32_t rhs{-1};
   std::int32_t raster{-1};
   std::optional<SurfaceDomain> surface{};
+  std::int32_t third{-1};
 };
 
 struct RasterFieldData {

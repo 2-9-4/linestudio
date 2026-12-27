@@ -347,27 +347,39 @@ NodeResult execute_field_node(const NodeExecutionContext& context) {
     return {{{"field", std::const_pointer_cast<const ScalarField2D>(field)}}, {}};
   }
   if (type == "gradient/Math") {
-    auto a = field_input(context, "a");
-    auto b = field_input(context, "b");
-    if (!a) return {{}, {node_error(context.node, "field.input.missing", "Gradient Math needs field A")}};
     const auto operation = text_input(context, "operation", "add");
-    if (operation == "add" || operation == "subtract") {
-      if (!b) return {{}, {node_error(context.node, "field.input.missing",
-                                     "Gradient Math add/subtract needs field B")}};
-      auto combined = binary_field(*a, *b, math_opcode(operation));
-      std::array<double, 8> clamp_args{};
-      clamp_args[0] = 1.0;
-      return {{{"field", unary_field(*combined, FieldOpcode::Gamma, clamp_args)}}, {}};
+    const auto* spec = find_field_math_operation(operation);
+    if (!spec) return {{}, {node_error(context.node, "field.math.operation", "Unknown Gradient Math operation: " + operation)}};
+    const std::array<FieldPtr, 3> fields{field_input(context, "a"),
+        spec->scalar_b ? FieldPtr{} : field_input(context, "b"), field_input(context, "c")};
+    const std::array<double, 3> constants{numeric_input(context, "value_a", 0.0),
+        numeric_input(context, "value", 1.0), numeric_input(context, "value_c", 0.0)};
+    auto result = std::make_shared<ScalarField2D>();
+    std::array<std::int32_t, 3> roots{-1, -1, -1};
+    for (int i = 0; i < spec->arity; ++i) {
+      if (fields[i]) {
+        // A field may be wired into several operands. Reuse its instructions
+        // rather than duplicating a potentially large upstream expression.
+        bool reused = false;
+        for (int j = 0; j < i; ++j) {
+          if (fields[i] == fields[j]) { roots[i] = roots[j]; reused = true; break; }
+        }
+        if (!reused) roots[i] = append_field(*result, *fields[i]);
+      } else {
+        roots[i] = static_cast<std::int32_t>(result->instructions.size());
+        result->instructions.push_back({FieldOpcode::Constant, {constants[i]}, -1, -1});
+      }
     }
-    auto constant = std::make_shared<ScalarField2D>();
-    constant->instructions.push_back(
-        {FieldOpcode::Constant, {numeric_input(context, "value", 1.0)}, -1, -1});
-    constant->root = 0;
-    auto combined = binary_field(*a, *constant,
-        operation == "scale" ? FieldOpcode::Multiply : FieldOpcode::Add);
-    std::array<double, 8> clamp_args{};
-    clamp_args[0] = 1.0;
-    return {{{"field", unary_field(*combined, FieldOpcode::Gamma, clamp_args)}}, {}};
+    FieldInstruction instruction;
+    instruction.opcode = FieldOpcode::Math;
+    instruction.args[0] = static_cast<double>(spec->operation);
+    instruction.args[1] = bool_input(context, "clamp_output", context.node.type_version < 2) ? 1.0 : 0.0;
+    instruction.lhs = roots[0];
+    instruction.rhs = roots[1];
+    instruction.third = roots[2];
+    result->root = static_cast<std::int32_t>(result->instructions.size());
+    result->instructions.push_back(instruction);
+    return {{{"field", FieldPtr(result)}}, {}};
   }
   if (type == "gradient/Invert") {
     auto source = field_input(context, "input");
